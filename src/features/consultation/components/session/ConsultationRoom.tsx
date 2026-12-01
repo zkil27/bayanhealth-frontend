@@ -259,9 +259,9 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
       <CenteredRoomPanel>
         <div
           data-slot="consultation-room-error"
-          className="flex flex-col items-center gap-3 rounded-3xl border border-(--border-subtle) bg-(--surface-card) p-6 shadow-xs"
+          className="flex flex-col items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-6 shadow-(--shadow-card)"
         >
-          <Alert variant="destructive" className="max-w-md rounded-2xl">
+          <Alert variant="destructive" className="max-w-md rounded-lg">
             <AlertCircleIcon className="h-4 w-4" />
             <AlertTitle>Couldn&apos;t open the consultation</AlertTitle>
             <AlertDescription>
@@ -270,7 +270,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
                 : "Something went wrong"}
             </AlertDescription>
           </Alert>
-          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => void stateQuery.refetch()}>
+          <Button variant="outline" size="sm" onClick={() => void stateQuery.refetch()}>
             Try again
           </Button>
         </div>
@@ -302,9 +302,9 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
   return (
     <div
       data-slot="consultation-room"
-      className="bg-satin flex h-dvh max-h-dvh w-full flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-[max(0.5rem,env(safe-area-inset-left))] text-(--text-body) antialiased sm:p-2.5 md:gap-3 md:p-3.5 lg:gap-3 lg:p-4"
+      className="flex h-dvh max-h-dvh bg-(--surface-canvas) w-full flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-[max(0.5rem,env(safe-area-inset-left))] text-(--text-body) antialiased sm:p-2.5 md:gap-3 md:p-3.5 lg:gap-3 lg:p-4"
     >
-      <header className="min-h-12 shrink-0 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-3 py-2 shadow-2xs md:min-h-14 md:rounded-2xl md:border md:px-5 md:py-2.5">
+      <header className="min-h-12 shrink-0 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-3 py-2 shadow-(--shadow-card) md:min-h-14 md:px-5 md:py-2.5">
         {session ? (
           <InProgressHeader
             bookingId={bookingId}
@@ -350,7 +350,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
       <main className="flex flex-col lg:flex-row min-h-0 flex-1 h-full w-full gap-2.5 md:gap-3.5 lg:gap-4 overflow-hidden">
         <div
           className={cn(
-            "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--ink-900) shadow-sm md:rounded-3xl lg:h-full lg:flex-[7] min-w-0 shrink-0 lg:shrink transition-all duration-300",
+            "flex min-h-0 flex-col overflow-hidden rounded-xl border border-(--border-subtle) bg-(--surface-nav) lg:h-full lg:flex-[7] min-w-0 shrink-0 lg:shrink transition-[height] duration-300 motion-reduce:transition-none",
             isChatFocused ? "h-[74px] shrink-0" : "h-[38dvh] sm:h-[42dvh]",
           )}
         >
@@ -381,7 +381,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
           message carries in both phases, so one continuous thread spans the
           start of the consultation.
         */}
-        <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--surface-card) shadow-sm md:rounded-3xl lg:h-full lg:flex-[5] min-w-0">
+        <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card) lg:h-full lg:flex-[5] min-w-0">
           {isAssignedDoctor ? (
             // Below `lg` the doctor can hand the screen to the panel; the video
             // above collapses to its compact strip through the same
@@ -427,18 +427,18 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
               <p
                 role="alert"
                 data-slot="consultation-room-end-notes-unsaved"
-                className="rounded-xl border border-(--attention-border)/50 bg-(--attention-bg) px-3 py-2.5 text-sm font-medium text-(--attention-fg)"
+                className="rounded-lg border border-(--attention-border)/50 bg-(--attention-bg) px-3 py-2.5 text-sm font-medium text-(--attention-fg)"
               >
                 Your notes didn&apos;t save. If you end now, the unsaved text is lost.
               </p>
             ) : null}
             <AlertDialogFooter>
-              <AlertDialogCancel className="h-12 text-sm sm:h-8">Keep consulting</AlertDialogCancel>
+              <AlertDialogCancel className="h-12 text-sm sm:h-9">Keep consulting</AlertDialogCancel>
               {notesBlockedEnd ? (
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-12 text-sm sm:h-8"
+                  className="h-12 text-sm sm:h-9"
                   disabled={savingBeforeEnd}
                   onClick={() => void endAfterSavingNotes()}
                 >
@@ -447,7 +447,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
                 </Button>
               ) : null}
               <AlertDialogAction
-                className="h-12 bg-(--danger-fg) text-sm font-semibold text-white hover:bg-(--danger-fg)/90 sm:h-8"
+                className="h-12 bg-(--red-600) text-sm font-semibold text-(--white) hover:bg-(--red-700) sm:h-9"
                 disabled={savingBeforeEnd}
                 onClick={(event) => {
                   if (notesBlockedEnd) {
@@ -478,7 +478,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
  * stage — none of those states have a video/chat surface to give room to. */
 function CenteredRoomPanel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-satin flex min-h-screen w-full flex-col">
+    <div className="flex min-h-screen w-full flex-col bg-(--surface-canvas)">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 pb-20 lg:pb-4">{children}</div>
     </div>
   );
@@ -537,7 +537,7 @@ function RoomHeaderIdentity({
 
   return (
     <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--surface-nav) text-xs font-black text-white shadow-xs sm:size-10 sm:rounded-2xl">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--surface-nav) text-xs font-bold text-(--white) sm:size-10">
         {monogram}
       </div>
       <div className="min-w-0">
@@ -589,7 +589,7 @@ function InProgressHeader({
 
       <div className="flex items-center gap-3">
         {session.startedAt ? (
-          <span className="hidden items-center gap-1.5 rounded-xl bg-(--surface-canvas) px-3 py-1.5 font-mono text-sm font-semibold text-(--text-body) tabular-nums sm:flex">
+          <span className="hidden items-center gap-1.5 rounded-lg bg-(--surface-canvas) px-3 py-1.5 font-mono text-sm font-semibold text-(--text-body) tabular-nums sm:flex">
             <Clock aria-hidden className="size-4 text-(--text-muted)" />
             <CallDurationTimer startedAt={session.startedAt} />
           </span>
@@ -600,7 +600,7 @@ function InProgressHeader({
             size="sm"
             onClick={onComplete}
             disabled={completing}
-            className="h-11 rounded-xl bg-(--danger-fg) px-3.5 text-sm font-bold text-white hover:bg-(--danger-fg)/90 active:bg-(--danger-fg)/80 sm:h-9 sm:px-3"
+            className="h-11 bg-(--red-600) px-3.5 text-sm font-semibold text-(--white) hover:bg-(--red-700) sm:h-9 sm:px-3"
           >
             {completing ? (
               <>
@@ -609,15 +609,16 @@ function InProgressHeader({
               </>
             ) : (
               <>
-                <PhoneOff className="size-4 sm:hidden" aria-hidden />
+                <PhoneOff className="size-4" aria-hidden />
                 <span className="sm:hidden">End consult</span>
-                <span className="hidden sm:inline">End Consultation &amp; Release</span>
+                {/* Ending the call never releases a document; release happens after signing. */}
+                <span className="hidden sm:inline">End Consultation</span>
               </>
             )}
           </Button>
         ) : (
           <Link href={`/patient/booking/getBooking/${encodeURIComponent(bookingId)}`}>
-            <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
+            <Button size="sm" variant="outline" className="h-11 rounded-(--radius-control-lg) px-4 text-base font-semibold sm:h-9 sm:rounded-(--radius-control) sm:text-sm">
               <span className="sm:hidden">Leave</span>
               <span className="hidden sm:inline">Leave call</span>
             </Button>
@@ -690,7 +691,8 @@ function PreConsultHeader({
             size="sm"
             onClick={() => void startConsultation.start(bookingId)}
             disabled={startConsultation.status === "starting"}
-            className="rounded-xl bg-(--surface-nav) font-bold text-white hover:bg-(--surface-nav)/90"
+            variant="primary"
+            className="h-11 px-3.5 font-semibold sm:h-9"
           >
             {startConsultation.status === "starting" ? (
               <>
@@ -703,7 +705,7 @@ function PreConsultHeader({
           </Button>
         ) : (
           <Link href={`/patient/booking/getBooking/${encodeURIComponent(bookingId)}`}>
-            <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
+            <Button size="sm" variant="outline" className="h-11 rounded-(--radius-control-lg) px-4 text-base font-semibold sm:h-9 sm:rounded-(--radius-control) sm:text-sm">
               <span className="sm:hidden">Leave</span>
               <span className="hidden sm:inline">Leave room</span>
             </Button>
@@ -742,9 +744,9 @@ function RedirectToBookingPanel({ bookingId }: { bookingId: string }) {
   return (
     <section
       data-slot="consultation-room-completed"
-      className="flex flex-col items-center gap-3 rounded-3xl border border-(--border-subtle) bg-(--surface-card) p-8 text-center shadow-xs"
+      className="flex flex-col items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-8 text-center shadow-(--shadow-card)"
     >
-      <CheckCircle2 className="size-6 text-(--surface-nav-accent)" />
+      <CheckCircle2 className="size-6 text-(--safe-fg)" />
       <div>
         <h2 className="text-lg font-semibold text-(--text-heading)">
           This consultation has ended
@@ -755,7 +757,7 @@ function RedirectToBookingPanel({ bookingId }: { bookingId: string }) {
         </p>
       </div>
       <Link href={`/patient/booking/getBooking/${encodeURIComponent(bookingId)}`}>
-        <Button size="sm" variant="outline" className="rounded-xl">
+        <Button size="xl" variant="outline">
           Go to my booking
         </Button>
       </Link>
@@ -767,7 +769,7 @@ function NotStartedPanel({ isFetching }: { isFetching: boolean }) {
   return (
     <section
       data-slot="consultation-room-not-started"
-      className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-(--border-default) bg-(--surface-card) p-8 text-center shadow-xs"
+      className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-(--border-default) bg-(--surface-card) p-8 text-center"
     >
       <Hourglass aria-hidden className="size-6 text-(--text-muted)" />
       <div>
@@ -802,19 +804,26 @@ function DemoVideoStage({
   const [micMuted, setMicMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
 
+  // Same control language as `ConsultationVideo`: neutral when on, the
+  // attention tone (icon + word) when muted or off, red only for ending.
+  const stageControl =
+    "h-11 gap-2 border border-(--white)/15 bg-(--white)/10 px-3 text-sm font-semibold text-(--white) hover:bg-(--white)/20 hover:text-(--white)";
+  const stageControlOff =
+    "border-(--attention-border)/60 bg-(--attention-bg) text-(--attention-fg) hover:bg-(--attention-bg)/90 hover:text-(--attention-fg)";
+
   if (compact) {
     return (
       <section
         data-slot="consultation-video-compact"
-        className="flex h-full w-full items-center justify-between gap-2.5 bg-slate-950 px-3.5 py-1.5 text-white"
+        className="flex h-full w-full items-center justify-between gap-2.5 bg-(--surface-nav) px-3.5 py-1.5 text-(--white)"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--teal-750) text-xs font-black text-white">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--white)/10 text-xs font-bold text-(--white)">
             MS
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-slate-100">Maria Santos</p>
-            <p className="text-[11px] font-medium text-teal-300">Call continues · video minimized</p>
+            <p className="truncate text-xs font-bold text-(--white)">Maria Santos</p>
+            <p className="text-xs font-medium text-(--white)/75">Call continues · video minimized</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -823,12 +832,9 @@ function DemoVideoStage({
             type="button"
             onClick={() => setMicMuted((prev) => !prev)}
             aria-label={micMuted ? "Unmute microphone" : "Mute microphone"}
-            className={cn(
-              "h-11 rounded-lg px-3 text-xs font-bold",
-              micMuted ? "bg-rose-600 text-white hover:bg-rose-700" : "border border-white/10 bg-slate-800 text-slate-200",
-            )}
+            className={cn(stageControl, "text-xs", micMuted && stageControlOff)}
           >
-            {micMuted ? <MicOff className="mr-1 size-3.5" /> : <Mic className="mr-1 size-3.5 text-emerald-400" />}
+            {micMuted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
             {micMuted ? "Unmute" : "Mute"}
           </Button>
           {onExpand ? (
@@ -838,7 +844,7 @@ function DemoVideoStage({
               variant="outline"
               onClick={onExpand}
               aria-label="Show video"
-              className="size-11 rounded-lg border-white/20 bg-slate-900 p-0 text-slate-200 hover:bg-slate-800"
+              className="size-11 border-(--white)/20 bg-(--white)/10 p-0 text-(--white) hover:bg-(--white)/20 hover:text-(--white)"
             >
               <Video className="size-4" />
             </Button>
@@ -849,34 +855,34 @@ function DemoVideoStage({
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl md:rounded-3xl bg-slate-950 text-white shadow-inner">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-(--surface-nav) text-(--white)">
       {/* Top Bar / Room Status */}
       <div className="relative z-10 flex items-center justify-between p-3.5 sm:p-4">
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-xs backdrop-blur-md">
-          <span className="size-2 rounded-full bg-emerald-400" />
-          <span className="font-medium tracking-tight text-white/90">
+        <div className="flex items-center gap-2 rounded-full border border-(--white)/10 bg-black/40 px-3 py-1 text-xs">
+          <span className="size-2 rounded-full bg-(--surface-nav-accent)" aria-hidden />
+          <span className="font-medium text-(--white)/90">
             Live Demo Session &bull; 720p HD
           </span>
         </div>
-        <div className="rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] font-mono text-white/70">
+        <div className="rounded-full border border-(--white)/10 bg-black/40 px-2.5 py-1 font-mono text-xs text-(--white)/75 tabular-nums">
           00:14:22
         </div>
       </div>
 
       {/* Main Video Simulation (Patient Feed) */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div className="relative flex flex-col items-center">
-          <div className="relative flex size-24 items-center justify-center rounded-full border-2 border-teal-500/40 bg-teal-950/60 shadow-xl sm:size-28">
-            <span className="text-2xl font-bold tracking-tight text-teal-300 sm:text-3xl">
+          <div className="relative flex size-24 items-center justify-center rounded-full border border-(--surface-nav-accent)/40 bg-(--white)/5 sm:size-28">
+            <span className="text-2xl font-bold text-(--teal-300) sm:text-3xl">
               MS
             </span>
-            <span className="absolute bottom-0 right-0 flex size-6 items-center justify-center rounded-full border-2 border-slate-950 bg-teal-500">
-              <span className="size-2 rounded-full bg-white" />
+            <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border-2 border-(--surface-nav) bg-(--surface-nav-accent)">
+              <span className="size-2 rounded-full bg-(--white)" />
             </span>
           </div>
           <div className="mt-3.5 text-center">
-            <p className="text-base font-semibold text-white">Maria Santos</p>
-            <p className="text-xs text-white/60">Patient &bull; Makati City</p>
+            <p className="text-base font-semibold text-(--white)">Maria Santos</p>
+            <p className="text-xs text-(--white)/75">Patient &bull; Makati City</p>
           </div>
         </div>
       </div>
@@ -884,66 +890,60 @@ function DemoVideoStage({
       {/* Self-view Picture-in-Picture (Doctor Feed) */}
       <div className="relative z-10 m-3.5 flex items-end justify-between sm:m-4">
         {/* Hidden on phones, where the short stage would put this chip over the patient's name. */}
-        <div className="hidden items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 backdrop-blur-md sm:flex">
-          <span className="text-xs text-white/80 font-medium">BayanHealth WebRTC Demo</span>
+        <div className="hidden items-center gap-2 rounded-lg border border-(--white)/10 bg-black/40 px-3 py-1.5 sm:flex">
+          <span className="text-xs font-medium text-(--white)/80">BayanHealth WebRTC Demo</span>
         </div>
 
-        <div className="relative h-28 w-24 overflow-hidden rounded-xl border border-white/20 bg-slate-900/90 shadow-2xl sm:h-32 sm:w-28">
+        <div className="relative h-28 w-24 overflow-hidden rounded-lg border border-(--white)/20 bg-black/30 shadow-(--shadow-float) sm:h-32 sm:w-28">
           <div className="flex h-full w-full flex-col items-center justify-center p-2 text-center">
             {cameraOff ? (
-              <VideoOff className="size-6 text-white/40" />
+              <VideoOff className="size-6 text-(--white)/50" />
             ) : (
               <>
-                <div className="flex size-10 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white">
+                <div className="flex size-10 items-center justify-center rounded-full bg-(--white)/10 text-xs font-semibold text-(--white)">
                   DOC
                 </div>
-                <span className="mt-1.5 text-[10px] text-white/70">You (Doctor)</span>
+                <span className="mt-1.5 text-xs text-(--white)/75">You (Doctor)</span>
               </>
             )}
           </div>
           {micMuted ? (
-            <div className="absolute top-1.5 right-1.5 rounded-full bg-rose-600/80 p-1">
-              <MicOff className="size-2.5 text-white" />
+            <div className="absolute top-1.5 right-1.5 rounded-full bg-(--attention-bg) p-1">
+              <MicOff className="size-3 text-(--attention-fg)" aria-label="Your microphone is muted" />
             </div>
           ) : null}
         </div>
       </div>
 
       {/* Stage Bottom Controls Bar */}
-      <div className="relative z-20 flex items-center justify-center gap-3 border-t border-white/10 bg-slate-950/80 p-3 backdrop-blur-md sm:p-4">
+      <div className="relative z-20 flex items-center justify-center gap-2.5 border-t border-(--white)/10 bg-black/30 p-3 sm:p-4">
         <Button
           type="button"
-          size="icon"
           variant="outline"
           onClick={() => setMicMuted((prev) => !prev)}
-          className={cn(
-            "size-11 rounded-full border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white transition-colors",
-            micMuted && "bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30"
-          )}
+          className={cn(stageControl, micMuted && stageControlOff)}
           aria-label={micMuted ? "Unmute microphone" : "Mute microphone"}
         >
           {micMuted ? <MicOff className="size-5" /> : <Mic className="size-5" />}
+          <span className="max-sm:sr-only">{micMuted ? "Muted" : "Mic on"}</span>
         </Button>
 
         <Button
           type="button"
-          size="icon"
           variant="outline"
           onClick={() => setCameraOff((prev) => !prev)}
-          className={cn(
-            "size-11 rounded-full border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white transition-colors",
-            cameraOff && "bg-rose-500/20 border-rose-500/40 text-rose-300 hover:bg-rose-500/30"
-          )}
+          className={cn(stageControl, cameraOff && stageControlOff)}
           aria-label={cameraOff ? "Turn on camera" : "Turn off camera"}
         >
           {cameraOff ? <VideoOff className="size-5" /> : <Video className="size-5" />}
+          <span className="max-sm:sr-only">{cameraOff ? "Camera off" : "Camera on"}</span>
         </Button>
 
         {/* On phones the room header's "End consult" is the one end control; two stacked red buttons read as two different actions. */}
         <Button
           type="button"
           onClick={onEndCall}
-          className="hidden h-11 items-center gap-2 rounded-full bg-rose-600 px-5 font-semibold text-white shadow-md hover:bg-rose-700 transition-colors sm:flex"
+          className="hidden h-11 items-center gap-2 bg-(--red-600) px-4 font-semibold text-(--white) hover:bg-(--red-700) sm:flex"
         >
           <PhoneOff className="size-4" />
           <span>End Consultation</span>
@@ -952,4 +952,3 @@ function DemoVideoStage({
     </div>
   );
 }
-

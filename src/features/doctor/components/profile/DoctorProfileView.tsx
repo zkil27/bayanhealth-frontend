@@ -5,7 +5,6 @@ import {
   AlertCircle,
   BadgeCheck,
   CheckCircle2,
-  CircleAlert,
   FileText,
   Lock,
   PenLine,
@@ -31,7 +30,6 @@ import { SignaturePreview } from "@/features/consultation/components/postConsult
 
 import {
   cardClass,
-  pillButtonClass,
   statusPill,
   DoctorCredentialsSection,
 } from "../kyc/DoctorKycView";
@@ -59,44 +57,47 @@ function getDoctorInitials(name?: string): string {
  * Doctor Identity & Status Cockpit (Left Column).
  *
  * Provides persistent situational awareness of the clinician's verification
- * health, PRC license, consultation signature status, and quick navigation.
+ * health, PRC license and consultation signature status.
+ *
+ * Overhaul Phase 4: one white card with `divide-y` rows (no cream box inside
+ * it), and no second section switcher. The "Workspace sections" list here
+ * duplicated the tab bar above the workspace, so the profile had two tab
+ * systems for the same three panels; the tab bar is the one kept.
  */
 function DoctorIdentitySummaryCard({
   profile,
-  activeTab,
   onSelectTab,
 }: {
   profile: DoctorProfile;
-  activeTab: string;
-  onSelectTab: (tab: string) => void;
+  onSelectTab: (tab: ProfileTab) => void;
 }) {
   const pill = statusPill(profile.verificationStatus);
   const isApproved = profile.verificationStatus === "approved";
   const initials = getDoctorInitials(profile.fullName);
 
   return (
-    <div className={cn(cardClass, "gap-4")}>
+    <div className={cn(cardClass, "gap-0 p-0")}>
       {/* Clinician Profile Avatar & Name */}
-      <div className="flex items-start gap-3.5">
-        <div className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-(--surface-nav) font-display text-base font-bold text-white shadow-xs">
+      <div className="flex items-start gap-3 p-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) text-base font-bold text-(--text-on-brand)">
           {initials}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-1.5">
-            <h2 className="truncate font-display text-base font-bold text-(--text-heading)">
+            <h2 className="truncate text-base font-bold text-(--text-heading)">
               {profile.fullName || "Doctor"}
             </h2>
             {isApproved ? (
-              <BadgeCheck className="size-4 shrink-0 text-(--status-available-fg)" />
+              <BadgeCheck className="size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
             ) : null}
           </div>
-          <span className="truncate text-xs font-medium text-(--text-muted)">
+          <span className="truncate text-[13px] text-(--text-muted)">
             {profile.specialty || "General Practice"}
           </span>
           <div className="mt-1.5">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
                 pill.className,
               )}
             >
@@ -108,115 +109,64 @@ function DoctorIdentitySummaryCard({
       </div>
 
       {/* Clinical Credentials Snapshot */}
-      <div className="flex flex-col gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft) p-3 text-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-(--text-muted)">PRC License</span>
-          <span className="font-mono font-semibold text-(--text-heading)">
+      <dl className="flex flex-col divide-y divide-(--border-subtle) border-t border-(--border-subtle) text-[13px]">
+        <div className="flex min-h-11 items-center justify-between gap-3 px-4">
+          <dt className="text-(--text-muted)">PRC license</dt>
+          <dd className="font-mono font-semibold text-(--text-heading) tabular-nums">
             {profile.licenseNumber || "—"}
-          </span>
+          </dd>
         </div>
-        <div className="flex items-center justify-between border-t border-(--border-subtle) pt-2">
-          <span className="text-(--text-muted)">Consult Signature</span>
-          {profile.signature ? (
-            <span className="inline-flex items-center gap-1 font-medium text-(--status-available-fg)">
-              <CheckCircle2 className="size-3.5" /> On File
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onSelectTab("signature")}
-              className="inline-flex items-center gap-1 font-semibold text-(--status-soon-fg) hover:underline"
-            >
-              <AlertCircle className="size-3.5" /> Setup needed
-            </button>
-          )}
+        <div className="flex min-h-11 items-center justify-between gap-3 px-4">
+          <dt className="text-(--text-muted)">Consult signature</dt>
+          <dd>
+            {profile.signature ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-(--status-available-fg)">
+                <CheckCircle2 className="size-3.5" aria-hidden /> On file
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSelectTab("signature")}
+                className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-(--radius-control) px-2 font-semibold text-(--attention-fg) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+              >
+                <AlertCircle className="size-3.5" aria-hidden /> Setup needed
+              </button>
+            )}
+          </dd>
         </div>
-        <div className="flex items-center justify-between border-t border-(--border-subtle) pt-2">
-          <span className="text-(--text-muted)">On-Demand Consults</span>
-          <span
+        <div className="flex min-h-11 items-center justify-between gap-3 px-4">
+          <dt className="text-(--text-muted)">On-demand consults</dt>
+          <dd
             className={cn(
-              "font-medium",
+              "font-semibold",
               profile.onDemandAvailable
                 ? "text-(--status-available-fg)"
                 : "text-(--text-muted)",
             )}
           >
             {profile.onDemandAvailable ? "Available" : "Offline"}
-          </span>
+          </dd>
         </div>
-      </div>
-
-      {/* Fast Navigation Shortcut List */}
-      {/*
-        Desktop-only: below `lg` this card stacks above the workspace, whose
-        own tab bar switches the same three sections, so the list was a
-        duplicate whose taps changed content out of sight below the fold.
-      */}
-      <nav aria-label="Profile navigation" className="flex flex-col gap-1 border-t border-(--border-subtle) pt-3 max-lg:hidden">
-        <span className="mb-1 text-[11px] font-bold uppercase tracking-wider text-(--text-subtle)">
-          Workspace Sections
-        </span>
-        <button
-          type="button"
-          onClick={() => onSelectTab("details")}
-          className={cn(
-            "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors text-left",
-            activeTab === "details"
-              ? "bg-(--surface-nav) text-white font-semibold"
-              : "text-(--text-body) hover:bg-(--surface-warm-soft)",
-          )}
-        >
-          <span className="flex items-center gap-2">
-            <UserRound className="size-3.5" /> Practice Details
-          </span>
-          <span className="text-[11px] opacity-75">Edit</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectTab("signature")}
-          className={cn(
-            "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors text-left",
-            activeTab === "signature"
-              ? "bg-(--surface-nav) text-white font-semibold"
-              : "text-(--text-body) hover:bg-(--surface-warm-soft)",
-          )}
-        >
-          <span className="flex items-center gap-2">
-            <PenLine className="size-3.5" /> Clinical Signature
-          </span>
-          <span className="text-[11px] opacity-75">
-            {profile.signature ? "Active" : "Pending"}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectTab("credentials")}
-          className={cn(
-            "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors text-left",
-            activeTab === "credentials"
-              ? "bg-(--surface-nav) text-white font-semibold"
-              : "text-(--text-body) hover:bg-(--surface-warm-soft)",
-          )}
-        >
-          <span className="flex items-center gap-2">
-            <FileText className="size-3.5" /> Credentials &amp; KYC
-          </span>
-          <span className="text-[11px] opacity-75">{pill.label}</span>
-        </button>
-      </nav>
+      </dl>
 
       {/* Clinical Guidance Footnote */}
-      <div className="rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft)/60 p-3 text-[11px] leading-relaxed text-(--text-subtle)">
-        <p className="flex items-start gap-1.5">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-(--action-primary)" />
-          <span>
-            Verified credentials are kept on file in compliance with PRC &amp; DOH Philippine Telehealth practice guidelines.
-          </span>
-        </p>
-      </div>
+      <p className="flex items-start gap-1.5 border-t border-(--border-subtle) px-4 py-3 text-xs leading-relaxed text-(--text-muted)">
+        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-(--status-available-fg)" aria-hidden />
+        <span>
+          Verified credentials are kept on file in compliance with PRC &amp; DOH Philippine Telehealth practice guidelines.
+        </span>
+      </p>
     </div>
   );
 }
+
+type ProfileTab = "details" | "signature" | "credentials";
+
+const PROFILE_TABS: { id: ProfileTab; label: string; icon: typeof UserRound }[] = [
+  { id: "details", label: "Practice Info", icon: UserRound },
+  { id: "signature", label: "Signature", icon: PenLine },
+  { id: "credentials", label: "Credentials", icon: FileText },
+];
 
 /**
  * The doctor's own Profile & Clinical Cockpit.
@@ -224,7 +174,7 @@ function DoctorIdentitySummaryCard({
 export function DoctorProfileView() {
   const idToken = useAuthStore((s) => s.session?.idToken ?? null);
   const [refreshNonce, setRefreshNonce] = useState(0);
-  const [activeTab, setActiveTab] = useState<string>("details");
+  const [activeTab, setActiveTab] = useState<ProfileTab>("details");
   const reload = useCallback(() => setRefreshNonce((n) => n + 1), []);
 
   const fetcher = useCallback(
@@ -237,81 +187,52 @@ export function DoctorProfileView() {
   return (
     <AsyncView<DoctorKycBundle> fetcher={fetcher} deps={[idToken, refreshNonce]}>
       {(bundle) => (
-        <div data-slot="doctor-profile" className="flex w-full flex-col gap-6">
+        <div data-slot="doctor-profile" className="flex w-full flex-col gap-5">
           <header className="flex flex-col gap-1">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-(--text-heading) md:text-3xl">
+            <h1 className="text-2xl leading-tight font-bold tracking-tight text-(--text-heading)">
               Profile &amp; Credentials
             </h1>
-            <p className="text-[15px] text-(--text-muted)">
+            <p className="text-sm text-(--text-muted)">
               Manage your clinical practitioner details, digital prescription signature, and credentialing documents.
             </p>
           </header>
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
             {/* Left Master Column: Physician Cockpit Sidebar */}
-            <aside className="lg:col-span-4 xl:col-span-4 lg:sticky lg:top-6">
-              <DoctorIdentitySummaryCard
-                profile={bundle.profile}
-                activeTab={activeTab}
-                onSelectTab={setActiveTab}
-              />
+            <aside className="lg:sticky lg:top-6 lg:col-span-4">
+              <DoctorIdentitySummaryCard profile={bundle.profile} onSelectTab={setActiveTab} />
             </aside>
 
             {/* Right Detail Column: Focused Workspaces */}
-            <main className="flex flex-col gap-4 lg:col-span-8 xl:col-span-8">
-              {/* Clinical Segmented Tab Bar */}
+            <main className="flex min-w-0 flex-col gap-4 lg:col-span-8">
+              {/* Clinical Segmented Tab Bar: the one section switcher. */}
               <div
                 role="tablist"
                 aria-label="Profile Workspaces"
-                className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-(--border-subtle) bg-(--surface-warm-soft) p-1.5 shadow-2xs"
+                className="grid w-full grid-cols-3 gap-1 rounded-(--radius-control-lg) bg-muted p-1"
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "details"}
-                  onClick={() => setActiveTab("details")}
-                  className={cn(
-                    "flex min-h-11 items-center justify-center gap-1.5 rounded-xl py-2 px-2 sm:min-h-0 sm:px-3 text-xs sm:text-sm font-semibold transition-all select-none",
-                    activeTab === "details"
-                      ? "bg-(--surface-card) text-(--text-heading) shadow-sm border border-(--border-subtle)"
-                      : "text-(--text-muted) hover:text-(--text-heading) hover:bg-black/[0.02]",
-                  )}
-                >
-                  <UserRound className={cn("size-4 shrink-0", activeTab === "details" ? "text-(--surface-nav)" : "text-(--text-muted)")} />
-                  <span>Practice Info</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "signature"}
-                  onClick={() => setActiveTab("signature")}
-                  className={cn(
-                    "flex min-h-11 items-center justify-center gap-1.5 rounded-xl py-2 px-2 sm:min-h-0 sm:px-3 text-xs sm:text-sm font-semibold transition-all select-none",
-                    activeTab === "signature"
-                      ? "bg-(--surface-card) text-(--text-heading) shadow-sm border border-(--border-subtle)"
-                      : "text-(--text-muted) hover:text-(--text-heading) hover:bg-black/[0.02]",
-                  )}
-                >
-                  <PenLine className={cn("size-4 shrink-0", activeTab === "signature" ? "text-(--surface-nav)" : "text-(--text-muted)")} />
-                  <span>Signature</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "credentials"}
-                  onClick={() => setActiveTab("credentials")}
-                  className={cn(
-                    "flex min-h-11 items-center justify-center gap-1.5 rounded-xl py-2 px-2 sm:min-h-0 sm:px-3 text-xs sm:text-sm font-semibold transition-all select-none",
-                    activeTab === "credentials"
-                      ? "bg-(--surface-card) text-(--text-heading) shadow-sm border border-(--border-subtle)"
-                      : "text-(--text-muted) hover:text-(--text-heading) hover:bg-black/[0.02]",
-                  )}
-                >
-                  <FileText className={cn("size-4 shrink-0", activeTab === "credentials" ? "text-(--surface-nav)" : "text-(--text-muted)")} />
-                  <span>Credentials</span>
-                </button>
+                {PROFILE_TABS.map(({ id, label, icon: Icon }) => {
+                  const selected = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveTab(id)}
+                      className={cn(
+                        "flex min-h-12 items-center justify-center gap-1.5 rounded-(--radius-control) px-2 text-sm font-semibold transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) sm:min-h-9 sm:px-3",
+                        selected
+                          ? "bg-(--surface-card) text-(--text-heading) shadow-(--shadow-card)"
+                          : "text-(--text-muted) hover:text-(--text-heading)",
+                      )}
+                    >
+                      {/* Icon from `sm` up: on a phone the three labels need the width. */}
+                      <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Workspace Panels (Preserving Draft Form State) */}
@@ -350,7 +271,7 @@ export function DoctorProfileView() {
                 data-slot="profile-account-mobile"
                 className={cn(cardClass, "lg:hidden")}
               >
-                <h2 id="profile-account-heading" className="mb-2 text-sm font-bold text-(--text-heading)">
+                <h2 id="profile-account-heading" className="mb-2 text-base font-semibold text-(--text-heading)">
                   Account
                 </h2>
                 <AccountControls className="[&_button]:min-h-12 [&_button]:text-sm" />
@@ -453,10 +374,10 @@ function ProfileDetailsSection({
     <section data-slot="profile-details" className={cardClass}>
       <div className="flex flex-col gap-1 border-b border-(--border-subtle) pb-3">
         <div className="flex items-center gap-2">
-          <UserRound className="size-5 text-(--text-heading)" />
-          <h2 className="text-base font-bold text-(--text-heading)">Practice &amp; Personal Details</h2>
+          <UserRound className="size-4 text-(--text-subtle)" aria-hidden />
+          <h2 className="text-base font-semibold text-(--text-heading)">Practice &amp; Personal Details</h2>
         </div>
-        <p className="text-xs text-(--text-muted)">
+        <p className="text-[13px] text-(--text-muted)">
           Public information shown on your clinical profile and booking details.
         </p>
       </div>
@@ -511,19 +432,18 @@ function ProfileDetailsSection({
           maxLength={BIO_MAX}
           disabled={saving}
           placeholder="A few lines about your practice, training, and the patients you see."
-          className="rounded-[12px]"
           onChange={(event) => setBio(event.target.value)}
         />
       </label>
 
-      <label className="flex items-center gap-3 rounded-[14px] border border-(--border-subtle) px-3.5 py-3">
+      <label className="flex min-h-14 items-center gap-3 border-y border-(--border-subtle) py-3">
         <Switch
           checked={onDemandAvailable}
           disabled={saving}
           onCheckedChange={(value) => setOnDemandAvailable(Boolean(value))}
         />
         <span className="flex min-w-0 flex-col">
-          <span className="text-[15px] font-bold text-(--text-heading)">
+          <span className="text-sm font-semibold text-(--text-heading)">
             Accept on-demand consultations
           </span>
           <span className="text-sm text-(--text-muted)">
@@ -537,9 +457,9 @@ function ProfileDetailsSection({
           type="button"
           onClick={save}
           disabled={saving || !dirty}
-          className={cn(pillButtonClass, "shrink-0")}
+          className="h-12 w-full shrink-0 sm:h-9 sm:w-auto"
         >
-          {saving ? <Spinner /> : <Save className="size-4" />} Save changes
+          {saving ? <Spinner /> : <Save className="size-4" aria-hidden />} Save changes
         </Button>
       </div>
 
@@ -603,41 +523,43 @@ function SignatureSection({
     <section data-slot="profile-signature" className={cardClass}>
       <div className="flex flex-col gap-1 border-b border-(--border-subtle) pb-3">
         <div className="flex items-center gap-2">
-          <PenLine className="size-5 text-(--text-heading)" />
-          <h2 className="text-base font-bold text-(--text-heading)">Clinical Digital Signature</h2>
+          <PenLine className="size-4 text-(--text-subtle)" aria-hidden />
+          <h2 className="text-base font-semibold text-(--text-heading)">Clinical Digital Signature</h2>
         </div>
-        <p className="text-xs text-(--text-muted)">
+        <p className="text-[13px] text-(--text-muted)">
           Draw your signature specimen once. Signing a prescription, medical certificate, or treatment plan
           then becomes a single confirmation instead of redrawing every time.
         </p>
       </div>
 
       {profile.signature ? (
-        <div className="flex flex-wrap items-center gap-4 rounded-[14px] border border-(--border-subtle) bg-(--surface-warm-soft) px-4 py-3">
-          <div className="flex items-center justify-center rounded-lg border border-(--border-subtle) bg-white p-2">
+        // The specimen on file, as one row between rules (no box in the card).
+        // The preview keeps a white ground so the ink reads as on paper.
+        <div className="flex flex-wrap items-center gap-4 border-b border-(--border-subtle) pb-3">
+          <div className="flex items-center justify-center rounded-(--radius-widget) border border-(--border-subtle) bg-(--white) p-2">
             <SignaturePreview strokes={profile.signature.strokes} className="h-12 max-w-[220px]" />
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-[15px] font-bold text-(--text-heading)">
+            <span className="truncate text-sm font-semibold text-(--text-heading)">
               {profile.signature.signerName}
             </span>
-            <span className="text-xs text-(--text-muted)">
+            <span className="text-xs text-(--text-muted) tabular-nums">
               Saved {new Date(profile.signature.updatedAt).toLocaleDateString()}
             </span>
           </div>
           <Button
             type="button"
-            variant="ghost"
-            className="ml-auto rounded-full text-(--danger-fg) hover:bg-(--danger-bg)"
+            variant="destructive"
+            className="ml-auto h-12 sm:h-9"
             disabled={saving}
             onClick={() => commit(null)}
           >
-            <Trash2 className="size-4" /> Remove
+            <Trash2 className="size-4" aria-hidden /> Remove
           </Button>
         </div>
       ) : (
-        <p className="flex items-start gap-2 rounded-[14px] border border-(--status-soon-fg)/40 bg-(--status-soon-bg) px-3.5 py-3 text-sm text-(--status-soon-fg)">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+        <p className="flex items-start gap-2 rounded-(--radius-widget) border border-(--attention-border)/40 bg-(--attention-bg) px-3.5 py-3 text-sm text-(--attention-fg)">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           You have no signature on file, so every document still asks you to draw one.
         </p>
       )}
@@ -651,7 +573,6 @@ function SignatureSection({
             value={signerName}
             maxLength={120}
             disabled={saving}
-            className="rounded-[10px]"
             onChange={(event) => setSignerName(event.target.value)}
           />
         </label>
@@ -661,11 +582,11 @@ function SignatureSection({
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="button"
-            className={cn(pillButtonClass, "shrink-0")}
+            className="h-12 w-full shrink-0 sm:h-9 sm:w-auto"
             disabled={saving || strokes.length === 0 || signerName.trim().length === 0}
             onClick={() => commit({ signerName: signerName.trim(), strokes })}
           >
-            {saving ? <Spinner /> : <Save className="size-4" />}
+            {saving ? <Spinner /> : <Save className="size-4" aria-hidden />}
             {profile.signature ? "Replace signature" : "Save signature"}
           </Button>
           {strokes.length === 0 ? (
@@ -715,7 +636,6 @@ function Field({
         disabled={disabled}
         maxLength={maxLength}
         placeholder={placeholder}
-        className="rounded-[10px]"
         onChange={(event) => onChange(event.target.value)}
       />
       {locked && lockHint ? (

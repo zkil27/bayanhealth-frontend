@@ -72,7 +72,7 @@ export function WaitingJeepney({ className }: { className?: string }) {
     <div
       data-slot="waiting-jeepney"
       className={cn(
-        "relative aspect-video w-full overflow-hidden rounded-[14px] border border-(--border-subtle) bg-(--surface-warm-soft)",
+        "relative aspect-video w-full overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-warm-soft)",
         className,
       )}
     >

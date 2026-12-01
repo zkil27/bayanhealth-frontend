@@ -41,14 +41,14 @@ const MODE_VARIANT: Record<
 
 export default function Page() {
   return (
-    <section className="flex h-full w-full flex-col gap-6 p-4">
+    <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5 pb-6">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
-          <Moon className="h-5 w-5" />
+        <span className="flex size-10 items-center justify-center rounded-(--radius-widget) bg-(--surface-brand-soft) text-(--text-heading)">
+          <Moon className="size-5" aria-hidden />
         </span>
         <div className="flex flex-col leading-tight">
-          <h1 className="text-2xl font-semibold">Moonlight Mode</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-(--text-heading)">Moonlight Mode</h1>
+          <p className="text-sm text-(--text-muted)">
             After-hours on-demand consultations waiting for a doctor.
           </p>
         </div>
@@ -57,10 +57,10 @@ export default function Page() {
       <AsyncView fetcher={fetchMoonlightQueue}>
         {(shifts) =>
           shifts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 p-12 text-center text-muted-foreground">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) px-6 py-10 text-center text-(--text-muted) shadow-(--shadow-card)">
               <Illustration name="doctor/moonlight" size="md" />
-              <p className="text-sm font-medium">No patients in the queue</p>
-              <p className="text-xs">
+              <p className="text-base font-semibold text-(--text-heading)">No patients in the queue</p>
+              <p className="text-sm">
                 After-hours requests will appear here when Moonlight mode is
                 active.
               </p>
@@ -68,7 +68,7 @@ export default function Page() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shifts.map((shift) => (
-                <Card key={shift.id} className="border-l-3 border-secondary">
+                <Card key={shift.id}>
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle className="text-base">

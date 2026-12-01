@@ -356,10 +356,10 @@ export function DateTimePicker({
                     variant="secondary"
                     onClick={() => handleTimeSelect(time)}
                     className={cn(
-                      "w-full rounded-lg px-4 py-3 text-left text-sm font-medium transition-all duration-150",
+                      "min-h-12 w-full rounded-(--radius-control-lg) px-4 py-3 text-left text-[16px] font-medium tabular-nums transition-colors duration-150",
                       tempDate && formatTime(tempDate) === time
-                        ? "bg-primary text-primary-foreground shadow-md"
-                        : "bg-white text-foreground hover:bg-secondary hover:text-white",
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-(--border-default) bg-(--surface-card) text-foreground hover:bg-muted",
                     )}
                   >
                     {time}
@@ -404,7 +404,7 @@ export function DateTimePicker({
     <AppButton
       variant="outline"
       className={cn(
-        "w-full justify-start border-input text-left text-xs font-normal whitespace-break-spaces",
+        "min-h-12 w-full justify-start border-input text-left text-[16px] font-normal whitespace-break-spaces",
         !parsedDate && "text-muted-foreground",
       )}
     >
@@ -561,10 +561,10 @@ export function DatePicker({
           <div className="relative w-full">
             <div
               className={cn(
-                "relative flex h-12 sm:h-11 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-base sm:text-sm font-medium text-(--text-body) shadow-xs transition-colors hover:bg-(--surface-canvas)",
+                "relative flex h-12 w-full items-center justify-between rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-[16px] font-medium text-(--text-body) transition-colors hover:bg-muted",
                 !parsedDate && "text-muted-foreground",
                 error && "border-(--danger-fg) ring-1 ring-(--danger-fg)",
-                disabled && "cursor-not-allowed opacity-50",
+                disabled && "cursor-not-allowed border-(--disabled-border) text-(--disabled-fg)",
                 triggerClassName,
               )}
             >
@@ -593,7 +593,7 @@ export function DatePicker({
             </PopoverContent>
           </Popover>
         )}
-        {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+        {error && <p className="mt-1 text-[14px] text-(--danger-fg)">{error}</p>}
       </FieldContent>
     </Field>
   );

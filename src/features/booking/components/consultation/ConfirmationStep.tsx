@@ -230,7 +230,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
         <Alert>
           <ShieldCheck className="size-4" />
           <AlertTitle>Booking cancelled</AlertTitle>
-          <AlertDescription className="text-xs">
+          <AlertDescription className="text-[15px]">
             Your booking has been cancelled.
           </AlertDescription>
         </Alert>
@@ -261,7 +261,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
       {pastGrace ? (
         <div
           data-slot="post-acceptance-cancel-warning"
-          className="flex items-start gap-2.5 rounded-[12px] border border-(--danger-border) bg-(--danger-bg) px-3 py-2.5 text-[15px] text-(--danger-fg)"
+          className="flex items-start gap-2.5 rounded-(--radius-widget) border border-(--danger-border)/50 bg-(--danger-bg) px-3.5 py-3 text-[15px] text-(--danger-fg)"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <p>
@@ -274,7 +274,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
           </p>
         </div>
       ) : (
-        <div className="flex items-start gap-2.5 rounded-[12px] border border-(--teal-200) bg-(--teal-100) px-3 py-2.5 text-[15px] text-(--text-muted)">
+        <div className="flex items-start gap-2.5 rounded-(--radius-widget) border border-(--status-available-fg)/20 bg-(--surface-accent-soft) px-3.5 py-3 text-[15px] text-(--text-body)">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-(--teal-800)" />
           <p>
             Your payment is on hold, not charged. Cancelling now releases it
@@ -300,7 +300,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
         <Alert variant="destructive" data-slot="post-acceptance-cancel-error">
           <AlertCircle className="size-4" />
           <AlertTitle>We couldn&apos;t cancel your booking</AlertTitle>
-          <AlertDescription className="text-xs">
+          <AlertDescription className="text-[15px]">
             {errorMessage}
           </AlertDescription>
         </Alert>
@@ -313,7 +313,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
           data-slot="post-acceptance-cancel-trigger"
           disabled={isCancelling}
           onClick={() => setConfirmOpen(true)}
-          className="h-12 w-full rounded-full border-(--border-strong) px-6 text-base font-semibold text-(--text-body) hover:bg-(--surface-canvas) sm:w-auto"
+          className="h-12 w-full rounded-(--radius-control-lg) px-6 text-base font-semibold sm:w-auto"
         >
           {isCancelling ? (
             <>
@@ -345,7 +345,6 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
               <Button
                 type="button"
                 variant="primary"
-                shape="pill"
                 size="lg"
                 data-slot="post-acceptance-cancel-confirm"
                 onClick={() => {
@@ -357,7 +356,7 @@ function PostAcceptanceCancelPanel({ booking }: { booking: Booking }) {
                   ? "Yes, cancel with partial charge"
                   : "Yes, cancel & refund my hold"}
               </Button>
-              <Button type="button" variant="outline" shape="pill" size="lg" onClick={() => setConfirmOpen(false)}>
+              <Button type="button" variant="outline" size="lg" onClick={() => setConfirmOpen(false)}>
                 Keep booking
               </Button>
             </>

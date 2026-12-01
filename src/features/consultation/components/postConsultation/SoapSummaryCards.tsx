@@ -382,7 +382,7 @@ function hasAnyVital(vitals: IntakeVitals): boolean {
 /* ── Folded-section summaries ─────────────────────────────────────────────── */
 
 const SUMMARY_TONE: Record<HighlightTone, string> = {
-  normal: "bg-(--surface-warm-soft) text-(--text-body)",
+  normal: "bg-(--surface-sunken) text-(--text-body)",
   attention: "bg-(--attention-bg) text-(--attention-fg)",
   danger: "bg-(--danger-bg) text-(--danger-fg)",
 };

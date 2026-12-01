@@ -117,7 +117,6 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
         <Button
           type="button"
           variant="outline"
-          shape="pill"
           className="border-(--border-default) max-lg:h-11"
           disabled={props.busy || Boolean(props.assessment.confirmed)}
           onClick={props.onStart}
@@ -158,12 +157,12 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
       ) : null}
 
       {!props.evaluation ? (
-        <p className="rounded-xl bg-(--surface-warm-soft) p-3 text-sm text-(--text-muted)">
+        <p className="rounded-xl bg-(--surface-sunken) p-3 text-sm text-(--text-muted)">
           No suggestions loaded. Type your diagnosis above, or press{" "}
           <span className="font-medium text-(--text-heading)">Suggest diagnoses (AI)</span>.
         </p>
       ) : props.suppressed ? (
-        <p className="rounded-xl bg-(--surface-warm-soft) p-3 text-sm font-medium text-(--text-body)">
+        <p className="rounded-xl bg-(--surface-sunken) p-3 text-sm font-medium text-(--text-body)">
           Diagnosis suggestions and guideline summaries are hidden while a safety
           finding is active. Review the finding first.
         </p>
@@ -211,7 +210,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                         "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                         active
                           ? "bg-(--surface-accent-soft) font-medium text-(--text-heading)"
-                          : "text-(--text-body) hover:bg-(--surface-warm-soft)",
+                          : "text-(--text-body) hover:bg-(--surface-sunken)",
                         "focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none",
                       )}
                     >
@@ -231,7 +230,6 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
               <Button
                 type="button"
                 variant="outline"
-                shape="pill"
                 className="self-start border-(--border-default) max-lg:h-11"
                 onClick={props.onMore}
                 disabled={props.busy}
@@ -312,7 +310,6 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                 <Button
                   type="button"
                   variant="primary"
-                  shape="pill"
                   className="mt-3 w-full max-lg:h-11 sm:w-auto"
                   disabled={props.busy}
                   onClick={() => props.onSelect(props.preview!.diagnosisName)}
@@ -346,13 +343,12 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                 <Button
                   type="button"
                   variant="primary"
-                  shape="pill"
                   disabled={props.busy}
                   onClick={() => props.onSelect(props.preview!.diagnosisName)}
                 >
                   <Check className="size-4" /> Use {props.preview.diagnosisName}
                 </Button>
-                <Button type="button" variant="ghost" shape="pill" onClick={() => setDismissedFor(props.focused)}>
+                <Button type="button" variant="ghost" onClick={() => setDismissedFor(props.focused)}>
                   Back to suggestions
                 </Button>
               </>

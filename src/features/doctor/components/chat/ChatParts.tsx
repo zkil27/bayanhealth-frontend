@@ -80,7 +80,7 @@ export function MessageList({
           <div key={message.messageId} className="flex flex-col gap-2.5">
             {showDateSeparator ? (
               <div className="my-2 flex justify-center">
-                <span className="rounded-full border border-(--border-subtle) bg-(--surface-warm) px-3 py-0.5 text-[11px] font-medium text-(--text-muted)">
+                <span className="rounded-full border border-(--border-subtle) bg-muted px-3 py-0.5 text-xs font-medium text-(--text-muted)">
                   {currentDateGroup}
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function MessageList({
               <div className="flex items-end gap-2 max-w-[85%] md:max-w-[75%]">
                 {!message.isOwn ? (
                   <Avatar className="size-6 shrink-0 border border-(--border-subtle) mb-0.5">
-                    <AvatarFallback className="bg-(--surface-warm) text-[9px] font-bold text-(--text-heading)">
+                    <AvatarFallback className="bg-muted text-xs font-bold text-(--text-heading)">
                       {patientInitials}
                     </AvatarFallback>
                   </Avatar>
@@ -107,10 +107,10 @@ export function MessageList({
 
                 <div
                   className={cn(
-                    "px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-2xs",
+                    "px-3.5 py-2.5 text-sm leading-relaxed",
                     message.isOwn
-                      ? "rounded-2xl rounded-br-xs bg-(--action-primary) font-medium text-white"
-                      : "rounded-2xl rounded-bl-xs border border-(--border-subtle) bg-(--surface-card) text-(--text-heading)",
+                      ? "rounded-(--radius-card) rounded-br-xs bg-(--action-primary) font-medium text-(--text-on-brand)"
+                      : "rounded-(--radius-card) rounded-bl-xs border border-(--border-subtle) bg-(--surface-card) text-(--text-heading)",
                   )}
                 >
                   <span className="break-words whitespace-pre-wrap">{message.content}</span>
@@ -120,7 +120,7 @@ export function MessageList({
               {clock ? (
                 <span
                   className={cn(
-                    "mt-1 text-[10px] text-(--text-subtle)",
+                    "mt-1 text-xs text-(--text-subtle)",
                     message.isOwn ? "pr-1" : "pl-8",
                   )}
                 >
@@ -178,14 +178,14 @@ export function Composer({
           aria-label="Message"
           aria-invalid={validationError ? true : undefined}
           className={cn(
-            "max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-(--border-subtle) bg-(--surface-page) px-3.5 py-2.5 text-xs text-(--text-heading) placeholder:text-(--text-muted) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)",
+            "max-h-28 min-h-10 flex-1 resize-none rounded-(--radius-control) border border-(--input) bg-(--surface-card) px-3.5 py-2.5 text-sm text-(--text-heading) placeholder:text-(--text-muted) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)",
             inputClassName,
           )}
         />
         <button
           type="submit"
           aria-label="Send message"
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--action-primary) text-white shadow-2xs transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+          className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-control) bg-(--action-primary) text-(--text-on-brand) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
         >
           <SendHorizonal className="size-4" />
         </button>
@@ -200,7 +200,7 @@ export function Composer({
           {validationError}
         </p>
       ) : input.length > MAX_CHAT_MESSAGE_LENGTH * 0.8 ? (
-        <p className="text-right text-[11px] text-muted-foreground">
+        <p className="text-right text-xs text-muted-foreground">
           {input.length}/{MAX_CHAT_MESSAGE_LENGTH}
         </p>
       ) : null}

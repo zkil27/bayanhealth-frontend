@@ -72,7 +72,6 @@ export function RoomNotesTab({
           <Button
             type="button"
             variant="outline"
-            shape="pill"
             className="h-11 shrink-0 gap-1.5 border-(--border-default) bg-(--surface-card) lg:h-9"
             onClick={() => void notes.save()}
           >

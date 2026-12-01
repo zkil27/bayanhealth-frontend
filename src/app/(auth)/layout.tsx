@@ -6,7 +6,11 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-satin relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+    // Content-driven height with natural page scroll. This used to be
+    // `h-dvh overflow-hidden`, which clipped the sign-up fields when the phone
+    // keyboard opened or text zoom was 125%+. `overflow-clip` only trims the
+    // decorative shapes; it does not create a scroll container.
+    <div className="bg-satin relative flex min-h-dvh w-full flex-col overflow-clip">
       {/*
         Decorative brand shapes, peeking off the edges — purely presentational.
         Hidden below `sm`: there is no room to keep them clear of the card's
@@ -25,8 +29,10 @@ export default function AuthLayout({
         className="pointer-events-none absolute -right-12 -bottom-16 hidden size-48 rounded-full bg-(--action-primary) sm:block"
       />
 
-      <AppHeader className="border-transparent bg-transparent backdrop-blur-none shrink-0 py-1 px-3 sm:py-2 sm:px-6" />
-      <div className="relative flex w-full flex-1 flex-col items-center justify-center min-h-0 px-2 sm:px-4 py-1 sm:py-3 overflow-hidden">
+      {/* In flow, not sticky: a transparent sticky bar would sit over the
+          card's fields once the page scrolls. */}
+      <AppHeader className="static shrink-0 border-transparent bg-transparent px-3 py-1 backdrop-blur-none sm:px-6 sm:py-2" />
+      <div className="relative flex w-full flex-1 flex-col items-center justify-center px-3 pt-1 pb-6 sm:px-4 sm:pt-3 sm:pb-12">
         {children}
       </div>
     </div>

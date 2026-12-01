@@ -69,7 +69,6 @@ export function ConversationLink({
         ref={triggerRef}
         type="button"
         variant="outline"
-        shape="pill"
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -82,7 +81,7 @@ export function ConversationLink({
           "gap-1.5 border-(--border-default) px-3",
           compact ? "h-11" : "h-9",
           running && phase === "ending" && "border-(--attention-border) text-(--attention-fg)",
-          open && !compact && "bg-(--surface-warm)",
+          open && !compact && "bg-(--surface-sunken)",
           className,
         )}
       >

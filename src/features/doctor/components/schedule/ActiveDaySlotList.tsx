@@ -65,7 +65,7 @@ export function ActiveDaySlotList({
     return (
       <div
         data-slot="schedule-day-empty"
-        className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-6"
+        className="flex flex-col items-start gap-2 rounded-(--radius-widget) border border-dashed border-(--border-default) p-6"
       >
         <h3 className="font-medium">No slots on this day</h3>
         <p className="text-sm text-muted-foreground">

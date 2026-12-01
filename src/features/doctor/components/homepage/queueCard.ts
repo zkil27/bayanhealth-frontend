@@ -1,26 +1,34 @@
 /**
- * Shell for the dashboard's queue cards (On-Demand, Ready to Start, Incoming,
- * Scheduled, Upcoming Today).
+ * Surface classes for the doctor dashboard (`/doctor`).
  *
- * They sit *inside* the dashboard's single elevated sheet — the same way the
- * patient home's services tiles sit inside its sheet — so the shell is a flat
- * bordered panel rather than a floating card with its own drop shadow. Stacking
- * shadowed cards on a shadowed slab is what made the old dashboard read as a
- * pile of widgets instead of one work area.
+ * Overhaul Phase 4 (DESIGN.md "Elevation" and "Shapes"): the dashboard is one
+ * level of white cards sitting directly on the shell's `--surface-canvas`.
+ * There is no outer sheet around them and no cream box inside them. Inner
+ * grouping uses spacing and `divide-y` rules; anything that genuinely needs a
+ * frame inside a card is a widget at 8px, which keeps the concentric rule
+ * `R_inner = max(4px, R_outer - padding)` true inside a 12px card with 16px
+ * padding.
  */
-export const QUEUE_CARD_CLASS =
-  "flex w-full flex-col overflow-hidden rounded-xl border border-(--border-subtle) bg-(--surface-card)";
 
 /**
- * Shell for a *primary* rail card — Identity, Duty, and the agenda card share
- * this, all at the brand's `--radius-canvas` (28px, "outer page slabs and
- * hero cards" per the token's own comment). `QUEUE_CARD_CLASS` above is
- * deliberately smaller (`rounded-xl`, 12px): it is for tiles nested *inside*
- * a card, the same distinction the token file itself draws between
- * `--radius-canvas` and `--radius-widget`. Before this existed, the rail's
- * three cards each picked their own radius (`rounded-2xl` on two of them,
- * this `rounded-xl` tile radius on the agenda card) and sat stacked directly
- * on top of one another with three different corner curvatures.
+ * Level 1 card on the canvas: 12px corners (`--radius-card`), 1px
+ * `--border-subtle` edge and the neutral `--shadow-card`. Every dashboard
+ * card (command bar, queue, recent consultations, agenda) uses this.
  */
 export const RAIL_CARD_CLASS =
-  "flex w-full flex-col overflow-hidden rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card)";
+  "flex w-full flex-col overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card)";
+
+/**
+ * A framed widget *inside* a card (8px, `--radius-widget`), with no shadow of
+ * its own. Use sparingly: a list inside a card should be `divide-y` rows, not
+ * a stack of these.
+ */
+export const QUEUE_CARD_CLASS =
+  "flex w-full flex-col overflow-hidden rounded-(--radius-widget) border border-(--border-subtle) bg-(--surface-card)";
+
+/** The header strip of a dashboard card: title on the left, one action on the right. */
+export const CARD_HEADER_CLASS =
+  "flex min-h-12 items-center justify-between gap-3 border-b border-(--border-subtle) px-4 py-2.5";
+
+/** A dashboard card title: 16px / 600, navy. */
+export const CARD_TITLE_CLASS = "text-base font-semibold text-(--text-heading)";

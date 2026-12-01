@@ -165,7 +165,7 @@ function AppointmentCard({
       <div className="flex items-start gap-2">
         <span
           aria-hidden
-          className="mt-1 size-3 shrink-0 rounded-[4px]"
+          className="mt-1 size-3 shrink-0 rounded-sm"
           style={styleFor(palette[entry.category])}
         />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -215,7 +215,7 @@ function AppointmentCard({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+          className="-mt-2 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-heading)"
         >
           <X className="size-4" />
         </button>
@@ -264,7 +264,7 @@ function AppointmentCard({
 
           <span
             data-slot="appointment-booking-ref"
-            className="font-mono text-[0.6875rem] text-(--text-subtle)"
+            className="font-mono text-xs text-(--text-subtle)"
           >
             {booking.bookingId}
           </span>
@@ -272,7 +272,7 @@ function AppointmentCard({
       ) : (
         <div
           data-slot="appointment-restricted"
-          className="flex items-start gap-2 rounded-lg bg-(--surface-warm-soft) px-2.5 py-2 text-xs text-(--text-muted)"
+          className="flex items-start gap-2 rounded-(--radius-widget) bg-(--surface-sunken) px-2.5 py-2 text-xs text-(--text-muted)"
         >
           <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -282,7 +282,7 @@ function AppointmentCard({
               <>
                 {" "}
                 Reference{" "}
-                <span className="font-mono text-[0.6875rem]">{entry.bookingId}</span>.
+                <span className="font-mono text-xs">{entry.bookingId}</span>.
               </>
             ) : null}
           </span>
@@ -302,7 +302,7 @@ function AppointmentCard({
             href={`/doctor/post-consultation/id?consultationId=${encodeURIComponent(
               booking.consultationId,
             )}`}
-            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-(--action-primary-hover)"
+            className="inline-flex h-9 items-center rounded-(--radius-control) bg-(--action-primary) px-3 text-[13px] font-semibold text-(--text-on-brand) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             Open consultation
           </a>
@@ -314,7 +314,7 @@ function AppointmentCard({
           <a
             data-slot="appointment-open-room"
             href={`/consultation/room/${encodeURIComponent(booking.bookingId)}`}
-            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-(--action-primary-hover)"
+            className="inline-flex h-9 items-center rounded-(--radius-control) bg-(--action-primary) px-3 text-[13px] font-semibold text-(--text-on-brand) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {booking.status === "in_progress" ? "Join consultation" : "Open consultation room"}
           </a>
@@ -434,7 +434,7 @@ function IntakeSection({ state }: { state: IntakeState }) {
         {state.kind === "ready" && state.briefing && !state.briefing.isEmpty && state.briefing.status ? (
           <span
             data-slot="appointment-intake-status"
-            className="rounded-full bg-(--surface-warm-soft) px-1.5 py-0.5 text-[0.6875rem] font-medium text-(--text-muted) capitalize"
+            className="rounded-full bg-(--surface-sunken) px-1.5 py-0.5 text-xs font-medium text-(--text-muted) capitalize"
           >
             {state.briefing.status}
           </span>
@@ -556,7 +556,7 @@ function Chip({ children, className }: { children: React.ReactNode; className?: 
   return (
     <span
       className={cn(
-        "flex items-center gap-1 rounded-full bg-(--surface-warm-soft) px-2 py-0.5 text-(--text-muted)",
+        "flex items-center gap-1 rounded-full bg-(--surface-sunken) px-2 py-0.5 text-(--text-muted)",
         className,
       )}
     >

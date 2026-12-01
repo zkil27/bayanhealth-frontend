@@ -7,11 +7,8 @@ import {
   BookOpen,
   Calendar,
   Check,
-  CheckCircle2,
-  Clock,
   Compass,
   Copy,
-  ExternalLink,
   FileHeart,
   FileSignature,
   FileSpreadsheet,
@@ -348,18 +345,22 @@ export default function AdminRoutesPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      {/* Header Banner */}
-      <div className="rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-6 shadow-xs">
+      {/* Header: one white card, flat. Gradients, palette tints and 16px+
+          corners are replaced by tokens (DESIGN.md "Token-Only Rule"). */}
+      <div className="rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-5 shadow-(--shadow-card) sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                <Compass className="size-5" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex size-9 items-center justify-center rounded-(--radius-widget) bg-(--surface-accent-soft) text-(--status-available-fg)">
+                <Compass aria-hidden className="size-5" />
               </span>
-              <h1 className="text-xl font-bold tracking-tight text-(--navy-700)">
+              <h1 className="text-xl font-bold tracking-tight text-(--text-heading)">
                 BayanHealth Route Directory
               </h1>
-              <Badge variant="outline" className="border-teal-200 bg-teal-50 text-teal-800">
+              <Badge
+                variant="outline"
+                className="border-(--border-default) bg-(--surface-card) text-(--text-heading) tabular-nums"
+              >
                 {ALL_APP_ROUTES.length} Routes
               </Badge>
             </div>
@@ -368,34 +369,35 @@ export default function AdminRoutesPage() {
             </p>
           </div>
 
-          {/* Quick Demo Action Buttons */}
+          {/* Quick Demo Action Buttons: one solid primary, one outline */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/consultation/room/demo"
-              className={cn(buttonVariants(), "bg-(--action-primary) font-semibold text-white shadow-xs hover:bg-(--action-primary-hover)")}
-            >
-              <Video className="mr-1.5 size-4" />
+            <Link href="/consultation/room/demo" className={buttonVariants({ size: "lg" })}>
+              <Video aria-hidden className="size-4" />
               Live Room Demo
             </Link>
             <Link
               href="/doctor/post-consultation/id?consultationId=demo&bookingId=demo"
-              className={cn(buttonVariants({ variant: "outline" }), "border-(--border-subtle) text-(--navy-700) hover:bg-(--surface-warm)")}
+              className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-(--border-default)")}
             >
-              <FileSignature className="mr-1.5 size-4" />
+              <FileSignature aria-hidden className="size-4" />
               Post-Consult CDS Demo
             </Link>
           </div>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="mt-6 flex flex-col gap-3 pt-4 border-t border-(--border-subtle) sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col gap-3 border-t border-(--border-subtle) pt-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-(--text-muted)" />
+            <Search
+              aria-hidden
+              className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--text-muted)"
+            />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search routes"
               placeholder="Search by path, title, description, or role (e.g., 'consultation', 'doctor', 'patient')..."
-              className="h-10 pl-9 rounded-xl border-(--border-subtle) bg-(--surface-card)"
+              className="h-10 pl-9"
             />
           </div>
 
@@ -409,24 +411,26 @@ export default function AdminRoutesPage() {
                 { id: "admin", label: "Admin" },
                 { id: "public", label: "Public & Auth" },
               ] as const
-            ).map((cat) => (
-              <Button
-                key={cat.id}
-                size="sm"
-                variant={selectedCategory === cat.id ? "default" : "outline"}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={
-                  selectedCategory === cat.id
-                    ? "rounded-xl bg-(--navy-700) text-white hover:bg-(--navy-700)/90"
-                    : "rounded-xl border-(--border-subtle) text-(--text-muted) hover:bg-(--surface-warm) hover:text-(--text-body)"
-                }
-              >
-                {cat.label}
-                <span className="ml-1.5 text-[11px] opacity-70">
-                  ({countsByCategory[cat.id]})
-                </span>
-              </Button>
-            ))}
+            ).map((cat) => {
+              const selected = selectedCategory === cat.id;
+              return (
+                <Button
+                  key={cat.id}
+                  size="sm"
+                  // Selected is the soft navy tint, not a second solid fill
+                  // beside the header's teal primary.
+                  variant={selected ? "secondary" : "outline"}
+                  aria-pressed={selected}
+                  onClick={() => setSelectedCategory(cat.id)}
+                >
+                  {selected ? <Check aria-hidden /> : null}
+                  {cat.label}
+                  <span className="text-xs font-medium text-(--text-muted) tabular-nums">
+                    ({countsByCategory[cat.id]})
+                  </span>
+                </Button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -434,50 +438,47 @@ export default function AdminRoutesPage() {
       {/* Featured Zero-Backend Launchers (When viewing all or consultation) */}
       {(selectedCategory === "all" || selectedCategory === "consultation") && !searchQuery && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-500" />
-            <h2 className="text-sm font-semibold tracking-wide uppercase text-(--text-muted)">
-              Instant Demo Workspaces (Zero-Backend Required)
-            </h2>
-          </div>
+          <h2 className="text-sm font-semibold tracking-wide text-(--text-muted) uppercase">
+            Instant Demo Workspaces (Zero-Backend Required)
+          </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Consultation Room Launcher */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-teal-600/30 bg-gradient-to-br from-teal-50/40 via-(--surface-card) to-(--surface-card) p-5 shadow-xs">
+            <div className="flex flex-col justify-between rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-5 shadow-(--shadow-card)">
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <Badge className="border-teal-200 bg-teal-100 text-teal-800">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge className="border-transparent bg-(--safe-bg) text-(--safe-fg)">
                     Live Demo Ready
                   </Badge>
-                  <span className="text-xs font-mono text-teal-700 font-semibold">
+                  <span className="font-mono text-xs font-semibold text-(--text-muted)">
                     /consultation/room/demo
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-(--navy-700)">
+                <h3 className="text-base font-bold text-(--text-heading)">
                   Interactive Consultation Room
                 </h3>
-                <p className="text-xs leading-relaxed text-(--text-muted)">
+                <p className="text-[13px] leading-relaxed text-(--text-muted)">
                   Opens the active video consultation experience without needing an existing booking in DynamoDB. Includes simulated patient video feed (Maria Santos), intake reference drawer, and live interactive demo chat.
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center gap-2 pt-3 border-t border-(--border-subtle)">
+              <div className="mt-5 flex items-center gap-2 border-t border-(--border-subtle) pt-3">
                 <Link
                   href="/consultation/room/demo"
-                  className={cn(buttonVariants({ size: "sm" }), "flex-1 rounded-xl bg-(--action-primary) font-semibold text-white hover:bg-(--action-primary-hover)")}
+                  className={cn(buttonVariants(), "flex-1")}
                 >
-                  <Video className="mr-1.5 size-4" />
+                  <Video aria-hidden className="size-4" />
                   Enter Consultation Room
                 </Link>
                 <Button
                   size="icon"
                   variant="outline"
-                  className="rounded-xl border-(--border-subtle)"
                   onClick={() => copyToClipboard("/consultation/room/demo")}
                   title="Copy link"
+                  aria-label="Copy link"
                 >
                   {copiedPath === "/consultation/room/demo" ? (
-                    <Check className="size-4 text-emerald-600" />
+                    <Check className="size-4 text-(--safe-fg)" />
                   ) : (
                     <Copy className="size-4 text-(--text-muted)" />
                   )}
@@ -486,46 +487,46 @@ export default function AdminRoutesPage() {
             </div>
 
             {/* Post-Consultation Workspace Launcher */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-indigo-600/20 bg-gradient-to-br from-indigo-50/40 via-(--surface-card) to-(--surface-card) p-5 shadow-xs">
+            <div className="flex flex-col justify-between rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-5 shadow-(--shadow-card)">
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <Badge className="border-indigo-200 bg-indigo-100 text-indigo-800">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge className="border-transparent bg-(--surface-brand-soft) text-(--text-heading)">
                     CDS Demo Ready
                   </Badge>
-                  <span className="text-xs font-mono text-indigo-700 font-semibold truncate max-w-[200px]">
+                  <span className="max-w-[200px] truncate font-mono text-xs font-semibold text-(--text-muted)">
                     /doctor/post-consultation/...
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-(--navy-700)">
+                <h3 className="text-base font-bold text-(--text-heading)">
                   Assessment-First CDS Workspace
                 </h3>
-                <p className="text-xs leading-relaxed text-(--text-muted)">
+                <p className="text-[13px] leading-relaxed text-(--text-muted)">
                   Inspect the post-consultation screen with pre-populated ICD-10 diagnostics, interactive Amoxicillin + Paracetamol prescriptions, scroll-contained medical certificate, and verified patient vitals.
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center gap-2 pt-3 border-t border-(--border-subtle)">
+              <div className="mt-5 flex items-center gap-2 border-t border-(--border-subtle) pt-3">
                 <Link
                   href="/doctor/post-consultation/id?consultationId=demo&bookingId=demo"
-                  className={cn(buttonVariants({ size: "sm", variant: "outline" }), "flex-1 rounded-xl border-indigo-300 text-indigo-950 hover:bg-indigo-50 font-semibold")}
+                  className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
                 >
-                  <FileSignature className="mr-1.5 size-4 text-indigo-600" />
+                  <FileSignature aria-hidden className="size-4" />
                   Open CDS Workspace
                 </Link>
                 <Button
                   size="icon"
                   variant="outline"
-                  className="rounded-xl border-(--border-subtle)"
                   onClick={() =>
                     copyToClipboard(
                       "/doctor/post-consultation/id?consultationId=demo&bookingId=demo"
                     )
                   }
                   title="Copy link"
+                  aria-label="Copy link"
                 >
                   {copiedPath ===
                   "/doctor/post-consultation/id?consultationId=demo&bookingId=demo" ? (
-                    <Check className="size-4 text-emerald-600" />
+                    <Check className="size-4 text-(--safe-fg)" />
                   ) : (
                     <Copy className="size-4 text-(--text-muted)" />
                   )}
@@ -539,7 +540,7 @@ export default function AdminRoutesPage() {
       {/* Grid of All Filtered Routes */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wide uppercase text-(--text-muted)">
+          <h2 className="text-sm font-semibold tracking-wide text-(--text-muted) uppercase">
             {selectedCategory.toUpperCase()} ROUTES ({filteredRoutes.length})
           </h2>
           {searchQuery && (
@@ -550,10 +551,10 @@ export default function AdminRoutesPage() {
         </div>
 
         {filteredRoutes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-(--border-subtle) bg-(--surface-card) p-12 text-center">
-            <Compass className="mx-auto size-8 text-(--text-muted)/50" />
+          <div className="rounded-(--radius-card) border border-dashed border-(--border-default) bg-(--surface-card) p-12 text-center">
+            <Compass aria-hidden className="mx-auto size-8 text-(--text-subtle)" />
             <p className="mt-2 text-sm font-semibold text-(--text-body)">No matching routes found</p>
-            <p className="mt-1 text-xs text-(--text-muted)">
+            <p className="mt-1 text-[13px] text-(--text-muted)">
               Try searching for a different keyword or reset the category filter.
             </p>
             <Button
@@ -563,7 +564,7 @@ export default function AdminRoutesPage() {
                 setSearchQuery("");
                 setSelectedCategory("all");
               }}
-              className="mt-4 rounded-xl border-(--border-subtle)"
+              className="mt-4"
             >
               Reset Filters
             </Button>
@@ -575,17 +576,17 @@ export default function AdminRoutesPage() {
               return (
                 <div
                   key={item.path}
-                  className="group flex flex-col justify-between rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all"
+                  className="group flex flex-col justify-between rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card) transition-colors hover:border-(--border-strong)"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex size-7 items-center justify-center rounded-lg bg-(--surface-warm) text-(--navy-700)">
-                          <Icon className="size-4" />
+                        <span className="flex size-7 items-center justify-center rounded-(--radius-md) bg-(--surface-brand-soft) text-(--text-heading)">
+                          <Icon aria-hidden className="size-4" />
                         </span>
                         <Badge
-                          variant="secondary"
-                          className="text-[10px] uppercase font-semibold tracking-wider text-(--text-muted)"
+                          variant="outline"
+                          className="border-transparent bg-(--surface-brand-soft) text-xs font-semibold tracking-wide text-(--text-heading) uppercase"
                         >
                           {item.role}
                         </Badge>
@@ -594,38 +595,42 @@ export default function AdminRoutesPage() {
                       <button
                         type="button"
                         onClick={() => copyToClipboard(item.path)}
-                        className="rounded-md p-1 text-(--text-muted) hover:bg-(--surface-warm) hover:text-(--text-body) transition-colors"
+                        className="flex size-8 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-body) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
                         title="Copy relative route"
+                        aria-label={`Copy ${item.path}`}
                       >
                         {copiedPath === item.path ? (
-                          <Check className="size-3.5 text-emerald-600" />
+                          <Check className="size-4 text-(--safe-fg)" />
                         ) : (
-                          <Copy className="size-3.5" />
+                          <Copy className="size-4" />
                         )}
                       </button>
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-bold text-(--navy-700) group-hover:text-teal-700 transition-colors">
+                      <h3 className="text-sm font-bold text-(--text-heading) transition-colors group-hover:text-(--status-available-fg)">
                         {item.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-(--text-muted)">
+                      <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-(--text-muted)">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-(--border-subtle) pt-3">
-                    <code className="rounded bg-(--surface-warm) px-1.5 py-0.5 font-mono text-[11px] text-(--text-muted) max-w-[170px] truncate">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border-subtle) pt-3">
+                    <code className="max-w-[170px] truncate rounded-(--radius-sm) bg-(--surface-sunken) px-1.5 py-0.5 font-mono text-xs text-(--text-muted)">
                       {item.path}
                     </code>
 
                     <Link
                       href={item.path}
-                      className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "h-8 gap-1 rounded-lg px-2.5 text-xs font-semibold text-(--teal-700) hover:bg-teal-50 hover:text-teal-800")}
+                      className={cn(
+                        buttonVariants({ size: "sm", variant: "ghost" }),
+                        "text-(--text-link) hover:text-(--text-link-hover)",
+                      )}
                     >
                       Launch
-                      <ArrowRight className="size-3" />
+                      <ArrowRight aria-hidden className="size-3.5" />
                     </Link>
                   </div>
                 </div>

@@ -4,6 +4,7 @@ import { memo, useCallback } from "react";
 import {
   AlertTriangle,
   Baby,
+  ChevronDown,
   FileQuestion,
   ListChecks,
   Pill,
@@ -126,9 +127,9 @@ function Unavailable({ title, detail }: { title: string; detail: string }) {
   return (
     <div
       data-slot="patient-details-unavailable"
-      className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-muted/30 p-6 text-center"
+      className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-(--border-default) bg-(--surface-sunken) p-6 text-center"
     >
-      <FileQuestion className="size-6 text-muted-foreground" />
+      <FileQuestion className="size-6 text-(--text-muted)" aria-hidden />
       <span className="text-base font-semibold text-foreground">{title}</span>
       <p className="text-sm text-muted-foreground">{detail}</p>
     </div>
@@ -206,31 +207,26 @@ function IntakeDetails({ form }: { form: BookingIntakeForm }) {
         reproductiveHealth={details?.reproductiveHealth}
       />
 
-      <div className="grid grid-cols-2 gap-2">
-        <div
-          className={cn(
-            "rounded-[10px] border p-2.5 shadow-2xs",
-            allergies && !isNegativeAllergy(allergies)
-              ? "border-(--danger-border) bg-(--danger-bg)/20"
-              : "border-(--border-subtle) bg-(--surface-card)",
-          )}
-        >
-          <Section icon={<Pill className="size-3.5 shrink-0 text-(--teal-700)" />} label="Allergies">
+      {/*
+        Allergies are said once in this panel. A recorded allergy is already
+        the first line of the clinical alerts directly above, in danger red,
+        so the field row only appears for "none" or an unanswered question,
+        which the alerts do not mention.
+      */}
+      <dl data-slot="patient-details-key-facts" className="flex flex-col divide-y divide-(--border-subtle) text-sm">
+        {allergies && !isNegativeAllergy(allergies) ? null : (
+          <KeyFact icon={<ShieldCheck className="size-3.5 shrink-0" aria-hidden />} label="Allergies">
             {allergies ? (
-              <span className={isNegativeAllergy(allergies) ? "text-xs font-semibold text-(--text-body)" : "text-xs font-bold text-(--danger-fg)"}>
-                {allergies}
-              </span>
+              <span className="font-semibold text-(--text-body)">{allergies}</span>
             ) : (
               <NotAnswered />
             )}
-          </Section>
-        </div>
-        <div className="rounded-[10px] border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
-          <Section icon={<Pill className="size-3.5 shrink-0 text-(--teal-700)" />} label="Current medications">
-            <span className="text-xs font-medium text-(--text-body)">{medications || <NotAnswered />}</span>
-          </Section>
-        </div>
-      </div>
+          </KeyFact>
+        )}
+        <KeyFact icon={<Pill className="size-3.5 shrink-0" aria-hidden />} label="Current medications">
+          <span className="font-medium text-(--text-body)">{medications || <NotAnswered />}</span>
+        </KeyFact>
+      </dl>
 
       <Disclosure title="Presenting symptoms" open>
         <SafetyScreen screen={details?.safetyScreen} />
@@ -301,18 +297,18 @@ function ClinicalAlerts({
     <section
       data-slot="patient-clinical-alerts"
       className={cn(
-        "rounded-[12px] p-2.5 transition-colors shadow-2xs",
+        "rounded-lg",
         alerts.length > 0
-          ? "border border-(--danger-border) bg-(--danger-bg)"
-          : "border border-(--border-subtle) bg-(--surface-card)",
+          ? "border border-(--danger-border)/60 bg-(--danger-bg) p-2.5"
+          : "py-0.5",
       )}
       aria-label="Clinical alerts"
     >
       <div className="flex items-center gap-2">
         {alerts.length > 0 ? (
-          <AlertTriangle className="size-4 shrink-0 text-(--danger-fg)" />
+          <AlertTriangle className="size-4 shrink-0 text-(--danger-fg)" aria-hidden />
         ) : (
-          <ShieldCheck className="size-4 shrink-0 text-(--teal-700)" />
+          <ShieldCheck className="size-4 shrink-0 text-(--safe-fg)" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
           <p
@@ -361,17 +357,18 @@ function Disclosure({
   children: React.ReactNode;
 }) {
   return (
-    <details
-      open={open}
-      className="group overflow-hidden rounded-[12px] border border-(--border-subtle) bg-(--surface-card) shadow-2xs"
-    >
-      <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-semibold text-(--text-heading) hover:bg-(--surface-warm-soft)/40 [&::-webkit-details-marker]:hidden">
+    // A ruled section, not a card: the rail (or sheet) around it is the card.
+    <details open={open} className="group border-t border-(--border-subtle)">
+      <summary className="-mx-1 cursor-pointer list-none rounded-md px-1 py-2.5 text-sm font-semibold text-(--text-heading) hover:bg-(--surface-sunken) focus-visible:outline-2 focus-visible:outline-(--focus-ring) [&::-webkit-details-marker]:hidden">
         <span className="flex items-center justify-between gap-2">
           {title}
-          <span aria-hidden className="text-(--text-muted) transition-transform group-open:rotate-180">⌄</span>
+          <ChevronDown
+            aria-hidden
+            className="size-4 shrink-0 text-(--text-muted) transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
         </span>
       </summary>
-      <div className="flex flex-col gap-2.5 border-t border-(--border-subtle) p-3">{children}</div>
+      <div className="flex flex-col gap-2.5 pb-3">{children}</div>
     </details>
   );
 }
@@ -453,11 +450,11 @@ function SymptomReviewSection({ review }: { review?: IntakeSymptomReview }) {
             </Badge>
           </div>
         ) : null}
-        <div className="grid grid-cols-1 gap-2 rounded-lg bg-(--surface-warm-soft)/40 p-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {rows.map(({ key, label }) => (
             <div key={key} className="flex flex-col">
               <span className="text-xs font-semibold text-(--text-muted)">{label}</span>
-              <span className="text-xs font-semibold text-(--text-heading)">{review[key]}</span>
+              <span className="text-sm font-semibold text-(--text-heading)">{review[key]}</span>
             </div>
           ))}
         </div>
@@ -492,11 +489,32 @@ function ReproductiveHealthSection({ health }: { health?: IntakeReproductiveHeal
   );
 }
 
+/** One labelled fact on its own ruled line (allergies, medications). */
+function KeyFact({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
+      <dt className="flex items-center gap-1.5 text-xs font-semibold text-(--text-muted)">
+        {icon}
+        {label}
+      </dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
+  );
+}
+
 function SummaryRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-xs font-semibold text-(--text-muted)">{label}</dt>
-      <dd className="text-xs font-semibold text-(--text-heading)">{children}</dd>
+      <dd className="text-sm font-semibold text-(--text-heading)">{children}</dd>
     </div>
   );
 }
@@ -518,7 +536,7 @@ function SafetyScreen({ screen }: { screen?: IntakeSafetyScreen }) {
   return (
     <div className="flex flex-col gap-1.5" data-slot="patient-details-safety-screen">
       <span className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
-        <ShieldAlert className="size-3.5 shrink-0 text-amber-600" />
+        <ShieldAlert className="size-3.5 shrink-0 text-(--attention-fg)" aria-hidden />
         Red-flag screening
       </span>
       {!answered ? (

@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 
 import { patientPageClass } from "@/features/patient/components/PatientPage";
 import { PatientPageHeader } from "@/features/patient/components/PatientPageHeader";
-import { SegmentedTabs } from "@/features/patient/components/redesign/primitives";
+import { SegmentedTabs } from "@/components/ui/brand";
 import type { RecordFilter } from "@/features/patient/lib/health/recordsModel";
 import { PatientMedHub } from "./PatientMedHub";
 import { HealthOverviewTab } from "./HealthOverviewTab";
@@ -164,13 +164,16 @@ export function PatientHealthView() {
                 setSearchOpen((open) => !open);
                 if (searchOpen) setQuery("");
               }}
-              className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-md) border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              // The header is white now (Phase 2), so the old white-on-teal
+              // glass button was invisible. A labelled 48px outline control.
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-4 text-[16px] font-semibold text-(--text-heading) transition-colors hover:border-(--border-strong) hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
             >
               {searchOpen ? (
-                <X className="size-4.5" />
+                <X className="size-5" aria-hidden />
               ) : (
-                <Search className="size-4.5" />
+                <Search className="size-5" aria-hidden />
               )}
+              <span>{searchOpen ? "Close search" : "Search"}</span>
             </button>
           ) : null
         }
@@ -185,7 +188,7 @@ export function PatientHealthView() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter by doctor, service, medicine or document…"
             aria-label="Filter your health records"
-            className="h-11 w-full rounded-(--radius-md) border border-(--border-default) bg-(--surface-card) px-3.5 text-[15px] text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="h-12 w-full rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-4 text-[16px] text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           />
         )}
 

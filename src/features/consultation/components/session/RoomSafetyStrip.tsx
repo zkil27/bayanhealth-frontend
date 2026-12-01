@@ -74,7 +74,7 @@ export function RoomSafetyStrip({ bookingId }: { bookingId: string }) {
   return (
     <div
       data-slot="room-safety-strip"
-      className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-(--border-subtle) bg-(--surface-warm) px-3 py-2 text-xs"
+      className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-(--border-subtle) bg-(--surface-sunken) px-3 py-2 text-xs"
     >
       <span
         className={cn(
@@ -90,7 +90,7 @@ export function RoomSafetyStrip({ bookingId }: { bookingId: string }) {
         className={cn(
           "inline-flex items-center gap-1.5 font-semibold",
           redFlag.tone === "danger" && "text-(--danger-fg)",
-          redFlag.tone === "caution" && "text-(--status-soon-fg)",
+          redFlag.tone === "caution" && "text-(--attention-fg)",
           redFlag.tone === "ok" && "text-(--status-available-fg)",
         )}
       >

@@ -135,7 +135,7 @@ export function MedicalHubSection({
             <article
               key={protocol.slug}
               data-slot="protocol-card"
-              className="flex h-full flex-col gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-6 shadow-(--shadow-card) transition-all hover:-translate-y-0.5 hover:shadow-(--shadow-md)"
+              className="flex h-full flex-col gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-6 shadow-(--shadow-card) transition-colors hover:border-(--border-strong)"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-3 py-1 text-xs font-bold tracking-(--tracking-overline) text-(--status-available-fg) uppercase">

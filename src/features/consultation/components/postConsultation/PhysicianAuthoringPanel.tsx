@@ -134,14 +134,13 @@ export function PhysicianAuthoringForm({
       ) : null}
       {/* Pinned under the thumb on a phone; steps aside while the keyboard is up. */}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-(--border-subtle) bg-(--surface-card) pt-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-4 max-lg:px-4 sm:max-lg:-mx-5 sm:max-lg:px-5 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] max-lg:group-has-[textarea:focus]/ws:hidden max-lg:group-has-[input:focus]/ws:hidden">
-        <Button type="button" variant="ghost" shape="pill" className="h-11 lg:h-9 max-sm:flex-1" disabled={saving} onClick={onCancel}>
+        <Button type="button" variant="ghost" className="h-11 lg:h-9 max-sm:flex-1" disabled={saving} onClick={onCancel}>
           Cancel
         </Button>
         {/* Make → Preview → Sign → Release: see it as the patient will before saving. */}
         <Button
           type="button"
           variant="outline"
-          shape="pill"
           className="h-11 border-(--border-default) lg:h-9 max-sm:flex-1"
           disabled={saving}
           onClick={() => setPreviewOpen(true)}
@@ -151,7 +150,6 @@ export function PhysicianAuthoringForm({
         <Button
           type="button"
           variant="primary"
-          shape="pill"
           className="h-11 px-5 lg:h-9 max-sm:flex-[2]"
           disabled={busy || saving}
           onClick={() => void save()}

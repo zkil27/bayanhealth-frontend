@@ -381,7 +381,7 @@ function JoinConsultationCard({
   return (
     <section
       data-slot="join-consultation"
-      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-(--teal-200) bg-(--teal-100) p-4 sm:p-5"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-(--radius-card) border border-(--action-primary) bg-(--surface-card) p-4 sm:p-5"
     >
       <div className="flex items-start sm:items-center gap-3.5">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--teal-700) text-(--text-inverse)">
@@ -446,7 +446,7 @@ function ChatHistoryCard({ bookingId }: { bookingId: string }) {
           <p className="text-sm font-semibold text-foreground">
             Your conversation with your doctor
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             You can read it any time. New messages aren&apos;t possible here
             anymore.
           </p>

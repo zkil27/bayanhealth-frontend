@@ -104,7 +104,7 @@ export function WaitlistSection({
       aria-labelledby={`${fieldId}-heading`}
       className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-14 lg:px-8 lg:py-20"
     >
-      <div className="flex flex-col gap-6 rounded-(--radius-card) border border-(--gradient-brand-end) bg-(--surface-card) p-5 shadow-(--shadow-card) sm:p-8">
+      <div className="flex flex-col gap-6 rounded-(--radius-card) border border-(--teal-700) bg-(--surface-card) p-5 shadow-(--shadow-card) sm:p-8">
         <div className="flex flex-col gap-2">
           <h2
             id={`${fieldId}-heading`}

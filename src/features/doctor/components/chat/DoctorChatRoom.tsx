@@ -90,7 +90,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
   return (
     <div
       data-slot="doctor-chat-room"
-      className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--surface-page)"
+      className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--surface-canvas)"
     >
       {/* Messages App Header */}
       <header className="flex shrink-0 items-center justify-between border-b border-(--border-subtle) bg-(--surface-card) px-3.5 py-3 md:px-5">
@@ -99,7 +99,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
             href={returnTo ?? "/doctor/chat"}
             aria-label={returnTo ? "Back to consultation" : "Back to conversations"}
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--border-subtle) bg-(--surface-warm) text-(--text-heading) shadow-2xs",
+              "flex size-10 shrink-0 items-center justify-center rounded-(--radius-control) border border-(--border-default) bg-(--surface-card) text-(--text-heading)",
               !returnTo && "md:hidden",
             )}
           >
@@ -107,7 +107,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
           </Link>
 
           <Avatar className="size-10 shrink-0 border border-(--border-subtle)">
-            <AvatarFallback className="bg-(--surface-warm) text-xs font-bold text-(--text-heading)">
+            <AvatarFallback className="bg-muted text-xs font-bold text-(--text-heading)">
               {avatarInitials}
             </AvatarFallback>
           </Avatar>
@@ -118,7 +118,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
                 {displayName}
               </h2>
               {resolvedPatientName ? (
-                <span className="shrink-0 rounded-md bg-(--surface-warm) px-1.5 py-0.5 font-mono text-[10.5px] text-(--text-subtle)">
+                <span className="shrink-0 rounded-(--radius-md) bg-muted px-1.5 py-0.5 font-mono text-xs text-(--text-muted)">
                   {patientRef}
                 </span>
               ) : null}
@@ -138,7 +138,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
           {isReadOnly ? (
             <Badge
               variant="outline"
-              className="border-(--border-subtle) text-[11px] text-(--text-muted)"
+              className="border-(--border-subtle) text-xs text-(--text-muted)"
             >
               Archived
             </Badge>
@@ -147,7 +147,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
               href={`/consultation/room/${encodeURIComponent(bookingId)}`}
               aria-label="Switch to video consultation"
               title="Switch to video consultation"
-              className="flex items-center gap-1.5 rounded-xl bg-(--action-primary) px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+              className="flex h-9 items-center gap-1.5 rounded-(--radius-control) bg-(--action-primary) px-3 text-[13px] font-semibold text-(--text-on-brand) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
             >
               <Video className="size-3.5" />
               <span className="hidden sm:inline">Join Video</span>
@@ -160,7 +160,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
       {isReadOnly ? (
         <div
           data-slot="doctor-chat-read-only-banner"
-          className="shrink-0 border-b border-(--border-subtle) bg-(--surface-warm) px-4 py-2.5 text-xs text-(--text-muted)"
+          className="shrink-0 border-b border-(--border-subtle) bg-(--surface-sunken) px-4 py-2.5 text-xs text-(--text-muted)"
         >
           <span className="font-semibold text-(--text-heading)">
             {bookingStatus === "cancelled"

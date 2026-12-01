@@ -3,7 +3,7 @@
 import { StepsIndicator } from "./StepsIndicator";
 import { FindingStep } from "./FindingStep";
 import { IntakeStep } from "./IntakeStep";
-import { Undo2 } from "lucide-react";
+import { Info, Undo2 } from "lucide-react";
 import { useFinding } from "../../hooks/useFinding";
 import type { Booking } from "../../types/booking.types";
 import { useEffect, useRef, useState } from "react";
@@ -128,7 +128,7 @@ export function BookingWizard({ booking }: BookingWizardProps) {
       >
         <aside
           className={cn(
-            "flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-[18px] lg:border lg:border-(--border-subtle) lg:bg-(--surface-card) lg:p-5 lg:shadow-(--shadow-card)",
+            "flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-(--radius-card) lg:border lg:border-(--border-subtle) lg:bg-(--surface-card) lg:p-5 lg:shadow-(--shadow-card)",
             isActivelyFillingIntake ? "hidden lg:flex" : "",
           )}
         >
@@ -152,8 +152,8 @@ export function BookingWizard({ booking }: BookingWizardProps) {
             // The editable intake is its own fixed-height sheet with pinned
             // header and footer, so it supplies its own padding.
             isActivelyFillingIntake
-              ? "flex-1 min-h-0 flex flex-col overflow-hidden rounded-(--radius-xl)"
-              : "rounded-[18px] p-4 lg:p-6",
+              ? "flex-1 min-h-0 flex flex-col overflow-hidden rounded-(--radius-card)"
+              : "rounded-(--radius-card) p-4 lg:p-6",
           )}
         >
           {/*
@@ -164,15 +164,16 @@ export function BookingWizard({ booking }: BookingWizardProps) {
           {isReview && (
             <div
               data-slot="wizard-review-banner"
-              className="mb-4 flex animate-in flex-col gap-3 rounded-[14px] border-2 border-(--action-primary) bg-(--surface-brand-soft) p-3.5 duration-300 fade-in sm:flex-row sm:items-center sm:justify-between"
+              className="mb-4 flex animate-in flex-col gap-3 border-b border-(--border-subtle) pb-4 duration-300 fade-in sm:flex-row sm:items-center sm:justify-between"
             >
-              <p className="text-[14px] font-bold text-(--text-heading)">
+              <p className="flex items-center gap-2 text-[16px] font-semibold text-(--text-heading)">
+                <Info className="size-5 shrink-0 text-(--text-link)" aria-hidden />
                 You&apos;re looking back at a finished step.
               </p>
               <button
                 type="button"
                 onClick={handleCloseReview}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-(--action-primary) px-4 text-[14px] font-bold text-white hover:bg-(--action-primary-hover)"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-(--radius-control-lg) bg-(--action-primary) px-5 text-[16px] font-semibold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover) active:bg-(--action-primary-active) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
                 <Undo2 className="size-4" aria-hidden />
                 Back to current step: {STEPS[currentStepIndex]?.label}

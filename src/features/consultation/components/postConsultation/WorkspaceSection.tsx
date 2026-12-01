@@ -29,6 +29,7 @@ export const WorkspaceSection = memo(function WorkspaceSection({
   open = true,
   onOpenChange,
   locked = false,
+  active = false,
   children,
   className,
   bodyClassName,
@@ -46,6 +47,12 @@ export const WorkspaceSection = memo(function WorkspaceSection({
   onOpenChange?: (open: boolean) => void;
   /** Not reachable yet (Plan before the Assessment is confirmed). */
   locked?: boolean;
+  /**
+   * The section belongs to the step the doctor is on (Review: S and O,
+   * Assess: A, Deliver: P). Marked with the one 3px accent the design
+   * allows, so the eye lands on the live step first.
+   */
+  active?: boolean;
   children?: ReactNode;
   className?: string;
   /** Override the body padding, e.g. `p-0` for a flush split layout. */
@@ -74,7 +81,7 @@ export const WorkspaceSection = memo(function WorkspaceSection({
         <span
           id={headingId}
           className={cn(
-            "shrink-0 text-[15px] font-bold",
+            "shrink-0 text-base font-bold",
             locked ? "text-(--text-muted)" : "text-(--text-heading)",
           )}
         >
@@ -108,9 +115,11 @@ export const WorkspaceSection = memo(function WorkspaceSection({
       data-letter={letter}
       data-open={open && !locked}
       aria-labelledby={headingId}
+      data-active={active && !locked ? "true" : undefined}
       className={cn(
-        "min-w-0 scroll-mt-28 rounded-2xl border bg-(--surface-card)",
-        locked ? "border-dashed border-(--border-default)" : "border-(--border-subtle)",
+        "min-w-0 scroll-mt-28 rounded-xl border bg-(--surface-card) shadow-(--shadow-card)",
+        locked ? "border-dashed border-(--border-default) shadow-none" : "border-(--border-subtle)",
+        active && !locked && "border-l-3 border-l-(--action-primary)",
         className,
       )}
     >
@@ -121,7 +130,8 @@ export const WorkspaceSection = memo(function WorkspaceSection({
           aria-controls={bodyId}
           onClick={() => onOpenChange?.(!open)}
           className={cn(
-            "flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-(--surface-warm-soft)/60 focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none sm:px-5",
+            "flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-(--surface-sunken) focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none sm:px-5",
+            open && !locked && "rounded-b-none",
             headerClassName,
           )}
         >
@@ -156,7 +166,7 @@ export const IntakeBlock = memo(function IntakeBlock({
   return (
     <div
       data-slot="intake-block"
-      className={cn("rounded-xl bg-(--surface-warm-soft) p-3.5", className)}
+      className={cn("rounded-lg bg-(--surface-sunken) p-3.5", className)}
     >
       <p className="mb-2 text-xs font-semibold text-(--text-muted)">{label}</p>
       {children}

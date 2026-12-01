@@ -194,8 +194,11 @@ function splitDate(value: string): [string, string, string] {
  * GOV.UK-style memorable-date input. Writes `yyyy-MM-dd` only once day, month
  * and year form a real past date; anything partial or impossible stays "" so
  * the schema's own "Date of birth is required" still guards the step.
+ *
+ * Exported (overhaul Phase 5) so the profile editor uses the same 3-box input
+ * instead of a calendar popover for a date of birth.
  */
-function DateOfBirthInput({
+export function DateOfBirthInput({
   value,
   onChange,
   error,

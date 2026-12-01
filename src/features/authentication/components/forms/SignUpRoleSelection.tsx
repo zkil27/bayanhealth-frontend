@@ -1,6 +1,6 @@
 "use client";
 
-import { HeartPulse, Stethoscope } from "lucide-react";
+import { Check, HeartPulse, Stethoscope } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useSignUpRole, useSignUpStore } from "../../stores/useSignUpStore";
 import { cn } from "@/lib/utils";
@@ -40,28 +40,37 @@ export function SignUpRoleSelection() {
             <button
               key={role.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => handleSelectRole(role.id)}
               className={cn(
-                "group flex min-h-[125px] sm:min-h-[135px] flex-col items-center justify-center rounded-2xl border p-4 sm:p-5 text-center transition-all cursor-pointer select-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary",
+                // Selected = 1px Action Teal border + ring + check icon, not
+                // just a fill change (DESIGN.md "Chips / State").
+                "group relative flex min-h-36 cursor-pointer flex-col items-center justify-start rounded-(--radius-control-lg) border p-4 text-center transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) sm:p-5",
                 isSelected
-                  ? "border-primary bg-primary/5 ring-1 ring-primary shadow-xs"
-                  : "border-border bg-card hover:border-primary/50 hover:bg-accent/40",
+                  ? "border-(--action-primary) bg-(--surface-accent-soft) ring-1 ring-(--action-primary)"
+                  : "border-(--border-default) bg-(--surface-card) hover:border-(--border-strong) hover:bg-muted",
               )}
             >
+              {isSelected && (
+                <Check
+                  aria-hidden
+                  className="absolute top-2.5 right-2.5 size-4.5 text-(--action-primary)"
+                />
+              )}
               <div
                 className={cn(
-                  "mb-2 flex size-10 items-center justify-center rounded-full transition-colors",
+                  "mb-2 flex size-11 items-center justify-center rounded-full transition-colors",
                   isSelected
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-primary/10 text-primary group-hover:bg-primary/20",
+                    ? "bg-(--action-primary) text-(--action-primary-text)"
+                    : "bg-(--surface-accent-soft) text-(--status-available-fg)",
                 )}
               >
-                <Icon className="size-5" />
+                <Icon aria-hidden className="size-5" />
               </div>
-              <span className="text-sm font-semibold text-foreground">
+              <span className="text-base font-semibold text-(--text-heading)">
                 {role.title}
               </span>
-              <span className="mt-1 text-[11px] leading-tight text-muted-foreground line-clamp-2">
+              <span className="mt-1 text-sm leading-snug text-(--text-muted)">
                 {role.description}
               </span>
             </button>

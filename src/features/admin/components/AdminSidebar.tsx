@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   Bell,
   CalendarClock,
   Compass,
   LayoutDashboard,
+  LogOut,
   Settings,
   ShieldCheck,
   Users,
@@ -25,6 +27,17 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -124,10 +137,13 @@ export function AdminSidebar() {
                   className={cn(
                     // Hover is a faint wash, not a fill, so the pointer never
                     // makes a second row read as active.
-                    "flex items-center rounded-xl px-3 py-3 text-sidebar-foreground/82 transition-colors hover:bg-(--text-on-brand)/10 hover:text-(--text-on-brand)",
+                    "flex min-h-10 items-center rounded-(--radius-control) px-3 py-2.5 text-sidebar-foreground/82 transition-colors hover:bg-(--text-on-brand)/10 hover:text-(--text-on-brand)",
                     isCollapsed && "justify-center",
+                    // A light tint and weight for the current page, not a solid
+                    // teal fill (DESIGN.md "Navigation": a solid fill read as a
+                    // second primary action on every screen).
                     isActive &&
-                      "bg-(--teal-500) font-bold text-(--navy-900) hover:bg-(--teal-500) hover:text-(--navy-900)",
+                      "bg-(--text-on-brand)/14 font-semibold text-(--text-on-brand) hover:bg-(--text-on-brand)/14 hover:text-(--text-on-brand)",
                   )}
                   render={
                     <Link
@@ -137,7 +153,9 @@ export function AdminSidebar() {
                     >
                       <Icon className="size-4 shrink-0" />
                       {!isCollapsed && (
-                        <span className="ml-2 text-sm font-medium">{label}</span>
+                        <span className={cn("ml-2 text-sm", isActive ? "font-semibold" : "font-medium")}>
+                          {label}
+                        </span>
                       )}
                     </Link>
                   }
@@ -153,12 +171,68 @@ export function AdminSidebar() {
         <SidebarUserButton
           user={{ name: displayName, subtitle: "Platform admin" }}
         />
-        {!isCollapsed && (
-          <p className="px-1 text-xs text-sidebar-foreground/50">
-            Click your name to sign out.
-          </p>
-        )}
+        {/* An explicit, labelled sign-out. It used to hide inside the name
+            menu behind a "Click your name to sign out." hint. */}
+        <AdminSignOutButton isCollapsed={isCollapsed} />
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+/**
+ * "Sign out" as its own labelled row in the rail footer, with the same
+ * confirmation the patient and doctor rails use ({@link useSignOut} does the
+ * work; nothing about the sign-out itself changes).
+ */
+function AdminSignOutButton({ isCollapsed }: { isCollapsed: boolean }) {
+  const { signOut, pending } = useSignOut();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  return (
+    <>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip="Sign out"
+            onClick={() => setConfirmOpen(true)}
+            data-slot="admin-sign-out"
+            className={cn(
+              "flex min-h-10 items-center rounded-(--radius-control) px-3 py-2.5 text-sidebar-foreground/82 transition-colors hover:bg-(--text-on-brand)/10 hover:text-(--text-on-brand)",
+              isCollapsed && "justify-center",
+            )}
+          >
+            <LogOut aria-hidden className="size-4 shrink-0" />
+            {isCollapsed ? (
+              <span className="sr-only">Sign out</span>
+            ) : (
+              <span className="ml-2 text-sm font-semibold">Sign out</span>
+            )}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent data-slot="admin-logout-modal">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of BayanHealth?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to end your current session?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="cursor-pointer bg-(--danger-border) font-semibold text-(--white) hover:bg-(--danger-fg)"
+              disabled={pending}
+              onClick={() => {
+                void signOut();
+              }}
+            >
+              {pending ? "Signing out…" : "Sign out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

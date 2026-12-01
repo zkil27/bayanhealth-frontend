@@ -32,13 +32,14 @@ export function patientPageClass(
   width: "wide" | "narrow" = "wide",
   extra?: string,
 ): string {
+  // Overhaul Phase 2 (2026-11-28): the rail is docked in the shell's flow, so
+  // the column simply centres inside <main>. The old `lg:pl-[18rem]` clearance
+  // (for a fixed rail) and the page's own 6rem bottom padding (the shell
+  // already reserves the mobile nav) are gone. `wide` = 5xl (operational
+  // views), `narrow` = 3xl (focused tasks), per DESIGN.md "Layout".
   return cn(
-    "mx-auto flex w-full min-w-0 max-w-lg flex-col gap-5 px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 lg:pb-8 sm:px-6 md:px-8",
-    // `wide` fills modern widescreen space, spanning across the full available
-    // width beside the floating rail.
-    width === "wide"
-      ? "md:max-w-none md:gap-6 lg:mx-0 lg:pl-[18rem] lg:pr-8"
-      : "md:max-w-2xl lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-[calc(42rem+18rem)]",
+    "mx-auto flex w-full min-w-0 flex-col gap-5 px-4 pt-4 pb-6 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10",
+    width === "wide" ? "max-w-5xl md:gap-6" : "max-w-3xl",
     extra,
   );
 }

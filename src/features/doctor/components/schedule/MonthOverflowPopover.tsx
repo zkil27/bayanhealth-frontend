@@ -77,7 +77,7 @@ export function MonthOverflowPopover({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors duration-150 hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+          className="-mt-2 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors duration-150 hover:bg-muted hover:text-(--text-heading)"
         >
           <X className="size-4" />
         </button>
@@ -103,12 +103,12 @@ export function MonthOverflowPopover({
                 }
                 className={cn(
                   "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-150",
-                  "hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)",
+                  "hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)",
                 )}
               >
                 <span
                   aria-hidden
-                  className="size-3 shrink-0 rounded-[4px]"
+                  className="size-3 shrink-0 rounded-sm"
                   style={styleFor(palette[entry.category])}
                 />
                 <span className="flex min-w-0 flex-1 flex-col">

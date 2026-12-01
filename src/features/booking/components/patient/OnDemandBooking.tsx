@@ -24,7 +24,6 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIdToken } from "@/stores/useAuthStore";
 import { toast } from "sonner";
-import ToastForTesting from "@/components/primitives/ToastForTesting";
 import { setActiveConsultation } from "@/lib/patient/activeConsultationStorage";
 
 interface OnDemandBookingProps {
@@ -111,7 +110,7 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 md:px-8 lg:grid-cols-12 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-none lg:pb-8"
+          className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 px-4 pt-4 pb-6 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pb-10"
         >
 
         {/* Left: clinical preferences. */}
@@ -147,8 +146,8 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
 
           {/* What "on-demand" actually means, stated where the patient reads it
               before committing — the doctor sees the intake first. */}
-          <div className="flex items-start gap-2.5 rounded-(--radius-md) border border-(--status-available-fg)/20 bg-(--surface-accent-soft) p-3 text-[15px] leading-normal text-(--status-available-fg)">
-            <Zap className="size-4 shrink-0 mt-0.5 text-(--status-available-fg)" />
+          <div className="flex items-start gap-2.5 border-t border-(--border-subtle) pt-4 text-[16px] leading-normal text-(--text-body)">
+            <Zap className="size-5 shrink-0 mt-0.5 text-(--status-available-fg)" aria-hidden />
             {/* No wait estimate: there is no queue or acceptance data to base one on. */}
             <span>
               The doctor will first review your profile and the symptoms you reported before letting you into the consultation room.
@@ -161,11 +160,11 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
           <div className="space-y-3">
             <BookingSummary />
             {!idToken && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950 flex items-start gap-2.5">
-                <LogIn className="size-4 shrink-0 text-amber-700 mt-0.5" />
+              <div className="flex items-start gap-2.5 rounded-(--radius-card) border border-(--attention-border)/40 bg-(--attention-bg) p-3.5 text-[15px] text-(--attention-fg)">
+                <LogIn className="mt-0.5 size-5 shrink-0" aria-hidden />
                 <div>
-                  <p className="font-semibold text-amber-900">Sign in required</p>
-                  <p className="mt-0.5 text-amber-800 leading-relaxed">
+                  <p className="font-semibold">Sign in required</p>
+                  <p className="mt-0.5 leading-relaxed">
                     You must be signed in to confirm and join the consult queue. Submitting will take you to sign in.
                   </p>
                 </div>
@@ -179,12 +178,12 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
               <ArrowRight className="size-4.5" />
             </BrandCtaButton>
             {error && (
-              <span
+              <p
                 role="alert"
-                className="sr-only"
+                className="text-[15px] text-(--danger-fg)"
               >
                 {error.message}
-              </span>
+              </p>
             )}
           </div>
 

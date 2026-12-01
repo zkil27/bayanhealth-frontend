@@ -28,12 +28,14 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-0 top-0 h-full w-10 text-muted-foreground hover:bg-transparent"
-            onMouseDown={(e) => {
-              e.preventDefault(); // Keeps focus on the input so you can keep typing
-              setShowPassword((prev) => !prev);
-            }}
+            className="absolute right-0 top-0 h-full w-11 text-muted-foreground hover:bg-transparent hover:text-foreground"
+            // Mouse-down only keeps focus in the field so typing can continue.
+            // The toggle itself is on click, so Enter / Space work for
+            // keyboard and switch users (it was mouse-down only before).
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setShowPassword((prev) => !prev)}
             disabled={disabled}
+            aria-pressed={showPassword}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

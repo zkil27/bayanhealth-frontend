@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PatientPageHeader } from "@/features/patient/components/PatientPageHeader";
+import { patientPageClass } from "@/features/patient/components/PatientPage";
 
 /**
  * Shell for the two editors reached from `/patient/profile`: a back control to the
@@ -19,7 +20,7 @@ export function ProfileSubPage({
         title={title}
         backHref="/patient/profile"
       />
-      <section className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:max-w-3xl md:px-8 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-[calc(48rem+18rem)] lg:pb-8">
+      <section className={patientPageClass("narrow", "gap-4")}>
         <div className="rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card) md:p-6">
           {children}
         </div>

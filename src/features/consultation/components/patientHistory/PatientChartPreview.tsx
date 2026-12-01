@@ -21,7 +21,7 @@ export function PatientChartPreview() {
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
               <span className="text-[13px] font-bold text-(--text-heading)">{row.name}</span>
-              <span className="rounded-full bg-(--status-available-bg) px-2 py-0.5 text-[10px] font-bold text-(--status-available-fg)">
+              <span className="rounded-full bg-(--status-available-bg) px-2 py-0.5 text-xs font-bold text-(--status-available-fg)">
                 Ready in room
               </span>
               <HistoryStatusChip bookingId={row.bookingId} />

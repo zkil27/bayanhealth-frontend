@@ -13,6 +13,80 @@ V5 opens with the **patient chart**: a versioned "Past medical history" that the
 
 ## Log Entries
 
+### [2026-11-28] UI Master Overhaul, Phase 2: App Shells, Docked Rails and Container Proportions
+
+- **Target Route / Surface**: every `/patient/*`, `/doctor/*`, `/admin/*`, `/consultation/room/*` and `/doctor/post-consultation/*` route.
+- **Files Modified**:
+  - `src/features/patient/components/PatientShell.tsx`, `PatientPage.tsx`, `PatientPageHeader.tsx`, `NavBar.tsx`
+  - `src/app/doctor/(homepage)/layout.tsx`, `src/features/doctor/components/header.tsx`, `DoctorMobileNav.tsx`
+  - `src/components/layout/FloatingSidebar.tsx` (`SidebarContent`, `AccountControls`)
+  - `src/app/doctor/post-consultation/layout.tsx`, `src/app/admin/layout.tsx`
+  - `src/features/consultation/components/session/ConsultationRoom.tsx`, `ConsultationRoomSkeleton.tsx` (background class only)
+  - Page wrappers with the old rail offset: `src/app/patient/booking/search/page.tsx`, `booking/getBooking/[bookingId]/page.tsx`, `booking/doctor/[doctorId]/page.tsx`, `features/booking/components/patient/OnDemandBooking.tsx`, `features/booking/components/doctor/DoctorBooking.tsx`, `features/patient/components/chat/PatientChatRoom.tsx`, `profile/ProfileSubPage.tsx`, `homepage/PatientHome.tsx` (header row only)
+  - `src/components/ui/brand.tsx` (`SegmentedTabs` no longer truncates labels)
+  - `DESIGN.md` (Navigation section)
+- **Design Intent**:
+  - **Canvas.** Signed-in shells sit on `--surface-canvas`. Cream `.bg-satin` stays on `<body>` for public pages (landing, auth, legal, verify, intake link), where it was always meant to be.
+  - **Docked rails.** The patient rail was `fixed left-4 top-3 bottom-3`, a floating island that overlapped the page header and forced `lg:pl-[18rem]` on every page. The doctor rail was an in-flow island with its own radius and `shadow-lg`. Both are now a full-height 240px white column with a 1px right border, in the flow.
+  - **Rail content.** Nav sits right under the logo (it floated in the vertical centre). Items are 40px with 8px corners. The current page is mint tint + teal text + 600 weight, not a solid teal fill. Theme toggle and sign-out are pinned to the bottom at 40px with 14px text (sign-out was 12px). The sign-out confirm button uses `--red-600` with a white label in both themes; in dark mode the old `--danger-fg` fill was light pink under white text.
+  - **Centered content.** `patientPageClass` centres the column: `max-w-5xl` (wide) or `max-w-3xl` (narrow), gutters 16 / 24 / 32px. The 8 page wrappers that hard-coded the fixed-rail offset now centre the same way.
+  - **One bottom clearance.** `PatientShell`'s `<main>` reserves the mobile nav (`6rem + --safe-bottom-max`). Pages dropped their own second `6rem` padding.
+  - **Patient page header.** The solid teal slab with white text became a white header with a 1px rule and a navy title, aligned to the content column. The back button is a 48px bordered control.
+  - **Doctor shell.** Gutters live on `<main>` (12 / 16 / 24px). `DoctorHeader` lost its cream band and sits on the canvas with a bottom rule.
+  - **Mobile docks.** Patient and doctor bottom docks keep the Safari-safe lift but use 16px corners, `--shadow-float`, and 12px-radius tabs instead of full pills. "Return to consult" bar: 16px corners, the inner "Return" chip is an 8px control, labels at 12–13px.
+- **Device Optimization**: patient mobile keeps one bottom clearance and full-width cards at 390px (verified, no horizontal overflow). Desktop patient and doctor content no longer pins left or runs edge to edge.
+- **Tokens & Primitives Used**: `--surface-canvas`, `--surface-card`, `--border-subtle`, `--surface-accent-soft`, `--status-available-fg`, `--radius-control`, `--radius-canvas`, `--shadow-float`, `--safe-bottom-max`.
+- **Upstream Porting Notes**:
+  - Port `PatientShell`, `PatientPage` and `PatientPageHeader` together; the page wrappers above assume the docked rail. Any main-repo page with `lg:pl-[18rem]` needs the same removal.
+  - New `data-slot="patient-rail"` and `data-slot="doctor-rail"` on the two asides (count 631 → 633). No existing slot changed.
+  - Doctor home cards still use cream inner tiles; Phase 4 flattens them.
+- **Verified**: typecheck pass; lint 0 errors / 245 warnings; 105 tests pass; build pass; CDS manifest pass. CDP screenshots at 1440px and 390px (device emulation) of `/doctor`, `/patient`, `/patient/health`; `scrollWidth` equals viewport at 390px.
+
+### [2026-11-28] UI Master Overhaul, Phase 1: Tokens, Geometry Reset and Core Primitives
+
+- **Target Route / Surface**: global (every route).
+- **Files Modified**:
+  - `src/styles/bayanhealth-tokens.css`
+  - `src/app/globals.css`
+  - `src/components/ui/button.tsx`, `input.tsx`, `input-group.tsx`, `select.tsx`, `native-select.tsx`, `card.tsx`, `sheet.tsx`, `dialog.tsx`, `responsive-sheet.tsx`
+  - `src/components/ui/brand.tsx` (new)
+  - `src/features/patient/components/redesign/primitives.tsx`
+  - `src/features/booking/components/BrandUI.tsx`
+  - `src/components/primitives/PasswordInputToggle.tsx`, `CopySpan.tsx`, `NumberTicker.tsx`, `Illustration/registry.ts`
+  - 16 live importers repointed from `redesign/primitives` to `@/components/ui/brand` (auth forms, `SignUpFlow`, patient chat / health / home / profile, `DoctorPatientQueue`, `DoctorRecentConsultations`).
+  - 14 files lost `shape="pill"` on app buttons (booking `ConfirmationStep`, `FindingStep`; consultation `SendToErControl`, `ArtifactCard`, `AssessmentFirstWorkspace`, `AuthorizedArtifactHistory`, `CandidatePicker`, `CareContinuityPanel`, `ConversationLink`, `ConversationPopup`, `DeliverablesDeck`, `PhysicianAuthoringPanel`, `RedFlagOverrideControl`, `RoomNotesTab`). Prop removal only.
+- **Design Intent**:
+  - **Radius scale.** `--radius-xs/sm/md/lg/xl` were 6 / 10 / 14 / 24 / 32px. They are now 4 / 4 / 6 / 8 / 12px, equal to the Tailwind steps. Brand radii: `--radius-widget` 18 → 8px, `--radius-card` 26 → 12px, `--radius-canvas` 28 → 16px. New `--radius-control` (8px) and `--radius-control-lg` (10px). `rounded-lg` / `rounded-xl` utilities were already 8 / 12px through `@theme inline` and did not change.
+  - **Surfaces.** `--surface-canvas` #f8faf9 → #f5f7f8; `--surface-card` off-white → #ffffff (dark #161d26 → #151d26); `--surface-sunken` cream → cool `--ink-050`; `--surface-inverse` → AA `--teal-750`.
+  - **Shadows.** Cream-tinted shadows replaced with neutral slate. `--shadow-card` is now a 1–3px shadow meant to sit with a 1px border; `--shadow-float` is tighter.
+  - **shadcn contract.** `--primary` was bright #18a58c with a dark-navy label. It now reads `--action-primary` (#13846f) with a white label (4.61:1), so `Button variant="default"` and every brand CTA are the same teal. `--card` / `--popover` read the brand surface; `--muted` / `--accent` are a cool neutral (`--ink-100`). Dark `--background` / `--card` / `--popover` read the brand dark surfaces.
+  - **One button.** `default`, `primary` and `business` render the same flat teal: 8px corners, no inset edge, 1px press sink. `outline` is a neutral border with a navy label. `secondary` is a soft navy tint instead of a second solid CTA. Sizes went up one step: `default` 36px, `sm` 32px, `xs` 28px, icons 28–40px. `lg` / `xl` / `touch` use 10px corners. `shape="pill"` is reserved for Landing.
+  - **Inputs.** 40px default (was 32px), white fill, disabled tokens instead of 50% opacity. Select and native-select triggers match at 40px (`sm` 32px).
+  - **Card.** 12px corners, 1px `--border-subtle`, `--shadow-card` (was a 10% ring).
+  - **Sheets and dialogs.** Close buttons are 36px with a 44px hit area. `ResponsiveSheet` dialog uses 12px corners and a cool footer instead of cream.
+  - **Brand primitives** (`ui/brand.tsx`). `brandButtonClass` no longer lifts on hover, uses 10px corners and disabled tokens. `cardHoverClass` changes the border and surface instead of lifting. `IconBadge` is 8px. `SegmentedTabs` sits on a cool track with 44px (md) / 36px (sm) tabs. `SeeAllLink` is a 44px text link. `AccentRow` swaps its 4px colored side bar for a status dot. `BrandCtaButton` matches the patient-size primary.
+  - **Fixes.** `PasswordInput` toggle works with the keyboard (it only listened to mouse-down) and exposes `aria-pressed`. `CopySpan` is a real button with a "Copied" live region. `NumberTicker` shows static `tabular-nums` instead of rolling digits on an overshoot curve.
+  - **Illustrations.** The 11 shipped but unregistered files (`shared/intake-submitted`, `link-expired`, `role-patient`, `role-doctor`, `no-access`, `something-went-wrong`, `empty-generic`, `services/konsulta`, `pa-schedule`, `fit-to-work`, `sick-leave`) are registered with their manifest sizes.
+- **Device Optimization**: both. Larger default controls help desktop doctors and every patient. Patient sizes stay at 44–52px.
+- **Tokens & Primitives Used**: `--action-primary*`, `--radius-control*`, `--radius-card`, `--shadow-card`, `--disabled-*`, `--surface-card`, `--surface-canvas`.
+- **Upstream Porting Notes**:
+  - Port `bayanhealth-tokens.css` and the `globals.css` `:root` / `.dark` mapping first; most of the visual change comes from them.
+  - `ui/brand.tsx` is a new file. `redesign/primitives.tsx` keeps preview-only frames and re-exports `ui/brand`.
+  - Button `size` values grew by one step. If a dense main-repo row relied on 32px `default`, pass `size="sm"`.
+  - Search the main repo for `shape="pill"` on non-Landing buttons and drop it.
+- **Verified**: typecheck pass; lint 0 errors (245 warnings, same as baseline); 105 tests pass; build pass; CDS manifest pass; `data-slot` count 631. Headless Chrome at 1440px on `/doctor` and `/patient`.
+
+### [2026-11-28] UI Master Overhaul, Phase 0: Branch and Design Contract
+
+- **Target Route / Surface**: none (documentation only).
+- **Files Added**:
+  - `DESIGN.md` (root): the "Quiet Clinical Authority" visual contract. Token frontmatter, two-surface elevation, concentric radius scale, Patient vs. Doctor density, component rules, do's and don'ts.
+  - `docs/ui-masteroverhaul/README.md`, `01-HCI-RESEARCH-AND-PRINCIPLES.md`, `02-AUDIT-KEEP-REMOVE-LEDGER.md`, `03-PHASE-TRACKER.md`, `04-CUSTOM-ARTWORK-PROMPTS.md`.
+- **Design Intent**: one written contract so every later phase, and the upstream agent, applies the same tokens and rules.
+- **Decisions**: branch `ui-masteroverhaul`; 8px app button corners (10px on 44px+ patient buttons), pill only on Landing CTAs; Sign-Up Step 3 kept and redesigned with a 3-box date of birth; `WaitingJeepney` kept.
+- **Finding**: `rounded-lg` / `rounded-xl` already compile to 8px / 12px through `@theme inline`. The radius problem is in direct variable references (`--radius-md` 14px, `--radius-card` 26px, `--radius-canvas` 28px, `--radius-widget` 18px) and `rounded-xs`. Phase 1 corrects those variables.
+- **Upstream Porting Notes**: copy `DESIGN.md` and the `docs/ui-masteroverhaul/` folder as they are.
+
 ### [2026-11-27] Post-consult: Resizable Patient Panel
 
 The right-hand patient panel (intake, lab results, past medical history) was a fixed 17–21rem column. Now that it holds the chart, the doctor needs to be able to make it wider than the SOAP column while reading history.

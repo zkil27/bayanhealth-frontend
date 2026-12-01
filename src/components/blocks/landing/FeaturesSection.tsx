@@ -76,7 +76,7 @@ export function FeaturesSection({
               className={cn(
                 "flex h-full scroll-mt-20 flex-col overflow-hidden rounded-(--radius-card) border bg-(--surface-card)",
                 isLead
-                  ? "border-(--gradient-brand-end) shadow-(--shadow-card)"
+                  ? "border-(--teal-700) shadow-(--shadow-card)"
                   : "border-(--border-default)",
               )}
             >

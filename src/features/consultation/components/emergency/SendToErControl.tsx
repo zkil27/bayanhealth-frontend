@@ -83,11 +83,10 @@ export function SendToErControl({
         data-slot="send-to-er"
         disabled={pending}
         onClick={() => setOpen(true)}
-        shape="pill"
         className={cn(
           "h-11 gap-1.5 px-3 font-semibold lg:h-9 lg:px-3.5",
           urgent
-            ? "bg-(--danger-fg) text-white hover:bg-(--danger-fg)/90"
+            ? "bg-(--red-600) text-(--white) hover:bg-(--red-700)"
             : "border border-(--danger-border)/70 bg-(--surface-card) text-(--danger-fg) hover:bg-(--danger-bg)",
           className,
         )}
@@ -112,9 +111,8 @@ export function SendToErControl({
             <Button
               type="button"
               data-slot="send-to-er-confirm"
-              shape="pill"
               disabled={pending}
-              className="bg-(--danger-fg) px-5 font-semibold text-white shadow-xs hover:bg-(--danger-fg)/90 active:bg-(--danger-fg)/95"
+              className="bg-(--red-600) px-5 font-semibold text-(--white) hover:bg-(--red-700) active:bg-(--red-700)"
               onClick={() => void send()}
             >
               {pending ? (
@@ -132,7 +130,6 @@ export function SendToErControl({
             <Button
               type="button"
               variant="ghost"
-              shape="pill"
               disabled={pending}
               onClick={() => setOpen(false)}
             >
@@ -146,7 +143,7 @@ export function SendToErControl({
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-(--danger-fg)" aria-hidden />
             <div className="space-y-0.5">
               <p className="font-semibold text-(--danger-fg)">Immediate emergency protocol</p>
-              <p className="text-[11.5px] leading-relaxed text-(--danger-fg)/90">
+              <p className="text-[13px] leading-relaxed text-(--danger-fg)">
                 This triggers a high-visibility emergency banner in the patient&apos;s app with one-tap 911 calling and urgent ER routing.
               </p>
             </div>
@@ -166,13 +163,13 @@ export function SendToErControl({
               className="min-h-20 resize-none rounded-xl border-(--border-default) bg-(--surface-card) text-sm focus-visible:border-(--action-primary)"
               onChange={(event) => setNote(event.target.value)}
             />
-            <div className="flex items-center justify-between text-[11px] text-(--text-muted)">
+            <div className="flex items-center justify-between text-xs text-(--text-muted)">
               <span>Included in the patient&apos;s emergency alert banner</span>
-              <span className="font-mono">{note.length}/500</span>
+              <span className="tabular-nums">{note.length}/500</span>
             </div>
           </div>
 
-          <p className="text-[11.5px] leading-relaxed text-(--text-muted)">
+          <p className="text-[13px] leading-relaxed text-(--text-muted)">
             Write and sign a <strong className="text-(--text-body)">Clinical Referral</strong> (urgency: emergency) in the workspace deliverables for the patient to present upon arrival.
           </p>
         </div>

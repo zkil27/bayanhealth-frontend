@@ -25,7 +25,17 @@ import { useProfile } from "@/hooks/useProfile";
 import { patientPageClass } from "@/features/patient/components/PatientPage";
 import { PatientPageHeader } from "@/features/patient/components/PatientPageHeader";
 import { useSignOut } from "@/hooks/use-sign-out";
-import { Avatar, Chip } from "@/features/patient/components/redesign/primitives";
+import { Avatar, Chip } from "@/components/ui/brand";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 /**
  * `/patient/profile` — patient profile & settings (Figma S3).
@@ -60,6 +70,7 @@ export function PatientProfileSettings() {
   const email = useAuthStore((s) => s.session?.email ?? "");
   const { profile, isLoading } = useProfile(userId);
   const { signOut, pending } = useSignOut();
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   // The stored name wins; an email-derived one is a fallback for a patient who
   // has not saved a profile yet, never presented as if they had.
@@ -123,7 +134,7 @@ export function PatientProfileSettings() {
                   ) : null}
                 </span>
               ) : (
-                <span className="text-[14px] text-(--text-subtle)">Not set</span>
+                <span className="text-[15px] text-(--text-subtle)">Not set</span>
               )
             }
           />
@@ -153,15 +164,41 @@ export function PatientProfileSettings() {
         </SettingsCard>
 
         <SettingsCard label="Session">
+          {/* Signing out asks first, with the same dialog the desktop rail's
+              AccountControls uses. It used to sign out on the first tap. */}
           <Row
             icon={<LogOut />}
             label={pending ? "Signing out…" : "Sign out"}
             danger
-            onClick={() => void signOut()}
+            onClick={() => setConfirmSignOut(true)}
             disabled={pending}
           />
         </SettingsCard>
       </section>
+
+      <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
+        <AlertDialogContent data-slot="patient-profile-logout-modal">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of BayanHealth?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to end your current session?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel size="xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              size="xl"
+              disabled={pending}
+              onClick={() => {
+                void signOut();
+              }}
+            >
+              {pending ? "Signing out…" : "Sign out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -204,10 +241,10 @@ function SettingsCard({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h2 className="px-1 text-[13px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
+      <h2 className="px-1 text-[15px] font-semibold text-(--text-heading)">
         {label}
       </h2>
-      <div className="divide-y divide-(--border-subtle) overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-sm)">
+      <div className="divide-y divide-(--border-subtle) overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card)">
         {children}
       </div>
     </div>
@@ -254,7 +291,7 @@ function Row({
       </span>
       <span
         className={cn(
-          "flex-1 text-left text-[15px] font-semibold",
+          "flex-1 text-left text-[16px] font-semibold",
           danger
             ? "text-(--danger-fg)"
             : soon
@@ -266,7 +303,7 @@ function Row({
       </span>
       {trailing}
       {soon ? (
-        <span className="shrink-0 rounded-(--radius-pill) bg-(--status-soon-bg) px-1.5 py-0.5 text-[11px] font-bold text-(--status-soon-fg)">
+        <span className="shrink-0 rounded-(--radius-pill) bg-(--status-soon-bg) px-2 py-0.5 text-[12px] font-semibold text-(--status-soon-fg)">
           Soon
         </span>
       ) : href ? (
@@ -276,7 +313,7 @@ function Row({
   );
 
   const shell =
-    "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors";
+    "flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors";
 
   if (soon) {
     return (
@@ -312,7 +349,7 @@ function Row({
         disabled={disabled}
         className={cn(
           shell,
-          "hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed disabled:opacity-60",
+          "hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed disabled:text-(--disabled-fg)",
         )}
       >
         {body}

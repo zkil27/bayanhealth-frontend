@@ -270,7 +270,7 @@ function MessageList({
           data-pending={m.pending ? "true" : "false"}
           className={
             m.isOwn
-              ? "max-w-[85%] self-end rounded-2xl rounded-br-md bg-(--surface-nav) px-3.5 py-2.5 text-base leading-relaxed text-white"
+              ? "max-w-[85%] self-end rounded-2xl rounded-br-md bg-(--surface-nav) px-3.5 py-2.5 text-base leading-relaxed text-(--white)"
               : "max-w-[85%] self-start rounded-2xl rounded-bl-md border border-(--border-subtle) bg-(--surface-canvas) px-3.5 py-2.5 text-base leading-relaxed text-(--text-heading)"
           }
         >

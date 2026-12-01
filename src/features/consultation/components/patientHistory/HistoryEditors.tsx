@@ -34,7 +34,7 @@ import type {
  */
 
 const INPUT =
-  "h-12 w-full min-w-0 rounded-lg border border-(--border-default) bg-(--surface-card) px-3 text-base text-(--text-body) placeholder:text-(--text-subtle) outline-none transition-colors focus-visible:border-(--teal-700) focus-visible:ring-3 focus-visible:ring-(--focus-ring)/30 disabled:bg-(--surface-warm-soft) disabled:text-(--text-subtle) lg:h-8 lg:px-2.5 lg:text-sm";
+  "h-12 w-full min-w-0 rounded-lg border border-(--border-default) bg-(--surface-card) px-3 text-base text-(--text-body) placeholder:text-(--text-subtle) outline-none transition-colors focus-visible:border-(--teal-700) focus-visible:ring-3 focus-visible:ring-(--focus-ring)/30 disabled:bg-(--surface-sunken) disabled:text-(--text-subtle) lg:h-8 lg:px-2.5 lg:text-sm";
 const TEXTAREA = cn(INPUT, "h-auto min-h-20 py-2 lg:h-auto lg:min-h-16 lg:py-1.5");
 
 export function FieldLabel({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
@@ -126,8 +126,8 @@ export function Choice<T extends string>({
               className={cn(
                 "h-12 min-w-12 rounded-lg border px-3.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:h-8 lg:min-w-0 lg:px-2.5 lg:text-xs",
                 pressed
-                  ? "border-(--teal-750) bg-(--teal-750) text-white"
-                  : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-warm-soft)",
+                  ? "border-(--action-primary) bg-(--action-primary) text-(--action-primary-text)"
+                  : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-sunken)",
               )}
             >
               {option.label}
@@ -146,7 +146,7 @@ const YES_NO: ReadonlyArray<{ value: Exclude<TriState, "">; label: string }> = [
 
 function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-lg px-1 text-base text-(--text-body) hover:bg-(--surface-warm-soft) lg:min-h-8 lg:text-sm">
+    <label className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-lg px-1 text-base text-(--text-body) hover:bg-(--surface-sunken) lg:min-h-8 lg:text-sm">
       <Checkbox checked={checked} onCheckedChange={(next) => onChange(next === true)} className="size-5 lg:size-4" />
       <span className="min-w-0">{children}</span>
     </label>
@@ -349,7 +349,7 @@ export function FamilyEditor({ value, onChange }: { value: FamilySection; onChan
                       className={cn(
                         "h-12 rounded-md border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:h-7 lg:px-2 lg:text-xs",
                         pressed
-                          ? "border-(--teal-750) bg-(--teal-750) text-white"
+                          ? "border-(--action-primary) bg-(--action-primary) text-(--action-primary-text)"
                           : "border-(--border-default) bg-(--surface-card) text-(--text-muted) hover:text-(--text-body)",
                       )}
                     >

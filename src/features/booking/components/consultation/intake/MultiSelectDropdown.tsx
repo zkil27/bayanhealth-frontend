@@ -198,7 +198,7 @@ export function MultiSelectDropdown({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="flex h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-(--action-primary) font-semibold text-white transition-opacity active:opacity-90"
+                  className="flex h-12 w-full cursor-pointer items-center justify-center rounded-(--radius-control-lg) bg-(--action-primary) text-[16px] font-semibold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover) active:bg-(--action-primary-active)"
                 >
                   Done
                 </button>

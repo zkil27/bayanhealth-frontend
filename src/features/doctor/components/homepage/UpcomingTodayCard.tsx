@@ -2,8 +2,7 @@
 
 import { Illustration } from "@/components/primitives/Illustration";
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { addDays, format, parseISO, startOfWeek } from "date-fns";
+import { format, parseISO } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { cn } from "@/lib/utils";
+import { SeeAllLink } from "@/components/ui/brand";
 import { bookingServices } from "@/types/booking.types";
 
 import { useTodayAgenda } from "../../hooks/useTodayAgenda";
@@ -22,15 +21,14 @@ import { useTodaySlots } from "../../hooks/useTodaySlots";
 import { buildDayEntries, type CalendarEntry } from "../schedule/calendarEntries";
 import { CATEGORY_LABEL, DEFAULT_STYLES, HUES } from "../schedule/calendarColors";
 import { formatMinutesToTime } from "../schedule/slotPlan";
-import { RAIL_CARD_CLASS } from "./queueCard";
+import { CARD_HEADER_CLASS, CARD_TITLE_CLASS, RAIL_CARD_CLASS } from "./queueCard";
 
 /** Card cap, matching the dashboard-wide "no card scrolls" rule. */
 const VISIBLE_CAP = 5;
 
 /**
- * "Upcoming today" — the doctor's agenda for the rest of the day, styled as a
- * calendar card: a brand banner naming the month, a Sun–Sat week strip with
- * today highlighted, and a single-line-per-entry list below it.
+ * "Upcoming today" — the doctor's agenda for the rest of the day: a plain
+ * card header naming today's date and a single-line-per-entry list below it.
  *
  * Deliberately reuses `/doctor/schedule`'s own timeline builder
  * (`buildDayEntries` from `calendarEntries.ts`) and its default category
@@ -41,12 +39,10 @@ const VISIBLE_CAP = 5;
  * same merge, just windowed to one day and rendered as a compact list instead
  * of a grid.
  *
- * **The week strip is decorative, not a picker.** It renders real calendar
- * dates (the week containing today, from the same `date` anchor the agenda
- * itself is windowed to) with today's pill highlighted, but the other six
- * days are plain, unstyled-as-clickable text — this card has no data source
- * for *another* day's agenda, and a strip that looked interactive but changed
- * nothing on tap would be a worse affordance than none.
+ * **No week strip.** Overhaul Phase 4 removed the Sun–Sat strip and the
+ * solid navy month banner: this card has no data source for *another* day's
+ * agenda, so a row of dates that looked like a picker but did nothing on tap
+ * was a false affordance. The full calendar is one link away (`Calendar`).
  *
  * **Entry rows name real service types, never invented patients.** A
  * reference design showing "Consultation with Mr. White" implies the platform
@@ -89,70 +85,33 @@ export function UpcomingTodayCard() {
   const hiddenCount = entries.length - visibleEntries.length;
 
   const today = useMemo(() => parseISO(date), [date]);
-  const weekDays = useMemo(() => {
-    const start = startOfWeek(today, { weekStartsOn: 0 });
-    return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  }, [today]);
 
   return (
-    <div className={cn(RAIL_CARD_CLASS, "h-full")} data-slot="upcoming-today-card">
-      <div className="flex flex-col gap-3 p-4 pb-0">
-        <div className="rounded-2xl bg-(--surface-brand) px-4 py-3 text-(--text-on-brand) shadow-2xs">
-          <span className="text-[10px] font-bold tracking-(--tracking-overline) text-(--text-on-brand)/70 uppercase">
+    // Hugs its content: no `h-full` stretch to the viewport, so a quiet day
+    // is a short card rather than a tall empty one.
+    <section
+      className={RAIL_CARD_CLASS}
+      data-slot="upcoming-today-card"
+      aria-labelledby="upcoming-today-heading"
+    >
+      <div className={CARD_HEADER_CLASS}>
+        <div className="flex min-w-0 flex-col">
+          <h2 id="upcoming-today-heading" className={CARD_TITLE_CLASS}>
             Today&apos;s agenda
-          </span>
-          <h3 className="font-display text-lg leading-tight font-bold text-(--text-on-brand)">
-            {format(today, "MMMM")}
-          </h3>
-        </div>
-
-        {/*
-          Decorative (non-interactive) week strip. Hidden on phones, where it
-          read as a date picker that did nothing when tapped and pushed today's
-          entries below the fold; the banner already names the month.
-        */}
-        <div className="hidden grid-cols-7 gap-1 sm:grid" aria-hidden>
-          {weekDays.map((day) => {
-            const isToday = format(day, "yyyy-MM-dd") === date;
-            return (
-              <div
-                key={day.toISOString()}
-                className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold",
-                  isToday
-                    ? "bg-(--surface-brand) text-(--text-on-brand)"
-                    : "text-(--text-subtle)",
-                )}
-              >
-                <span className="uppercase">{format(day, "EEE")}</span>
-                <span className={cn("text-[13px]", isToday ? "font-bold" : "text-(--text-muted)")}>
-                  {format(day, "d")}
-                </span>
-              </div>
-            );
-          })}
+          </h2>
+          <p className="text-xs text-(--text-muted) tabular-nums">
+            {format(today, "EEEE, MMMM d")}
+          </p>
         </div>
       </div>
 
-      {/*
-        `flex-1` here (this card's root is `h-full` in the rail — see the
-        component doc) is what lets the card's own bottom edge, not just
-        blank card background, reach the sheet's baseline: the entries region
-        absorbs whatever vertical slack a short agenda leaves, and the footer
-        below stays pinned to the card's true bottom rather than floating
-        wherever the last row happens to end.
-      */}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <span className="px-1 text-[11px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
-          {format(today, "MMMM d")}
-        </span>
-
+      <div className="flex flex-col px-4 py-2">
         {isLoading ? (
           <UpcomingTodaySkeleton />
         ) : error ? (
           <p className="p-4 text-center text-sm text-destructive">{error}</p>
         ) : entries.length === 0 ? (
-          <Empty data-slot="upcoming-today-empty" className="gap-2 p-2">
+          <Empty data-slot="upcoming-today-empty" className="gap-2 px-2 py-4">
             <EmptyHeader>
               <EmptyMedia variant="illustration">
                 <Illustration name="doctor/day-open" size="sm" />
@@ -165,7 +124,7 @@ export function UpcomingTodayCard() {
           </Empty>
         ) : (
           <>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col">
               {visibleEntries.map((entry) => (
                 <UpcomingEntryRow key={entry.id} entry={entry} />
               ))}
@@ -174,7 +133,7 @@ export function UpcomingTodayCard() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-11 self-center px-4 text-sm sm:h-7 sm:px-2.5 sm:text-xs"
+                className="h-11 self-stretch sm:h-8"
                 onClick={() => setExpanded(true)}
               >
                 {hiddenCount} more
@@ -183,7 +142,7 @@ export function UpcomingTodayCard() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-11 self-center px-4 text-sm sm:h-7 sm:px-2.5 sm:text-xs"
+                className="h-11 self-stretch sm:h-8"
                 onClick={() => setExpanded(false)}
               >
                 Show less
@@ -201,16 +160,11 @@ export function UpcomingTodayCard() {
         opens, so this is a second door onto real availability editing, not a
         second copy of it.
       */}
-      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) px-4 py-1.5 text-[13px] sm:py-3 sm:text-[11px]">
-        <span className="text-(--text-subtle)">Walk-ins are handled via the live queue</span>
-        <Link
-          href="/doctor/schedule"
-          className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 font-bold whitespace-nowrap text-(--status-available-fg) hover:underline sm:mr-0 sm:min-h-0 sm:px-0"
-        >
-          Calendar →
-        </Link>
+      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) px-4 py-1 text-[13px] sm:text-xs">
+        <span className="text-(--text-muted)">Walk-ins are handled via the live queue</span>
+        <SeeAllLink href="/doctor/schedule" label="Calendar" className="text-[13px]" />
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -246,10 +200,10 @@ function UpcomingEntryRow({ entry }: { entry: CalendarEntry }) {
       data-category={entry.category}
     >
       <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: dotColor }} />
-      <span className="w-16 shrink-0 text-[13px] font-semibold text-(--text-heading)">
+      <span className="w-16 shrink-0 text-[13px] font-semibold text-(--text-heading) tabular-nums">
         {startTime}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-(--text-muted)">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-(--text-body)">{label}</span>
     </li>
   );
 }

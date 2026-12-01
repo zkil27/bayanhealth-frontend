@@ -32,7 +32,7 @@ import {
   Card,
   Chip,
   IconBadge,
-} from "@/features/patient/components/redesign/primitives";
+} from "@/components/ui/brand";
 import {
   fetchConversationPage,
   type ConversationEntry,

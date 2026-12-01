@@ -17,25 +17,26 @@ import { UpcomingTodayCard } from "./UpcomingTodayCard";
  *    Triage Queue, and Recent Consultations.
  * 3. Schedule Rail (`lg:col-span-4`): Anchors Today's Agenda timeline, daily
  *    slots, and calendar navigation.
+ *
+ * Overhaul Phase 4 (DESIGN.md "Layout", "No Nested Cards"): every block is a
+ * single white card directly on the shell canvas. The main stage is no longer
+ * an outer white sheet holding cream boxes, and nothing stretches to the
+ * viewport height: cards hug their content and `<main>` (the shell) scrolls.
+ * Gutters come from the shell's `<main>`, so the page adds none of its own.
  */
 export function DoctorHome() {
   return (
-    // Phones: the shell already pads 12px, so the page adds only 4px. Stacked
-    // gutters (shell + page + card + row) left a 360px phone ~270px for a queue
-    // row, which forced Review / Accept onto two lines.
-    <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-lg flex-col gap-4 px-1 pt-1 pb-4 sm:px-6 md:max-w-none md:px-8 lg:mx-0 lg:px-8">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 pb-4">
       {/* ------------------------------- top operational command bar -- */}
       <DoctorCommandBar />
 
       {/* ------------------------- dual-column clinical cockpit grid -- */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:flex-1 lg:min-h-0 lg:grid-cols-12 lg:items-stretch">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* --------------------------------- main stage: clinical work -- */}
         <section
           data-slot="doctor-main-stage"
           aria-label="Clinical Workstation"
-          // Flat below `sm`: the queue rows are already bordered cards, so a
-          // sheet around them read as a card inside a card and cost 32px of width.
-          className="flex min-w-0 flex-col gap-4 sm:rounded-(--radius-canvas) sm:border sm:border-(--border-subtle)/70 sm:bg-(--surface-card) sm:p-5 sm:shadow-(--shadow-float) lg:col-span-8 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+          className="flex min-w-0 flex-col gap-4 lg:col-span-8"
         >
           <ActiveEncounterCommandCenter />
           <ScheduleCollisionBanner />
@@ -54,7 +55,7 @@ export function DoctorHome() {
         <aside
           data-slot="doctor-schedule-rail"
           aria-label="Today's Schedule & Agenda"
-          className="flex min-w-0 flex-col lg:col-span-4 lg:h-full lg:min-h-0"
+          className="flex min-w-0 flex-col lg:col-span-4"
         >
           <UpcomingTodayCard />
         </aside>

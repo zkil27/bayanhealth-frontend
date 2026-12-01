@@ -43,9 +43,9 @@ export function FitForTravel({ readOnly = false }: { readOnly?: boolean }) {
       title="Fit to Travel Certification"
       description="Medical clearance for international or domestic travel"
       styles={{
-        border: "border-cyan-200",
-        bg: "bg-cyan-50",
-        text: "text-cyan-600",
+        border: "border-(--border-subtle)",
+        bg: "bg-(--surface-accent-soft)",
+        text: "text-(--status-available-fg)",
       }}
     >
       <Controller
@@ -56,7 +56,7 @@ export function FitForTravel({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <Plane className="size-4 text-muted-foreground" />
               <span>Destination Country / Place</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <FieldContent>
               <Input
@@ -82,7 +82,7 @@ export function FitForTravel({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <Calendar className="size-4 text-muted-foreground" />
               <span>Departure Date</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <FieldContent>
               <DatePicker
@@ -110,7 +110,7 @@ export function FitForTravel({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <Clock className="size-4 text-muted-foreground" />
               <span>Travel Duration (Days)</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <FieldContent>
               <Input

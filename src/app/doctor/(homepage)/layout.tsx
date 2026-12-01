@@ -45,11 +45,21 @@ export default function DoctorLayout({
         `--safe-bottom-max` (globals.css) so Chrome's edge-to-edge chin does not
         re-lay-out the page as it slides away.
       */}
-      <div className="group/doctor-shell bg-satin relative flex min-h-dvh gap-6 overflow-hidden px-3 pt-3 pb-4 text-(--text-body) sm:p-4 lg:h-dvh lg:py-3">
-        <aside className="relative z-50 hidden h-full w-60 shrink-0 flex-col justify-between rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-raised) p-5 text-(--text-body) shadow-lg lg:flex">
+      {/*
+        Overhaul Phase 2 (2026-11-28, DESIGN.md "Layout"): cool canvas instead
+        of cream `.bg-satin`; the rail is docked full height with a 1px right
+        border instead of a rounded, shadowed island inset 12px from the edges.
+        Page gutters live on `<main>` so every doctor screen shares one left
+        edge.
+      */}
+      <div className="group/doctor-shell relative flex min-h-dvh overflow-hidden bg-(--surface-canvas) text-(--text-body) lg:h-dvh">
+        <aside
+          data-slot="doctor-rail"
+          className="relative z-50 hidden h-full w-60 shrink-0 flex-col border-r border-(--border-subtle) bg-(--surface-card) px-4 py-5 text-(--text-body) lg:flex"
+        >
           <SidebarContent />
         </aside>
-        <main className="bg-satin relative flex min-w-0 flex-1 flex-col overflow-x-hidden pb-[calc(6rem+var(--safe-bottom-max))] group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-[calc(10rem+var(--safe-bottom-max))] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pb-0 lg:group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-0">
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-x-hidden px-3 pt-3 pb-[calc(6rem+var(--safe-bottom-max))] group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-[calc(10rem+var(--safe-bottom-max))] sm:px-4 sm:pt-4 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-6 lg:py-5 lg:group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-5">
           <DoctorHeader />
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </main>

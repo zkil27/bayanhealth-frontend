@@ -64,16 +64,16 @@ export function ActiveConsultationBanner() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2 sm:px-6 sm:py-2.5">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="flex size-7.5 sm:size-8 shrink-0 items-center justify-center rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-accent-soft) text-(--status-available-fg)">
-            <Video className="size-3.5 sm:size-4" aria-hidden />
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-(--radius-widget) bg-(--surface-accent-soft) text-(--status-available-fg) sm:flex">
+            <Video className="size-4" aria-hidden />
           </span>
 
           <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
-            <span className="text-xs sm:text-sm font-bold text-(--text-heading) truncate">
+            <span className="text-[15px] font-semibold text-(--text-heading) truncate">
               {isLiveRoom ? "Your consultation room is open" : "You have an active consultation"}
             </span>
             <span className="hidden sm:inline text-(--text-subtle)">•</span>
-            <span className="text-[11px] sm:text-xs text-(--text-muted) truncate">
+            <span className="hidden text-[14px] text-(--text-muted) truncate sm:inline">
               {isLiveRoom
                 ? "Your doctor is here or waiting on the video call."
                 : "You have a telemedicine session waiting."}
@@ -84,20 +84,20 @@ export function ActiveConsultationBanner() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href={targetHref}
-            className="inline-flex min-h-9 sm:min-h-8 items-center justify-center gap-1.5 rounded-(--radius-pill) bg-(--action-primary) px-3.5 py-1.5 text-xs font-bold text-(--action-primary-text) shadow-(--shadow-xs) hover:bg-(--action-primary-hover) active:scale-[0.98] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-(--radius-control-lg) bg-(--action-primary) px-4 text-[15px] font-semibold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover) active:bg-(--action-primary-active) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             <span>Back to your consultation</span>
-            <ArrowRight className="size-3.5" />
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
 
           <button
             type="button"
             onClick={() => setDismissedBookingId(active.bookingId)}
-            className="flex size-9 sm:size-8 items-center justify-center rounded-(--radius-md) text-(--text-muted) hover:bg-(--surface-warm) hover:text-(--text-heading) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="flex size-11 items-center justify-center rounded-(--radius-control-lg) text-(--text-muted) hover:bg-muted hover:text-(--text-heading) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
             title="Hide for now"
             aria-label="Hide this reminder"
           >
-            <X className="size-4" />
+            <X className="size-5" aria-hidden />
           </button>
         </div>
       </div>

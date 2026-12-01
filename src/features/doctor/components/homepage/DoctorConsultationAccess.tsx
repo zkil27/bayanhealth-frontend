@@ -80,7 +80,7 @@ export function DoctorConsultationAccess({ bookingId }: { bookingId: string }) {
         ) : null}
       </div>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {isLive
           ? "The consultation is in progress. The chat room and the video call are both open to you and the patient."
           : "The chat room opens for both of you once you start the consultation. You can join the video call now."}

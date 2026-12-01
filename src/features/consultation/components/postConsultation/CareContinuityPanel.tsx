@@ -155,7 +155,7 @@ const chipClass = (selected: boolean) =>
     "flex min-h-10 items-center justify-center gap-1 rounded-full border px-3 text-sm font-medium transition-colors select-none disabled:opacity-50 max-lg:min-h-11",
     selected
       ? "border-(--action-primary) bg-(--action-primary) text-(--action-primary-text)"
-      : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--action-primary)/50 hover:bg-(--surface-warm-soft)",
+      : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--action-primary)/50 hover:bg-(--surface-sunken)",
   );
 
 /**
@@ -214,7 +214,7 @@ export function CareContinuityPanel({ followUp }: { followUp: FollowUpRecommenda
               <CalendarIcon className="size-3.5" aria-hidden />
               {selectedDate && !activePreset ? format(selectedDate, "MMM d") : "Pick a date"}
             </PopoverTrigger>
-            <PopoverContent align="start" sideOffset={8} className="w-auto rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-2">
+            <PopoverContent align="start" sideOffset={8} className="w-auto rounded-xl border border-(--border-subtle) bg-(--surface-card) p-2">
               <Calendar
                 mode="single"
                 selected={selectedDate}
@@ -238,7 +238,7 @@ export function CareContinuityPanel({ followUp }: { followUp: FollowUpRecommenda
               type="button"
               aria-label="Clear date"
               onClick={() => setTargetDate("")}
-              className="flex size-7 items-center justify-center rounded-full text-(--text-muted) hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+              className="flex size-7 items-center justify-center rounded-full text-(--text-muted) hover:bg-(--surface-sunken) hover:text-(--text-heading)"
             >
               <X className="size-3.5" aria-hidden />
             </button>
@@ -272,7 +272,7 @@ export function CareContinuityPanel({ followUp }: { followUp: FollowUpRecommenda
               type="button"
               disabled={!loaded || saving}
               onClick={() => addReason(suggestion)}
-              className="rounded-full border border-(--border-subtle) bg-(--surface-card) px-2.5 py-1 text-xs font-medium text-(--text-body) transition-colors hover:border-(--action-primary)/50 hover:bg-(--surface-warm-soft) disabled:opacity-50"
+              className="rounded-full border border-(--border-subtle) bg-(--surface-card) px-2.5 py-1 text-xs font-medium text-(--text-body) transition-colors hover:border-(--action-primary)/50 hover:bg-(--surface-sunken) disabled:opacity-50"
             >
               + {suggestion}
             </button>
@@ -283,14 +283,13 @@ export function CareContinuityPanel({ followUp }: { followUp: FollowUpRecommenda
       {/* Pinned under the thumb on a phone; steps aside while the keyboard is up. */}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-(--border-subtle) bg-(--surface-card) pt-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:-mx-4 max-lg:px-4 sm:max-lg:-mx-5 sm:max-lg:px-5 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] max-sm:[&>*]:flex-1 max-lg:group-has-[textarea:focus]/ws:hidden max-lg:group-has-[input:focus]/ws:hidden">
         {(targetDate || reason) && !saving ? (
-          <Button type="button" variant="ghost" shape="pill" className="max-lg:h-11" onClick={clear}>
+          <Button type="button" variant="ghost" className="max-lg:h-11" onClick={clear}>
             Clear
           </Button>
         ) : null}
         <Button
           type="button"
           variant="primary"
-          shape="pill"
           className="max-lg:h-11"
           disabled={!canSave || !isDirty}
           onClick={() => void save()}

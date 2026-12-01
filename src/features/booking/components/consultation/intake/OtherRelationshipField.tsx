@@ -104,8 +104,8 @@ export function PersonDataRelationshipSection({
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium">
-        Relationship {!value && <span className="text-red-500">*</span>}
+      <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)">
+        Relationship {!value && <span className="text-(--danger-fg)">*</span>}
       </label>
 
       {isMobile ? (

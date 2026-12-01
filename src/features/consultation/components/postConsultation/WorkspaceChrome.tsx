@@ -132,7 +132,7 @@ export const PhoneStepTabs = memo(function PhoneStepTabs({
 
   return (
     <nav aria-label="Post-consultation steps" className={cn("w-full", className)}>
-      <ol className="grid grid-cols-3 gap-1 rounded-xl bg-(--surface-warm-soft) p-1">
+      <ol className="grid grid-cols-3 gap-1 rounded-xl bg-(--surface-sunken) p-1">
         {PHASES.map((step, index) => {
           const selected = step.id === view;
           const done = index < phaseIndex;
@@ -225,7 +225,7 @@ export const WorkspaceHeader = memo(function WorkspaceHeader({
         <Link
           href="/doctor/history"
           aria-label="Back to consultation history"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-(--text-body) transition-colors hover:bg-(--surface-warm-soft) lg:size-9 lg:border lg:border-(--border-default)"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-(--text-body) transition-colors hover:bg-(--surface-sunken) lg:size-9 lg:border lg:border-(--border-default)"
         >
           <ArrowLeft className="size-5 lg:size-4" />
         </Link>

@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Card, SectionHeading } from "@/features/patient/components/redesign/primitives";
+import { Card, SectionHeading } from "@/components/ui/brand";
 import { fetchMyPatientHistory } from "@/features/consultation/lib/patientHistory/api";
 import { PATIENT_SECTION_LABELS } from "@/features/consultation/lib/patientHistory/labels";
 import { sectionRows, visibleSections } from "@/features/consultation/lib/patientHistory/model";
@@ -60,7 +60,7 @@ export function MyMedicalHistoryCard() {
             Updated {new Date(latest.savedAt).toLocaleDateString("en-PH", { day: "numeric", month: "long", year: "numeric" })} by{" "}
             {latest.savedBy}
           </p>
-          <ul className="mt-3 divide-y divide-(--border-subtle) rounded-(--radius-widget) border border-(--border-subtle)">
+          <ul className="mt-3 divide-y divide-(--border-subtle) border-y border-(--border-subtle)">
             {sections.map(({ id, rows }) => {
               const expanded = open === id;
               const panelId = `my-history-${id}`;
@@ -71,7 +71,7 @@ export function MyMedicalHistoryCard() {
                     aria-expanded={expanded}
                     aria-controls={panelId}
                     onClick={() => setOpen(expanded ? null : id)}
-                    className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-base font-semibold text-(--text-heading) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
+                    className="flex min-h-12 w-full items-center justify-between gap-3 py-2.5 text-left text-base font-semibold text-(--text-heading) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
                   >
                     {PATIENT_SECTION_LABELS[id]}
                     <ChevronDown
@@ -80,7 +80,7 @@ export function MyMedicalHistoryCard() {
                     />
                   </button>
                   {expanded ? (
-                    <dl id={panelId} className="grid gap-2.5 px-3.5 pb-3.5">
+                    <dl id={panelId} className="grid gap-2.5 pb-3.5">
                       {rows.map((row) => (
                         <div key={row.key}>
                           <dt className="text-sm text-(--text-muted)">{row.label}</dt>

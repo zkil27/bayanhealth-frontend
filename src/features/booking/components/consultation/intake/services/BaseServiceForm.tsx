@@ -26,17 +26,17 @@ export function BaseServiceForm({
 }: BaseServiceFormProps) {
   return (
     <div className="flex flex-col gap-6">
-      <div className={`rounded-xl bg-primary p-4 transition-all`}>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center rounded-full bg-transparent p-2 shadow-sm shadow-white">
-            <Icon className={`size-6 ${styles.text} stroke-white`} />
-          </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-bold text-primary-foreground">{title}</h2>
-            <p className="mt-0.5 text-xs font-semibold text-primary-foreground/80">
-              {description}
-            </p>
-          </div>
+      {/* Quiet section header (overhaul Phase 5): an icon badge and a navy
+          title, replacing the solid teal slab with white text. */}
+      <div className="flex items-center gap-3 border-b border-(--border-subtle) pb-4">
+        <div className={`flex size-11 shrink-0 items-center justify-center rounded-(--radius-widget) ${styles.bg} ${styles.text}`}>
+          <Icon className="size-6" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[18px] font-bold text-(--text-heading)">{title}</h2>
+          <p className="mt-0.5 text-[15px] text-(--text-muted)">
+            {description}
+          </p>
         </div>
       </div>
 

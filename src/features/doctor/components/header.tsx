@@ -22,7 +22,7 @@ function lastName(fullName: string): string {
  * state change rather than a rounding error.
  */
 const iconButtonClass =
-  "flex size-[42px] items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) [&_svg]:size-[19px]";
+  "flex size-10 items-center justify-center rounded-(--radius-control) border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) [&_svg]:size-[19px]";
 
 export function DoctorHeader() {
   const pathname = usePathname();
@@ -55,7 +55,7 @@ export function DoctorHeader() {
   }
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--surface-page) px-4 py-5 md:px-7">
+    <header className="mb-5 flex items-center justify-between gap-2 border-b border-(--border-subtle) pb-4">
       <div className="flex items-center gap-2">
         <div className="flex flex-col">
           <h1 className="font-display text-xl leading-tight font-bold text-(--text-heading) md:text-2xl">

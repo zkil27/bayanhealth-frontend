@@ -112,7 +112,7 @@ function EntryLabel({
   */
   if (density === "tiny") {
     return (
-      <span className="block truncate text-[0.625rem] leading-none font-bold">
+      <span className="block truncate text-xs leading-none font-bold">
         {formatTimeOfDay(formatMinutesToTime(entry.startMinutes))}
       </span>
     );
@@ -187,7 +187,7 @@ function EntryButton({
       )} on ${entry.date}`}
       onClick={(event) => onSelectEntry(entry, rectFromElement(event.currentTarget))}
       className={cn(
-        "absolute right-1 left-1 z-10 flex flex-col justify-center overflow-hidden rounded-[10px] text-left transition-all duration-150",
+        "absolute right-1 left-1 z-10 flex flex-col justify-center overflow-hidden rounded-(--radius-widget) text-left transition-all duration-150",
         "hover:z-20 hover:shadow-[0_2px_6px_rgba(120,110,80,0.18)]",
         solid ? "hover:brightness-110" : "hover:brightness-95",
         // Padding scales with the space available; a 30-minute block cannot
@@ -281,7 +281,7 @@ function DayColumn({
       >
         <span
           className={cn(
-            "text-xs font-bold tracking-wider uppercase",
+            "text-xs font-semibold uppercase",
             isToday ? "text-(--action-primary)" : "text-(--text-muted)",
           )}
         >
@@ -292,7 +292,7 @@ function DayColumn({
             className={cn(
               "flex size-7 items-center justify-center rounded-full text-sm transition-colors",
               isToday
-                ? "bg-(--action-primary) font-bold text-white shadow-xs"
+                ? "bg-(--action-primary) font-bold text-(--text-on-brand)"
                 : "font-semibold text-(--text-heading)",
             )}
           >
@@ -414,7 +414,7 @@ function DayColumn({
           <div
             aria-hidden
             data-slot="drag-selection"
-            className="pointer-events-none absolute right-1 left-1 z-20 rounded-[10px] border-2 border-(--action-primary) bg-(--action-primary)/20 px-2.5 py-1"
+            className="pointer-events-none absolute right-1 left-1 z-20 rounded-(--radius-widget) border-2 border-(--action-primary) bg-(--action-primary)/20 px-2.5 py-1"
             style={{
               top: `${blockPosition(active, gridStart, gridEnd).topPct}%`,
               height: `${Math.max(blockPosition(active, gridStart, gridEnd).heightPct, 2)}%`,
@@ -430,10 +430,10 @@ function DayColumn({
           <div
             aria-hidden
             data-slot="now-line"
-            className="pointer-events-none absolute right-0 left-0 z-20 h-0.5 bg-(--red-600)"
+            className="pointer-events-none absolute right-0 left-0 z-20 h-0.5 bg-(--danger-border)"
             style={{ top: `${nowPct}%` }}
           >
-            <span className="absolute -top-1.25 -left-1.5 block size-3 rounded-full border-2 border-(--surface-card) bg-(--red-600) shadow-xs" />
+            <span className="absolute -top-1.25 -left-1.5 block size-3 rounded-full border-2 border-(--surface-card) bg-(--danger-border) shadow-xs" />
           </div>
         )}
       </div>
@@ -569,7 +569,7 @@ export function TimeGrid({
             return (
               <div
                 key={m}
-                className="absolute right-1.5 sm:right-2.5 -translate-y-1/2 text-right text-[11px] sm:text-xs font-semibold text-(--text-muted)"
+                className="absolute right-1.5 sm:right-2.5 -translate-y-1/2 text-right text-xs font-semibold text-(--text-muted)"
                 style={{ top: `${topPct}%` }}
               >
                 {formatHourLabel(m)}

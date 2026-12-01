@@ -12,14 +12,19 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { MOBILE_MENU_ANCHORS, NAV_LINKS, WAITLIST_CTA } from "./content";
-import { LandingButton } from "./LandingButton";
+import {
+  MOBILE_MENU_ANCHORS,
+  NAV_LINKS,
+  SIGN_IN_CTA,
+  WAITLIST_CTA,
+} from "./content";
+import { LandingButton, LandingOutlineLink } from "./LandingButton";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
 
 /**
- * The phone header's menu (below `sm`).
+ * The phone and small-tablet header's menu (below `md`).
  *
  * Before this, the header's links were simply hidden on phones, so the Med Hub
  * and Case Studies were unreachable from the top of the page. The sheet lists
@@ -36,7 +41,7 @@ export function LandingMobileMenu() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         aria-label="Open menu"
-        className={`inline-flex size-12 items-center justify-center rounded-(--radius-md) text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) sm:hidden ${focusRing}`}
+        className={`inline-flex size-12 items-center justify-center rounded-(--radius-md) text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) md:hidden ${focusRing}`}
       >
         <Menu className="size-6" aria-hidden />
       </SheetTrigger>
@@ -60,7 +65,7 @@ export function LandingMobileMenu() {
           </button>
         </div>
         <SheetDescription className="sr-only">
-          Site navigation and the waitlist sign-up.
+          Site navigation, sign in, and the waitlist sign-up.
         </SheetDescription>
 
         <nav aria-label="Mobile navigation" className="flex flex-col px-2 py-2">
@@ -76,7 +81,16 @@ export function LandingMobileMenu() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-(--border-subtle) px-4 pt-4">
+        <div className="mt-auto flex flex-col gap-3 border-t border-(--border-subtle) px-4 pt-4">
+          <LandingOutlineLink
+            href={SIGN_IN_CTA.href}
+            onClick={close}
+            size="md"
+            data-slot="landing-mobile-sign-in"
+            className="w-full"
+          >
+            {SIGN_IN_CTA.label}
+          </LandingOutlineLink>
           <LandingButton
             href={WAITLIST_CTA.href}
             onClick={close}

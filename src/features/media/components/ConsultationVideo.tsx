@@ -511,7 +511,7 @@ export function ConsultationVideo({
       <Alert
         variant="destructive"
         data-slot="consultation-video-error"
-        className="rounded-2xl border-rose-200 bg-rose-50 text-rose-900"
+        className="rounded-xl border-(--danger-border)/50 bg-(--danger-bg) text-(--danger-fg)"
       >
         <AlertCircleIcon className="h-4 w-4" />
         <AlertTitle>Video call problem</AlertTitle>
@@ -524,18 +524,18 @@ export function ConsultationVideo({
     return (
       <section
         data-slot="consultation-video-no-room"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/70 bg-(--surface-card) p-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-4"
       >
         <div className="flex items-center gap-2">
-          <Video className="size-5 shrink-0 text-(--surface-nav)" />
+          <Video className="size-5 shrink-0 text-(--text-heading)" />
           <div>
-            <p className="text-sm font-semibold text-slate-900">Video consultation</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm font-semibold text-(--text-heading)">Video consultation</p>
+            <p className="text-xs text-(--text-muted)">
               No call has started yet. Chat stays available either way.
             </p>
           </div>
         </div>
-        <Button size="sm" onClick={handleStartCall} className="rounded-xl bg-(--surface-nav) text-white hover:bg-(--surface-nav)/90">
+        <Button size="sm" variant="primary" onClick={handleStartCall}>
           Start video call
         </Button>
       </section>
@@ -562,19 +562,19 @@ export function ConsultationVideo({
     return (
       <section
         data-slot="consultation-video-compact"
-        className="flex h-full w-full items-center justify-between gap-2.5 bg-slate-950 px-3.5 py-1.5 text-white"
+        className="flex h-full w-full items-center justify-between gap-2.5 bg-(--surface-nav) px-3.5 py-1.5 text-(--white)"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--teal-750) text-xs font-black text-white shadow-xs">
+          <div className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--white)/10 text-xs font-bold text-(--white)">
             {remoteTile?.label ? remoteTile.label.slice(0, 2).toUpperCase() : "DR"}
-            <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border border-slate-950 bg-emerald-500" />
+            <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border border-(--surface-nav) bg-(--surface-nav-accent)" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-slate-100">
+            <p className="truncate text-xs font-bold text-(--white)">
               {remoteTile?.label ?? "Doctor Connected"}
             </p>
-            <p className="flex items-center gap-1.5 text-[11px] font-medium text-teal-300">
-              <span className="size-1.5 rounded-full bg-teal-400 animate-pulse" />
+            <p className="flex items-center gap-1.5 text-xs font-medium text-(--white)/75">
+              <span className="size-1.5 rounded-full bg-(--surface-nav-accent)" aria-hidden />
               Live audio active
             </p>
           </div>
@@ -587,11 +587,14 @@ export function ConsultationVideo({
             onClick={toggleMic}
             aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
             className={cn(
-              "h-9 px-3 rounded-lg text-xs font-bold transition-colors shadow-2xs",
-              micOn ? "bg-slate-800 text-slate-200 border border-white/10" : "bg-rose-600 text-white hover:bg-rose-700",
+              "h-9 px-3 text-xs font-bold",
+              // Muted is a state to notice, not an emergency: attention amber, never Leave's red.
+              micOn
+                ? "border border-(--white)/15 bg-(--white)/10 text-(--white) hover:bg-(--white)/20"
+                : "bg-(--attention-bg) text-(--attention-fg) hover:bg-(--attention-bg)/90",
             )}
           >
-            {micOn ? <Mic className="size-3.5 mr-1 text-emerald-400" /> : <MicOff className="size-3.5 mr-1" />}
+            {micOn ? <Mic className="size-3.5 mr-1" /> : <MicOff className="size-3.5 mr-1" />}
             {micOn ? "Mute" : "Unmute"}
           </Button>
           {onExpand ? (
@@ -601,7 +604,7 @@ export function ConsultationVideo({
               variant="outline"
               onClick={onExpand}
               aria-label="Expand video stage"
-              className="h-9 px-2.5 rounded-lg border-white/20 bg-slate-900 text-slate-200 hover:bg-slate-800 shadow-2xs"
+              className="h-9 px-2.5 border-(--white)/20 bg-(--white)/10 text-(--white) hover:bg-(--white)/20 hover:text-(--white)"
             >
               <Maximize2 className="size-3.5" />
             </Button>
@@ -615,19 +618,19 @@ export function ConsultationVideo({
     <section data-slot="consultation-video" className="flex h-full min-h-0 flex-1 flex-col gap-2 md:gap-3">
       <div
         data-slot="consultation-video-stage"
-        className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-(--surface-nav) md:min-h-64 md:rounded-2xl"
+        className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-(--surface-nav) md:min-h-64"
       >
         {remoteTile ? (
           <ParticipantVideoTile tile={remoteTile} variant="hero" />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-teal-100/70">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-(--white)/75">
             <Illustration name="shared/video-waiting" size="md" />
             <span className="text-xs">Waiting for the other participant to join…</span>
           </div>
         )}
 
         {localTile ? (
-          <div className="absolute top-2 right-2 z-20 aspect-video w-28 overflow-hidden rounded-lg border-2 border-white/20 shadow-xl sm:top-auto sm:right-4 sm:bottom-4 sm:w-56 sm:rounded-xl">
+          <div className="absolute top-2 right-2 z-20 aspect-video w-28 overflow-hidden rounded-lg border border-(--white)/20 shadow-(--shadow-float) sm:top-auto sm:right-4 sm:bottom-4 sm:w-56">
             <ParticipantVideoTile tile={localTile} variant="pip" />
           </div>
         ) : null}
@@ -635,21 +638,26 @@ export function ConsultationVideo({
         {panel.kind === "connected" ? (
           <div
             data-slot="consultation-video-controls"
-            className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 max-w-[96%] flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/90 p-1.5 shadow-2xl backdrop-blur-md sm:bottom-4 sm:gap-2.5 sm:rounded-full sm:px-3 sm:py-2"
+            className="absolute bottom-2.5 left-1/2 z-20 flex max-w-[96%] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-(--white)/15 bg-(--surface-nav) p-1.5 shadow-(--shadow-float) sm:bottom-4 sm:gap-2 sm:p-2"
           >
+            {/*
+              Muted is a state the doctor should notice, not an emergency, so it
+              takes the attention tone with a mic-off icon and the word. Red is
+              reserved for Leave, the one irreversible control in this bar.
+            */}
             <Button
               type="button"
               onClick={toggleMic}
               aria-label={micOn ? "Turn microphone off" : "Turn microphone on"}
               aria-pressed={micOn}
               className={cn(
-                "h-12 min-w-12 px-3 sm:h-13 sm:px-4 rounded-xl sm:rounded-full font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm",
+                "h-12 min-w-12 gap-2 px-3 text-sm font-semibold sm:px-4",
                 micOn
-                  ? "bg-slate-800/90 text-white hover:bg-slate-700 border border-white/10"
-                  : "bg-rose-600 text-white hover:bg-rose-700 ring-2 ring-rose-400/40",
+                  ? "border border-(--white)/15 bg-(--white)/10 text-(--white) hover:bg-(--white)/20"
+                  : "border border-(--attention-border)/60 bg-(--attention-bg) text-(--attention-fg) hover:bg-(--attention-bg)/90",
               )}
             >
-              {micOn ? <Mic className="size-5 shrink-0 text-emerald-400" /> : <MicOff className="size-5 shrink-0 text-white" />}
+              {micOn ? <Mic className="size-5 shrink-0" /> : <MicOff className="size-5 shrink-0" />}
               <span>{micOn ? "Mic On" : "Muted"}</span>
             </Button>
 
@@ -659,13 +667,13 @@ export function ConsultationVideo({
               aria-label={cameraOn ? "Turn camera off" : "Turn camera on"}
               aria-pressed={cameraOn}
               className={cn(
-                "h-12 min-w-12 px-3 sm:h-13 sm:px-4 rounded-xl sm:rounded-full font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm",
+                "h-12 min-w-12 gap-2 px-3 text-sm font-semibold sm:px-4",
                 cameraOn
-                  ? "bg-slate-800/90 text-white hover:bg-slate-700 border border-white/10"
-                  : "bg-amber-600 text-white hover:bg-amber-700 ring-2 ring-amber-400/40",
+                  ? "border border-(--white)/15 bg-(--white)/10 text-(--white) hover:bg-(--white)/20"
+                  : "border border-(--white)/30 bg-(--white)/20 text-(--white) hover:bg-(--white)/25",
               )}
             >
-              {cameraOn ? <Video className="size-5 shrink-0 text-teal-300" /> : <VideoOff className="size-5 shrink-0 text-white" />}
+              {cameraOn ? <Video className="size-5 shrink-0" /> : <VideoOff className="size-5 shrink-0" />}
               <span>{cameraOn ? "Camera On" : "Camera Off"}</span>
             </Button>
 
@@ -673,9 +681,9 @@ export function ConsultationVideo({
               type="button"
               onClick={() => void handleCycleCamera()}
               aria-label="Switch camera"
-              className="h-12 min-w-12 px-3 sm:h-13 sm:px-3.5 rounded-xl sm:rounded-full bg-slate-800/90 text-white hover:bg-slate-700 border border-white/10 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm"
+              className="h-12 min-w-12 gap-1.5 border border-(--white)/15 bg-(--white)/10 px-3 text-sm font-semibold text-(--white) hover:bg-(--white)/20 sm:px-3.5"
             >
-              <SwitchCamera className="size-5 shrink-0 text-slate-300" />
+              <SwitchCamera className="size-5 shrink-0" />
               <span className="hidden xs:inline">Flip</span>
             </Button>
 
@@ -684,7 +692,7 @@ export function ConsultationVideo({
                 type="button"
                 onClick={() => setLeaveConfirmOpen(true)}
                 aria-label="Leave consultation"
-                className="h-12 px-3.5 sm:h-13 sm:px-4 rounded-xl sm:rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm"
+                className="h-12 gap-1.5 bg-(--red-600) px-3.5 text-sm font-semibold text-(--white) hover:bg-(--red-700) sm:px-4"
               >
                 <PhoneOff className="size-5 shrink-0" />
                 <span>Leave</span>
@@ -694,7 +702,7 @@ export function ConsultationVideo({
         ) : null}
 
         {panel.kind === "connecting" ? (
-          <div className="absolute inset-0 flex items-center justify-center gap-2 bg-(--surface-nav)/90 text-sm text-white">
+          <div className="absolute inset-0 flex items-center justify-center gap-2 bg-(--surface-nav)/90 text-sm text-(--white)">
             <Spinner className="size-4" />
             Connecting to the video call…
           </div>
@@ -704,7 +712,7 @@ export function ConsultationVideo({
       {mintLimitNotice !== undefined ? (
         <Alert
           data-slot="consultation-video-mint-limit-notice"
-          className="shrink-0 rounded-2xl border-amber-200 bg-amber-50 text-amber-900"
+          className="shrink-0 rounded-xl border-(--attention-border)/40 bg-(--attention-bg) text-(--attention-fg)"
         >
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Reconnect limit reached</AlertTitle>
@@ -766,8 +774,8 @@ function ParticipantVideoTile({
       data-variant={variant}
       className={
         variant === "hero"
-          ? "absolute inset-0 flex items-center justify-center overflow-hidden bg-teal-950/60"
-          : "relative flex h-full w-full items-center justify-center overflow-hidden bg-slate-900"
+          ? "absolute inset-0 flex items-center justify-center overflow-hidden bg-(--surface-nav)"
+          : "relative flex h-full w-full items-center justify-center overflow-hidden bg-(--surface-nav)"
       }
     >
       {tile.videoTrack ? (
@@ -783,7 +791,7 @@ function ParticipantVideoTile({
           }
         />
       ) : (
-        <div className="flex flex-col items-center gap-1 text-teal-100/70">
+        <div className="flex flex-col items-center gap-1 text-(--white)/75">
           <VideoOff className={variant === "hero" ? "size-6" : "size-4"} />
           {variant === "hero" ? <span className="text-xs">{tile.label}</span> : null}
         </div>
@@ -794,13 +802,14 @@ function ParticipantVideoTile({
       <span
         className={
           variant === "hero"
-            ? "absolute top-4 left-4 z-10 flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md"
-            : "absolute bottom-1 left-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white"
+            ? "absolute top-4 left-4 z-10 flex items-center gap-2 rounded-lg border border-(--white)/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-(--white)"
+            : "absolute bottom-1 left-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-(--white)"
         }
       >
         {variant === "hero" ? (
           <span
-            className={`size-1.5 rounded-full ${tile.videoTrack ? "animate-pulse bg-(--surface-nav-accent)" : "bg-amber-400"}`}
+            aria-hidden
+            className={`size-1.5 rounded-full ${tile.videoTrack ? "bg-(--surface-nav-accent)" : "bg-(--attention-border)"}`}
           />
         ) : null}
         {tile.label}
@@ -829,13 +838,13 @@ function PreJoinPanel({
   return (
     <section
       data-slot="consultation-video-pre-join"
-      className="flex flex-col gap-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-4 sm:p-5 shadow-xs"
+      className="flex flex-col gap-4 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-4 sm:p-5 shadow-(--shadow-card)"
     >
-      <div className="flex items-start gap-3 rounded-xl border border-teal-200/70 bg-teal-50/80 p-3.5 text-slate-800">
-        <ShieldCheck className="size-5 shrink-0 text-(--teal-700)" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-lg bg-(--safe-bg) p-3.5 text-(--text-body)">
+        <ShieldCheck className="size-5 shrink-0 text-(--safe-fg)" aria-hidden="true" />
         <div>
-          <p className="text-sm font-bold text-slate-900">Confidential &amp; Encrypted Call</p>
-          <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">
+          <p className="text-sm font-bold text-(--text-heading)">Confidential &amp; Encrypted Call</p>
+          <p className="mt-0.5 text-sm text-(--text-body) leading-relaxed">
             Your consultation connection is private, secure, and compliant with health privacy standards.
           </p>
         </div>
@@ -848,7 +857,8 @@ function PreJoinPanel({
           onClick={onDirectJoin}
           disabled={joining}
           aria-label="Connect with Doctor"
-          className="h-12 flex-1 rounded-xl bg-(--action-primary) text-base font-bold text-(--action-primary-text) hover:bg-(--action-primary-hover) shadow-xs transition-colors"
+          variant="primary"
+          className="h-12 flex-1 rounded-(--radius-control-lg) text-base font-bold"
         >
           {joining ? (
             <>
@@ -869,7 +879,7 @@ function PreJoinPanel({
           variant="outline"
           onClick={onOpenDeviceTest}
           aria-label="Test your camera and microphone"
-          className="h-12 rounded-xl border-(--border-default) font-semibold text-slate-700 hover:bg-(--surface-warm)"
+          className="h-12 rounded-(--radius-control-lg) text-base font-semibold"
         >
           <Settings2 className="size-4 mr-1.5" />
           Test camera &amp; mic
@@ -907,7 +917,7 @@ function LeaveConfirmDialog({
           </Button>
           <Button
             type="button"
-            className="bg-(--danger-fg) text-white font-semibold hover:bg-(--danger-fg)/90"
+            className="bg-(--red-600) font-semibold text-(--white) hover:bg-(--red-700)"
             onClick={() => {
               onOpenChange(false);
               onConfirm();
@@ -1055,13 +1065,13 @@ function DeviceTestModal({
         </DialogHeader>
 
         {error ? (
-          <Alert variant="destructive" className="rounded-xl border-rose-200 bg-rose-50">
+          <Alert variant="destructive" className="rounded-lg border-(--danger-border)/50 bg-(--danger-bg)">
             <AlertCircleIcon className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-teal-950/80">
+            <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-(--surface-nav)">
               <video
                 ref={videoRef}
                 autoPlay
@@ -1071,14 +1081,14 @@ function DeviceTestModal({
               />
             </div>
             <div className="flex items-center gap-2">
-              <Mic className="size-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <Mic className="size-4 shrink-0 text-(--text-muted)" aria-hidden="true" />
               <div
                 role="meter"
                 aria-label="Microphone level"
                 aria-valuenow={Math.round(micLevel * 100)}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
+                className="h-2 flex-1 overflow-hidden rounded-full bg-(--gray-bg)"
               >
                 <div
                   className="h-full rounded-full bg-(--surface-nav-accent) transition-[width]"
@@ -1086,7 +1096,7 @@ function DeviceTestModal({
                 />
               </div>
             </div>
-            <p className="text-xs text-slate-500">Speak normally — the bar above should move.</p>
+            <p className="text-xs text-(--text-muted)">Speak normally — the bar above should move.</p>
           </div>
         )}
 
@@ -1105,12 +1115,12 @@ function ChatOnlyPanel({ reason }: { reason: "provider-unavailable" | "video-dis
   return (
     <section
       data-slot="consultation-video-chat-only"
-      className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-4"
+      className="flex items-center gap-3 rounded-xl border border-dashed border-(--border-default) bg-(--surface-sunken) p-4"
     >
-      <MessagesSquare className="size-5 shrink-0 text-slate-400" />
+      <MessagesSquare className="size-5 shrink-0 text-(--text-muted)" />
       <div>
-        <p className="text-sm font-semibold text-slate-900">Video isn&apos;t available right now</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm font-semibold text-(--text-heading)">Video isn&apos;t available right now</p>
+        <p className="text-sm text-(--text-muted)">
           {reason === "provider-unavailable"
             ? "The video provider is temporarily unavailable. "
             : "Video isn't enabled for this environment. "}
@@ -1126,12 +1136,12 @@ function ChatAvailablePanel({ retryAfterSeconds }: { retryAfterSeconds?: number 
   return (
     <section
       data-slot="consultation-video-chat-available"
-      className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-4"
+      className="flex items-center gap-3 rounded-xl border border-dashed border-(--border-default) bg-(--surface-sunken) p-4"
     >
-      <MessagesSquare className="size-5 shrink-0 text-slate-400" />
+      <MessagesSquare className="size-5 shrink-0 text-(--text-muted)" />
       <div>
-        <p className="text-sm font-semibold text-slate-900">Video call limit reached</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm font-semibold text-(--text-heading)">Video call limit reached</p>
+        <p className="text-sm text-(--text-muted)">
           You can keep talking in chat now.
           {retryAfterSeconds !== undefined
             ? ` The video call will be available again in about ${retryAfterSeconds} seconds.`

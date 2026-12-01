@@ -303,9 +303,9 @@ export function Teleconsult({ readOnly = false }: { readOnly?: boolean }) {
         title="Teleconsultation"
         description="Virtual consultation with a doctor"
         styles={{
-          border: "border-indigo-200",
-          bg: "bg-indigo-50",
-          text: "text-indigo-600",
+          border: "border-(--border-subtle)",
+          bg: "bg-(--surface-accent-soft)",
+          text: "text-(--status-available-fg)",
         }}
       >
         {/* pb-8 replaces the space previously reserved for the fixed nudge. */}
@@ -334,7 +334,7 @@ export function Teleconsult({ readOnly = false }: { readOnly?: boolean }) {
                 <FieldLabel className="flex items-center gap-2">
                   <Activity className="size-4 text-muted-foreground" />
                   <span>Chief Complaint</span>
-                  <span className="text-xs text-red-500">*</span>
+                  <span className="text-(--danger-fg)">*</span>
                 </FieldLabel>
                 <FieldContent>
                   <Textarea
@@ -359,7 +359,7 @@ export function Teleconsult({ readOnly = false }: { readOnly?: boolean }) {
             not be hidden behind a collapsed panel a patient can skip.
           */}
           <RevealField visible={hasComplaint || readOnly}>
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
+            <div className="mt-4 rounded-(--radius-card) border border-(--attention-border)/40 bg-(--attention-bg) p-4">
               <SafetyScreenFields readOnly={readOnly} />
             </div>
           </RevealField>

@@ -260,7 +260,7 @@ function DockedPanel({
           onClose();
         }
       }}
-      className="fixed right-5 bottom-5 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[380px] flex-col overflow-hidden rounded-2xl border border-(--border-default) bg-(--surface-card) shadow-[0_16px_40px_-12px_rgb(7_73_114/0.28)] outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
+      className="fixed right-5 bottom-5 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[380px] flex-col overflow-hidden rounded-xl border border-(--border-default) bg-(--surface-card) shadow-[0_16px_40px_-12px_rgb(7_73_114/0.28)] outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-(--border-subtle) px-4 pt-3.5 pb-3">
         <MessageSquare className="size-5 shrink-0 text-(--navy-700) dark:text-(--navy-300)" aria-hidden />
@@ -270,7 +270,7 @@ function DockedPanel({
               {title}
             </h2>
             {refLabel ? (
-              <span className="shrink-0 rounded-md bg-(--surface-warm) px-1.5 py-0.5 font-mono text-[10.5px] text-(--text-subtle)">
+              <span className="shrink-0 rounded-md bg-(--surface-sunken) px-1.5 py-0.5 font-mono text-xs text-(--text-subtle)">
                 {refLabel}
               </span>
             ) : null}
@@ -280,7 +280,7 @@ function DockedPanel({
           type="button"
           onClick={onClose}
           aria-label="Close conversation"
-          className="-my-1.5 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+          className="-my-1.5 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-sunken) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
         >
           <X className="size-4.5" aria-hidden />
         </button>
@@ -358,7 +358,7 @@ function Footer({
             "flex items-center gap-2 self-start rounded-full border px-2.5 py-1 text-xs font-semibold",
             ending
               ? "border-(--attention-border) bg-(--attention-bg) text-(--attention-fg)"
-              : "border-(--border-subtle) bg-(--surface-warm) text-(--text-heading)",
+              : "border-(--border-subtle) bg-(--surface-sunken) text-(--text-heading)",
           )}
         >
           <Clock className="size-3.5 shrink-0" aria-hidden />
@@ -386,10 +386,9 @@ function Footer({
       <Button
         ref={startRef}
         type="button"
-        shape="pill"
         disabled={starting}
         onClick={onStart}
-        className="h-12 w-full gap-2 bg-(--action-primary) text-[15px] font-semibold text-white hover:bg-(--action-primary-hover)"
+        className="h-12 w-full gap-2 bg-(--action-primary) text-[15px] font-semibold text-(--action-primary-text) hover:bg-(--action-primary-hover)"
       >
         {starting ? <Spinner className="size-4" /> : <Clock className="size-4" aria-hidden />}
         Start 3-minute follow-up

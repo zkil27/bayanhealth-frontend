@@ -77,7 +77,7 @@ export function ProfileContent() {
   if (isLoading) {
     return (
       <div className="flex min-h-100 items-center justify-center">
-        <div className="text-muted-foreground">Loading profile...</div>
+        <div className="text-[16px] text-(--text-muted)">Loading profile...</div>
       </div>
     );
   }
@@ -85,36 +85,40 @@ export function ProfileContent() {
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="mb-6 flex items-center justify-between border-b pb-4">
-          <div>
-            <h1 className="text-2xl font-semibold">Profile</h1>
-            <p className="text-sm text-muted-foreground">
+        {/* Overhaul Phase 5: the page header already carries the h1, so this
+            is an h2. Controls are 48px with text labels; the edit control was
+            an unlabelled 28px pencil. */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-(--border-subtle) pb-4">
+          <div className="min-w-0">
+            <h2 className="text-[20px] font-bold tracking-[-0.01em] text-(--text-heading)">
+              Profile
+            </h2>
+            <p className="text-[15px] text-(--text-muted)">
               {isEditing
                 ? "Edit a profile information"
                 : "View a profile information"}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {isEditing ? (
               <>
                 <Button
                   key="cancel-edit"
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="xl"
                   onClick={handleCancel}
-                  className="border-muted"
                 >
-                  <X className="mr-2 size-4" />
+                  <X aria-hidden />
                   Cancel
                 </Button>
                 <Button
                   key="save-edit"
                   type="submit"
-                  size="sm"
+                  size="xl"
                   disabled={!isDirty || !isValid || isSubmitting}
                 >
-                  <Save className="mr-2 size-4" />
+                  <Save aria-hidden />
                   {isSubmitting ? "Saving..." : "Save"}
                 </Button>
               </>
@@ -122,22 +126,24 @@ export function ProfileContent() {
               <Button
                 key="edit-button"
                 type="button"
-                size="sm"
+                variant="outline"
+                size="xl"
                 onClick={() => setIsEditing(true)}
               >
-                <Pencil className="size-4" />
+                <Pencil aria-hidden />
+                Edit
               </Button>
             )}
           </div>
         </div>
 
         {saveError && (
-          <span
+          <p
             role="alert"
-            className="sr-only"
+            className="mb-4 rounded-(--radius-widget) border border-(--danger-border)/50 bg-(--danger-bg) px-3.5 py-2.5 text-[15px] text-(--danger-fg)"
           >
             {saveError}
-          </span>
+          </p>
         )}
 
         <PersonDataSection

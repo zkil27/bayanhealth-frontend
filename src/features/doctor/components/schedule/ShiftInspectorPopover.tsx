@@ -30,8 +30,8 @@ const STATUS_LABEL: Record<SlotStatus, string> = {
 
 const STATUS_STYLE: Record<SlotStatus, string> = {
   available: "bg-(--status-available-bg) text-(--status-available-fg)",
-  booked: "bg-(--action-primary) text-white",
-  blocked: "bg-(--surface-warm-soft) text-(--text-muted)",
+  booked: "bg-(--action-primary) text-(--text-on-brand)",
+  blocked: "bg-(--surface-sunken) text-(--text-muted)",
 };
 
 /** What the last write on this block did, kept separate from the slot data itself. */
@@ -177,7 +177,7 @@ export function ShiftInspectorPopover({
       <div className="flex items-start gap-2">
         <span
           aria-hidden
-          className="mt-1 size-3 shrink-0 rounded-[4px]"
+          className="mt-1 size-3 shrink-0 rounded-sm"
           style={styleFor(palette[entry.category])}
         />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -200,7 +200,7 @@ export function ShiftInspectorPopover({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+          className="-mt-2 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-heading)"
         >
           <X className="size-4" />
         </button>
@@ -248,7 +248,7 @@ export function ShiftInspectorPopover({
         <div
           data-slot="shift-inspector-retained"
           role="alert"
-          className="flex flex-col gap-1 rounded-lg bg-(--surface-warm-soft) px-2.5 py-2 text-xs"
+          className="flex flex-col gap-1 rounded-(--radius-widget) bg-(--surface-sunken) px-2.5 py-2 text-xs"
         >
           <span className="text-(--text-heading)">
             Removed {outcome.removed} {outcome.removed === 1 ? "slot" : "slots"}.{" "}
@@ -276,7 +276,7 @@ export function ShiftInspectorPopover({
           variant="destructive"
           disabled={busy || removableCount === 0}
           onClick={handleDeleteShift}
-          className="rounded-full"
+          className="h-9"
         >
           <Trash2 className="size-4" aria-hidden="true" />
           {busy ? "Removing…" : "Delete shift"}
@@ -319,13 +319,13 @@ function InspectorSlotRow({
     <li
       data-slot="schedule-slot"
       data-status={slot.status}
-      className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-(--surface-warm-soft)"
+      className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted"
     >
       <span className="font-medium text-(--text-heading)">{slot.startTime}</span>
       <span className="text-xs text-(--text-subtle)">{slot.durationMinutes}m</span>
       <span
         className={cn(
-          "rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold",
+          "rounded-full px-1.5 py-0.5 text-xs font-bold",
           STATUS_STYLE[slot.status],
         )}
       >
@@ -343,7 +343,7 @@ function InspectorSlotRow({
             disabled={busy}
             onClick={onToggleBlock}
             aria-label={`${isBlocked ? "Unblock" : "Block"} the ${slot.startTime} slot`}
-            className="flex size-7 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-card) hover:text-(--text-heading) disabled:opacity-50"
+            className="flex size-8 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-(--surface-card) hover:text-(--text-heading) disabled:text-(--disabled-fg)"
           >
             {isBlocked ? (
               <LockOpen className="size-3.5" aria-hidden="true" />
@@ -356,7 +356,7 @@ function InspectorSlotRow({
             disabled={busy}
             onClick={onDelete}
             aria-label={`Delete the ${slot.startTime} slot`}
-            className="flex size-7 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg) disabled:opacity-50"
+            className="flex size-8 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg) disabled:text-(--disabled-fg)"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
           </button>

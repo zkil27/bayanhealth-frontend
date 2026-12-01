@@ -9,7 +9,6 @@ export { FaqSection } from "./FaqSection";
 export { LandingButton, LandingTextLink } from "./LandingButton";
 export { HeroImageCycler } from "./HeroImageCycler";
 export { HowItWorksSection } from "./HowItWorksSection";
-export { TrustSection } from "./TrustSection";
 export { FooterSection } from "./FooterSection";
 export { LandingMedia } from "./LandingMedia";
 export { MedicalHubSection } from "./MedicalHubSection";

@@ -84,7 +84,7 @@ export function DoctorNotification() {
         {unreadCount > 0 ? (
           <span
             data-slot="notification-badge"
-            className="absolute -top-1.5 -right-1.5 flex size-4.5 items-center justify-center rounded-full bg-(--highlight) text-[10px] font-bold text-(--navy-900) ring-2 ring-(--surface-card)"
+            className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-(--highlight) px-1 text-xs leading-none font-bold tabular-nums text-(--navy-900) ring-2 ring-(--surface-card)"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -134,10 +134,10 @@ export function DoctorNotification() {
                     aria-hidden="true"
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-xs leading-snug text-(--text-heading)">
+                    <span className="text-[13px] leading-snug text-(--text-heading)">
                       {event.message}
                     </span>
-                    <span className="text-[0.6875rem] text-(--text-subtle)">
+                    <span className="text-xs text-(--text-subtle)">
                       {getRelativeTimeStringFromTimestamp(event.detectedAtMs) ?? ""}
                     </span>
                   </span>

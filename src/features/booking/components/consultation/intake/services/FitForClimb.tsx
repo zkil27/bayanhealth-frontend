@@ -80,9 +80,9 @@ export function FitForClimb({ readOnly = false }: { readOnly?: boolean }) {
       title="Fit to Climb Assessment"
       description="Medical clearance for mountain climbing activities"
       styles={{
-        border: "border-purple-200",
-        bg: "bg-purple-50",
-        text: "text-purple-600",
+        border: "border-(--border-subtle)",
+        bg: "bg-(--surface-accent-soft)",
+        text: "text-(--status-available-fg)",
       }}
     >
       <FieldSet>
@@ -95,7 +95,7 @@ export function FitForClimb({ readOnly = false }: { readOnly?: boolean }) {
                 <FieldLabel className="flex items-center gap-2">
                   <Mountain className="size-4 text-muted-foreground" />
                   <span>Mountain / Trail Name</span>
-                  <span className="text-xs text-red-500">*</span>
+                  <span className="text-(--danger-fg)">*</span>
                 </FieldLabel>
                 <FieldContent>
                   <Input
@@ -278,7 +278,7 @@ export function FitForClimb({ readOnly = false }: { readOnly?: boolean }) {
                   control={control}
                   render={({ field }) => (
                     <Field>
-                      <FieldContent className="flex flex-row items-center justify-between gap-3 border-b border-gray-900/20 pb-2">
+                      <FieldContent className="flex flex-row items-center justify-between gap-3 border-b border-(--border-subtle) pb-2">
                         <FieldLabel htmlFor={condition.label} className="text-sm">
                           {condition.label}
                         </FieldLabel>
@@ -300,7 +300,7 @@ export function FitForClimb({ readOnly = false }: { readOnly?: boolean }) {
       </FieldSet>
 
       <FieldSet>
-        <FieldLegend className="mb-4 flex w-full items-center gap-2 rounded-lg bg-secondary px-4 py-2 font-semibold text-white">
+        <FieldLegend className="mb-4 flex w-full items-center gap-2 rounded-(--radius-widget) bg-secondary px-4 py-2.5 text-[16px] font-semibold text-(--text-heading)">
           <AlertTriangle className="size-4" />
           First Timer Assessment
         </FieldLegend>
@@ -381,7 +381,7 @@ export function FitForClimb({ readOnly = false }: { readOnly?: boolean }) {
                 <FieldLabel className="flex items-center gap-2">
                   <Contact className="size-4 text-muted-foreground" />
                   <span>Contact Name</span>
-                  <span className="text-xs text-red-500">*</span>
+                  <span className="text-(--danger-fg)">*</span>
                 </FieldLabel>
                 <Input
                   placeholder="Full name"

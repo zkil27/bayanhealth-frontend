@@ -89,7 +89,7 @@ function DoctorDetailContent({
       />
 
       {/* Slots section */}
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-none lg:pb-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pt-4 pb-6 md:px-6 lg:px-8 lg:pb-10">
         <div className="mx-4 flex flex-col gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card) md:mx-0">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-[16px] font-bold tracking-[-0.01em] text-(--text-heading)">

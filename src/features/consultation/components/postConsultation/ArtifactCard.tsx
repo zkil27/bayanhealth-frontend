@@ -248,7 +248,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
       <Button
         type="button"
         variant="outline"
-        shape="pill"
         className="h-11 border-(--border-default) lg:h-9 max-sm:flex-1"
         onClick={props.onNext}
       >
@@ -260,7 +259,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
     <Button
       type="button"
       variant="outline"
-      shape="pill"
       className="h-11 border-(--border-default) lg:h-9 max-sm:flex-1"
       onClick={() => setFullModalOpen(true)}
     >
@@ -300,7 +298,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
         {/* The document itself, read or edited in place, never in a modal, so
             the physician keeps the draft they are correcting in view. */}
         {editing ? (
-          <div className="rounded-xl border border-(--border-default) bg-(--surface-card) p-4 max-sm:-mx-1 max-sm:p-3">
+          <div className="rounded-lg border border-(--border-default) bg-(--surface-card) p-4 max-sm:-mx-1 max-sm:p-3">
             <p className="mb-4 flex items-center gap-1.5 border-b border-(--border-subtle) pb-3 text-sm font-semibold text-(--text-heading)">
               <PenLine className="size-4 text-(--action-primary)" aria-hidden />
               Editing. Your changes apply when you press Save changes.
@@ -314,7 +312,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
             {showMissing && missing.length > 0 ? (
               <p
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-(--danger-fg)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
+                className="mt-4 flex items-start gap-2 rounded-lg border border-(--danger-fg)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
               >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
@@ -324,7 +322,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
             ) : null}
           </div>
         ) : (
-          <div className="min-w-0 rounded-xl bg-(--surface-warm-soft) p-3.5">
+          <div className="min-w-0 rounded-lg bg-(--surface-sunken) p-4">
             <ArtifactPayloadView outputType={artifact.outputType} payload={artifact.payload} />
           </div>
         )}
@@ -341,7 +339,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
             <Button
               type="button"
               variant="ghost"
-              shape="pill"
               className="h-11 lg:h-9 max-sm:flex-1"
               disabled={saving}
               onClick={() => {
@@ -355,7 +352,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               className="h-11 px-5 lg:h-9 max-sm:flex-[2]"
               disabled={saving || props.busy}
               onClick={saveEdit}
@@ -373,7 +369,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
                   <DropdownMenuTrigger
                     aria-label={`More actions for ${label}`}
                     disabled={actionsDisabled}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-(--text-body) transition-colors hover:bg-(--surface-warm-soft) disabled:opacity-50 lg:h-9 max-sm:flex-1"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-(--radius-control) px-3 text-sm font-medium text-(--text-body) transition-colors hover:bg-(--surface-sunken) disabled:text-(--disabled-fg) lg:h-9 max-sm:flex-1"
                   >
                     <MoreHorizontal className="size-4" aria-hidden /> More
                   </DropdownMenuTrigger>
@@ -404,7 +400,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
               <Button
                 type="button"
                 variant="outline"
-                shape="pill"
                 title="Edit (E)"
                 className="h-11 border-(--border-default) px-4 lg:h-9 max-sm:flex-1"
                 disabled={actionsDisabled}
@@ -416,7 +411,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               title="Sign (S)"
               className="h-11 px-6 lg:h-9 max-sm:flex-[2]"
               disabled={actionsDisabled}
@@ -479,7 +473,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               className="h-11 px-5 lg:h-9 max-sm:w-full"
               disabled={actionsDisabled || !props.canRegenerate}
               onClick={props.onRegenerate}
@@ -517,7 +510,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
                 <Button
                   type="button"
                   variant="primary"
-                  shape="pill"
                   className="px-5"
                   disabled={!canSign || submitting !== null}
                   onClick={() => void sign(true)}
@@ -528,7 +520,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  shape="pill"
                   className="border-(--border-default)"
                   disabled={!canSign || submitting !== null}
                   onClick={() => void sign(false)}
@@ -541,7 +532,6 @@ export function ArtifactCard(props: ArtifactCardProps) {
               <Button
                 type="button"
                 variant="primary"
-                shape="pill"
                 className="px-5"
                 disabled={!canSign || submitting !== null}
                 onClick={() => void sign(false)}
@@ -550,7 +540,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
                 {hasSpecimen ? `Sign as ${props.specimen!.signerName}` : "Sign"}
               </Button>
             )}
-            <Button type="button" variant="ghost" shape="pill" disabled={submitting !== null} onClick={closeSignDialog}>
+            <Button type="button" variant="ghost" disabled={submitting !== null} onClick={closeSignDialog}>
               Cancel
             </Button>
           </>
@@ -560,7 +550,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
           <p className="text-xs font-semibold tracking-wide text-(--text-muted) uppercase">
             {patientReadable ? "What the patient will get" : "What you are signing"}
           </p>
-          <div className="max-h-64 min-w-0 overflow-y-auto overscroll-contain rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft) p-3.5">
+          <div className="max-h-64 min-w-0 overflow-y-auto overscroll-contain rounded-lg border border-(--border-subtle) bg-(--surface-sunken) p-3.5">
             <ArtifactPayloadView outputType={artifact.outputType} payload={artifact.payload} />
           </div>
         </section>
@@ -600,8 +590,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
             <>
               <Button
                 type="button"
-                shape="pill"
-                className="bg-(--danger-fg) px-5 font-semibold text-white hover:bg-(--danger-fg)/90"
+                className="bg-(--red-600) px-5 font-semibold text-(--white) hover:bg-(--red-700)"
                 onClick={() => {
                   setDiscardDialogOpen(false);
                   props.onDiscard?.();
@@ -609,7 +598,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
               >
                 <Trash2 className="size-4" /> Discard draft
               </Button>
-              <Button type="button" variant="ghost" shape="pill" onClick={() => setDiscardDialogOpen(false)}>
+              <Button type="button" variant="ghost" onClick={() => setDiscardDialogOpen(false)}>
                 Keep draft
               </Button>
             </>
@@ -710,9 +699,9 @@ function HoldToReleaseButton({
       onContextMenu={(event) => event.preventDefault()}
       aria-label="Release to patient. Press and hold for two seconds."
       className={cn(
-        "relative isolate h-11 touch-none overflow-hidden rounded-full px-5 text-sm font-semibold text-(--action-primary-text) shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.18)] transition-colors select-none lg:h-9 max-sm:flex-[2]",
+        "relative isolate h-11 touch-none overflow-hidden rounded-(--radius-control) px-5 text-sm font-semibold text-(--action-primary-text) transition-colors select-none lg:h-9 max-sm:flex-[2]",
         disabled
-          ? "cursor-not-allowed bg-(--action-primary)/50"
+          ? "cursor-not-allowed bg-(--disabled-bg) text-(--disabled-fg)"
           : "bg-(--action-primary) hover:bg-(--action-primary-hover)",
       )}
     >

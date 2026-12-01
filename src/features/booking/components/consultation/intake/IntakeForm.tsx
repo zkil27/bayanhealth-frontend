@@ -378,13 +378,13 @@ export function IntakeForm({
   if (readOnly && intakeQuery.isLoading) {
     return (
       <div className="space-y-3" data-slot="intake-review-loading">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[16px] text-muted-foreground">
           Loading your submitted intake…
         </p>
         {[0, 1, 2].map((row) => (
           <div
             key={row}
-            className="h-24 animate-pulse rounded-lg border border-border bg-muted"
+            className="h-24 animate-pulse rounded-(--radius-card) border border-(--border-subtle) bg-muted"
           />
         ))}
       </div>
@@ -399,10 +399,10 @@ export function IntakeForm({
             <div className="flex items-center gap-3 px-4">
               <div className="flex-1">
                 <div className="mb-2 flex items-center justify-between">
-                  <h1 className="font-display text-base font-semibold text-(--text-heading)">
+                  <h2 className="font-display text-[18px] font-bold text-(--text-heading)">
                     Health Intake Form
-                  </h1>
-                  <span className="text-xs text-(--text-subtle)">
+                  </h2>
+                  <span className="text-[14px] font-semibold tabular-nums text-(--text-muted)">
                     {currentSection + 1}/{sections.length}
                   </span>
                 </div>
@@ -428,13 +428,13 @@ export function IntakeForm({
                 key={section.id}
                 className={cn(
                   readOnly &&
-                    "rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-sm)",
+                    "rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card) sm:p-5",
                   !readOnly && idx !== currentSection && "hidden",
                 )}
               >
                 {readOnly && (
                   <div className="mb-4 flex items-center justify-between border-b border-(--border-subtle) pb-2">
-                    <h3 className="text-sm font-semibold text-(--text-heading)">
+                    <h3 className="text-[16px] font-semibold text-(--text-heading)">
                       {section.title}
                     </h3>
                     {/* Reflects the hydrated data — never a blanket "Complete". */}

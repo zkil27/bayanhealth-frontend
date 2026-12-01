@@ -94,6 +94,34 @@ export function LandingTextLink({
   );
 }
 
+/**
+ * The outline companion to a solid {@link LandingButton}: same 48px pill, a
+ * neutral 1px stroke and a navy label, for the second action in a bar (e.g.
+ * "Sign in" next to the waitlist button). Hover darkens the stroke and tints
+ * the fill; it never wipes in a colour, so it never reads as a second primary.
+ */
+export function LandingOutlineLink({
+  href,
+  size = "sm",
+  className,
+  children,
+  ...props
+}: Omit<LandingButtonProps, "variant">) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) font-bold text-(--text-heading) transition-colors duration-200 hover:border-(--border-strong) hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
+        SIZE[size],
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export interface LandingButtonProps
   extends Omit<ComponentProps<typeof Link>, "href"> {
   href: string;

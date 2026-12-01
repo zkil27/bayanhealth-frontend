@@ -4,11 +4,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   Check,
+  CheckCircle2,
   ChevronDown,
   CircleAlert,
+  CircleDashed,
   GitCompareArrows,
   History,
   Info,
+  PenLine,
   Pencil,
   Save,
 } from "lucide-react";
@@ -149,7 +152,7 @@ function PanelBody({
     return (
       <div className={cn("@container grid gap-3 p-4", className)} data-slot="patient-history-panel">
         {showTitle ? <PanelTitle /> : null}
-        <div className="rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft) p-4">
+        <div className="rounded-lg border border-(--border-subtle) bg-(--surface-sunken) p-4">
           <p className="text-sm font-bold text-(--text-heading)">New patient · no chart yet</p>
           <p className="mt-1 text-sm leading-relaxed text-(--text-body)">
             This is their first consultation. The chart starts from today&apos;s intake; you complete it in the
@@ -194,7 +197,7 @@ function PanelBody({
               "inline-flex h-12 items-center gap-2 justify-self-start rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:h-8 lg:text-xs",
               compare
                 ? "border-(--navy-700) bg-(--surface-brand-soft) text-(--text-heading) dark:border-(--navy-300)"
-                : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-warm-soft)",
+                : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-sunken)",
             )}
           >
             <GitCompareArrows className="size-4" aria-hidden />
@@ -205,7 +208,7 @@ function PanelBody({
           </button>
         ) : null}
         {mode === "edit" && history.availability === "unavailable" ? (
-          <p className="flex gap-2 rounded-lg border border-(--border-subtle) bg-(--surface-warm-soft) px-3 py-2 text-sm leading-snug text-(--text-body) lg:text-xs">
+          <p className="flex gap-2 rounded-lg border border-(--border-subtle) bg-(--surface-sunken) px-3 py-2 text-sm leading-snug text-(--text-body) lg:text-xs">
             <Info className="mt-0.5 size-4 shrink-0 text-(--text-muted)" aria-hidden />
             <span>
               Charts can&apos;t be saved to the record yet (server update needed). What you enter stays on this
@@ -378,16 +381,20 @@ function SectionBlock({
   const headingId = `pmh-${id}`;
   const hasChanges = !!changes && changes.length > 0;
 
+  // Quiet per-section controls: seven sections each had an outlined Edit and
+  // a Mark reviewed beside a colored pill, so the chart's one solid action
+  // ("Save as version N") had fourteen buttons competing with it.
   const actions = (
     <div className="flex shrink-0 flex-wrap items-center gap-1">
             {canMarkReviewed ? (
               <Button
                 type="button"
                 variant="ghost"
+                size="sm"
                 aria-pressed={reviewed}
                 onClick={() => history.toggleReviewed(id)}
                 className={cn(
-                  "h-12 px-3 text-sm lg:h-7 lg:px-2 lg:text-xs",
+                  "h-12 px-3 text-sm text-(--text-muted) lg:h-8 lg:px-2 lg:text-xs",
                   reviewed && "text-(--status-available-fg)",
                 )}
               >
@@ -397,10 +404,11 @@ function SectionBlock({
             ) : null}
             <Button
               type="button"
-              variant={editing ? "primary" : "outline"}
+              variant={editing ? "outline" : "ghost"}
+              size="sm"
               onClick={() => onEdit(!editing)}
               aria-expanded={editing}
-              className="h-12 px-3 text-sm lg:h-7 lg:px-2 lg:text-xs"
+              className="h-12 px-3 text-sm lg:h-8 lg:px-2 lg:text-xs"
             >
               {editing ? <Check aria-hidden /> : <Pencil aria-hidden />}
               {editing ? "Done" : "Edit"}
@@ -409,24 +417,26 @@ function SectionBlock({
   );
 
   const heading = (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
       <span id={headingId} className="text-sm font-bold text-(--text-heading)">
         {title}
       </span>
-      <StatusText tone={status.tone} size="sm">
-        {status.label}
-      </StatusText>
+      <QuietStatus tone={status.tone}>{status.label}</QuietStatus>
       {hasChanges ? (
-        <StatusText tone="info" size="sm" icon={GitCompareArrows}>
+        <QuietStatus tone="info" icon={GitCompareArrows}>
           {changes.length} change{changes.length === 1 ? "" : "s"}
-        </StatusText>
+        </QuietStatus>
       ) : null}
       {note ? <CircleAlert className="size-4 text-(--attention-fg)" aria-label="Intake differs" /> : null}
     </span>
   );
 
   return (
-    <li aria-labelledby={headingId} className={cn("px-3.5", hasChanges && "border-l-2 border-l-(--navy-700) dark:border-l-(--navy-300)")}>
+    <li
+      aria-labelledby={headingId}
+      data-changed={hasChanges ? "true" : undefined}
+      className={cn("px-3.5", hasChanges && "bg-(--surface-brand-soft)/40")}
+    >
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 py-2 lg:min-h-10">
         {collapsible ? (
           <button
@@ -462,6 +472,52 @@ function SectionBlock({
         </div>
       ) : null}
     </li>
+  );
+}
+
+type QuietTone = "neutral" | "attention" | "info" | "success";
+
+const QUIET_ICON: Record<QuietTone, typeof Check> = {
+  neutral: CircleDashed,
+  attention: CircleAlert,
+  info: PenLine,
+  success: CheckCircle2,
+};
+
+const QUIET_ICON_TONE: Record<QuietTone, string> = {
+  neutral: "text-(--text-subtle)",
+  attention: "text-(--attention-fg)",
+  info: "text-(--text-heading)",
+  success: "text-(--status-available-fg)",
+};
+
+/**
+ * A section status as plain words beside an icon, without a pill. Seven
+ * sections each carried a tinted chip, which turned the chart into a wall of
+ * color; only "needs your attention" keeps its color in the text.
+ */
+function QuietStatus({
+  tone,
+  icon,
+  children,
+}: {
+  tone: QuietTone;
+  icon?: typeof Check;
+  children: ReactNode;
+}) {
+  const Icon = icon ?? QUIET_ICON[tone];
+  return (
+    <span
+      data-slot="history-section-status"
+      data-tone={tone}
+      className={cn(
+        "inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap",
+        tone === "attention" ? "text-(--attention-fg)" : "text-(--text-muted)",
+      )}
+    >
+      <Icon className={cn("size-3.5 shrink-0", QUIET_ICON_TONE[tone])} aria-hidden />
+      {children}
+    </span>
   );
 }
 

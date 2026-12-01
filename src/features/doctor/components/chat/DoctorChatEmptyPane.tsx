@@ -34,12 +34,12 @@ export function DoctorChatEmptyPane() {
       className="flex h-full w-full flex-1 flex-col items-center justify-center p-6 text-center"
     >
       <div className="flex max-w-sm flex-col items-center gap-4">
-        <div className="flex size-16 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-warm) text-(--action-primary) shadow-2xs">
+        <div className="flex size-16 items-center justify-center rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) text-(--status-available-fg)">
           <MessageSquareText className="size-8" strokeWidth={1.75} />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <h2 className="font-display text-lg font-bold text-(--text-heading)">
+          <h2 className="text-lg font-bold text-(--text-heading)">
             Select a conversation
           </h2>
           <p className="text-xs leading-relaxed text-(--text-muted)">
@@ -49,7 +49,7 @@ export function DoctorChatEmptyPane() {
         </div>
 
         {liveCount > 0 ? (
-          <div className="flex items-center gap-2 rounded-xl border border-(--border-subtle) bg-(--status-available-bg) px-3 py-1.5 text-xs font-semibold text-(--status-available-fg)">
+          <div className="flex items-center gap-2 rounded-(--radius-widget) border border-(--status-available-fg)/25 bg-(--status-available-bg) px-3 py-1.5 text-xs font-semibold text-(--status-available-fg)">
             <span className="size-2 rounded-full bg-(--status-available-fg)" />
             <span>
               {liveCount} active {liveCount === 1 ? "consultation" : "consultations"} awaiting response
@@ -62,7 +62,7 @@ export function DoctorChatEmptyPane() {
             href={`/doctor/chat/${encodeURIComponent(latestBookingId)}`}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "mt-2 rounded-xl border-(--border-subtle) bg-(--surface-card) text-xs font-medium text-(--text-heading) hover:bg-(--surface-warm-soft)",
+              "mt-2",
             )}
           >
             Open recent conversation
@@ -70,7 +70,7 @@ export function DoctorChatEmptyPane() {
           </Link>
         ) : null}
 
-        <div className="mt-6 flex items-center gap-1.5 text-[11px] text-(--text-subtle)">
+        <div className="mt-6 flex items-center gap-1.5 text-xs text-(--text-subtle)">
           <ShieldAlert className="size-3.5 shrink-0" />
           <span>PHI protected · Messages are securely logged in consultation record</span>
         </div>

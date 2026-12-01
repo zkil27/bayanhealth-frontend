@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   CalendarClock,
+  Check,
   ChevronDown,
   ChevronRight,
   CircleCheck,
@@ -28,7 +29,7 @@ import {
 import { displayBookingStatus, hasNextPage as metaHasNextPage } from "@/lib/bookings";
 import { formatConsultationDateTime } from "@/lib/consultation-time";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { initialsOf } from "@/lib/utils";
+import { cn, initialsOf } from "@/lib/utils";
 import {
   Avatar,
   Card,
@@ -36,7 +37,7 @@ import {
   Chip,
   IconBadge,
   SectionLabel,
-} from "@/features/patient/components/redesign/primitives";
+} from "@/components/ui/brand";
 import {
   fetchBookingPage,
   type BookingListItem,
@@ -246,6 +247,8 @@ export function PatientRecordsTab({
 
   return (
     <div data-slot="patient-health-records" className="flex flex-col gap-4">
+      {/* Selectable chips: 44px tall, and the selected one shows a check plus
+          a teal edge, not just a fill change (DESIGN.md "Chips"). */}
       <div role="group" aria-label="Filter records" className="flex flex-wrap gap-2">
         {RECORD_FILTERS.map(({ id, label }) => (
           <button
@@ -253,12 +256,13 @@ export function PatientRecordsTab({
             type="button"
             aria-pressed={filter === id}
             onClick={() => onFilterChange(id)}
-            className={`rounded-(--radius-pill) border px-3 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-pill) border px-4 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
               filter === id
                 ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--status-available-fg)"
                 : "border-(--border-default) bg-(--surface-card) text-(--text-heading) hover:bg-(--action-secondary-hover-surface)"
             }`}
           >
+            {filter === id ? <Check className="size-4" aria-hidden /> : null}
             {label}
           </button>
         ))}
@@ -293,13 +297,13 @@ export function PatientRecordsTab({
           <Button
             data-slot="patient-health-next-page"
             variant="outline"
-            size="sm"
+            size="xl"
             onClick={() => void fetchNextPage()}
             disabled={isFetchingNextPage}
           >
             {isFetchingNextPage ? (
               <>
-                <Spinner className="mr-2 size-3" />
+                <Spinner className="mr-2 size-4" />
                 Loading…
               </>
             ) : (
@@ -398,36 +402,36 @@ function ConsultationRow({
               </IconBadge>
             )}
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="truncate text-[14px] font-bold text-(--text-heading) sm:text-[15px]">{doctorLabel}</p>
-                <Chip tone={chipTone} icon={StatusIcon ? <StatusIcon /> : undefined} className="inline-flex shrink-0 text-[11px] py-0 px-2 sm:hidden">
-                  {status.label}
-                </Chip>
-              </div>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-(--text-muted) sm:text-[14px]">
-                <CalendarClock className="size-3.5 shrink-0" />
-                <span className="truncate">
+              <p className="truncate text-[16px] font-semibold text-(--text-heading)">{doctorLabel}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-(--text-muted)">
+                <CalendarClock className="size-4 shrink-0" aria-hidden />
+                <span className="truncate tabular-nums">
                   {formatServiceType(booking.serviceType)} · {formatConsultationDateTime(booking.scheduledAt)}
                 </span>
               </p>
+              <Chip tone={chipTone} icon={StatusIcon ? <StatusIcon /> : undefined} className="mt-1.5 inline-flex sm:hidden">
+                {status.label}
+              </Chip>
             </div>
             <Chip tone={chipTone} icon={StatusIcon ? <StatusIcon /> : undefined} className="hidden shrink-0 sm:inline-flex">
               {status.label}
             </Chip>
             <ChevronDown
               aria-hidden
-              className={`size-4 shrink-0 text-(--text-subtle) transition-transform duration-200 motion-reduce:transition-none ${
+              className={`size-5 shrink-0 text-(--text-subtle) transition-transform duration-200 motion-reduce:transition-none ${
                 expanded ? "rotate-180" : ""
               }`}
             />
           </button>
+          {/* Labelled, 48px+ wide: was a bare chevron with only an aria-label. */}
           <Link
             href={`/patient/booking/getBooking/${encodeURIComponent(booking.bookingId)}`}
             data-slot="patient-health-consultation"
             aria-label="Open booking"
-            className="flex shrink-0 items-center border-l border-(--border-subtle) px-3 text-(--text-subtle) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="flex min-w-16 shrink-0 items-center justify-center gap-0.5 border-l border-(--border-subtle) px-3 text-[15px] font-semibold text-(--text-link) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-link-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
-            <ChevronRight className="size-[18px]" />
+            Open
+            <ChevronRight className="size-4" aria-hidden />
           </Link>
         </div>
 
@@ -436,22 +440,22 @@ function ConsultationRow({
             id={panelId}
             role="region"
             aria-labelledby={buttonId}
-            className="flex flex-col gap-2.5 border-t border-(--border-subtle) bg-(--surface-sunken) p-4"
+            className="flex flex-col gap-3 border-t border-(--border-subtle) px-4 pt-1 pb-4"
           >
             {node.entries.length > 0 ? (
-              <ol className="flex flex-col gap-2">
+              <ol className="flex flex-col divide-y divide-(--border-subtle)">
                 {node.entries.map((entry, index) => (
                   <ChartEventRow key={`${entry.type}:${index}`} entry={entry} compact />
                 ))}
               </ol>
             ) : (
-              <p className="text-[13px] text-(--text-muted)">No events recorded for this visit.</p>
+              <p className="pt-3 text-[15px] text-(--text-muted)">No events recorded for this visit.</p>
             )}
 
             {canPreviewRecord ? (
               <div
                 data-slot="patient-health-consultation-record-actions"
-                className="flex flex-wrap gap-2 pt-1"
+                className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3"
               >
                 <DrawerLinkButton
                   onClick={() =>
@@ -500,14 +504,12 @@ function ConsultationRow({
 
 /** Compact text trigger for opening a {@link HealthDrawer} from a row. */
 function DrawerLinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  // 48px patient outline button with an icon and a text label (was a 12.5px pill).
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-3 py-1.5 text-[12.5px] font-semibold text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
-    >
+    <Button type="button" variant="outline" size="xl" onClick={onClick} className="w-full">
+      <FileText aria-hidden />
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -524,32 +526,48 @@ const ENTRY_META: Record<
 };
 
 /** One chart event, either nested under its visit (`compact`) or standalone. */
-function ChartEventRow({ entry, compact = false }: { entry: PatientChartEntry; compact?: boolean }) {
+function ChartEventRow({
+  entry,
+  compact = false,
+  interactive = false,
+}: {
+  entry: PatientChartEntry;
+  compact?: boolean;
+  interactive?: boolean;
+}) {
   const meta = ENTRY_META[entry.type] ?? { label: titleCase(entry.type), Icon: CalendarClock, tone: "neutral" as const };
   const { Icon } = meta;
 
+  // Nested under a visit (`compact`) the event is a flat divided row inside
+  // the visit's card; standalone it is its own bordered row. Only a linked
+  // standalone row takes the hover treatment.
   const body = (
     <div
       data-slot="patient-health-record-event"
-      className={`flex gap-3 rounded-(--radius-md) ${
-        compact ? "border border-(--border-subtle) bg-(--surface-card) px-3 py-2.5" : `border border-(--border-subtle) bg-(--surface-card) px-3.5 py-3 hover:border-(--border-strong) ${cardHoverClass}`
-      }`}
+      className={
+        compact
+          ? "flex gap-3 py-3"
+          : cn(
+              "flex gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) px-4 py-3.5 shadow-(--shadow-card)",
+              interactive && cardHoverClass,
+            )
+      }
     >
       <IconBadge tone={meta.tone} className={compact ? "size-9 [&_svg]:size-[18px]" : undefined}>
         <Icon />
       </IconBadge>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
+          <span className="text-[13px] font-semibold text-(--text-muted)">
             {meta.label}
           </span>
           {entry.status ? <Chip tone="neutral">{titleCase(entry.status)}</Chip> : null}
         </div>
-        <p className="text-[14px] font-bold text-(--text-heading)">{entry.title}</p>
+        <p className="text-[16px] font-semibold text-(--text-heading)">{entry.title}</p>
         {entry.summary ? (
-          <p className="text-[13px] leading-[1.4] text-(--text-muted)">{entry.summary}</p>
+          <p className="text-[15px] leading-snug text-(--text-muted)">{entry.summary}</p>
         ) : null}
-        <p className="text-[12.5px] text-(--text-subtle)">
+        <p className="text-[14px] tabular-nums text-(--text-subtle)">
           <time dateTime={entry.occurredAt}>{formatOccurredAt(entry.occurredAt)}</time>
         </p>
       </div>
@@ -562,14 +580,13 @@ function ChartEventRow({ entry, compact = false }: { entry: PatientChartEntry; c
 
 /** A chart event whose booking hasn't loaded (or has none) — its own top-level row. */
 function EventRow({ entry }: { entry: PatientChartEntry }) {
-  const body = <ChartEventRow entry={entry} />;
-  if (!entry.bookingId) return body;
+  if (!entry.bookingId) return <ChartEventRow entry={entry} />;
   return (
     <Link
       href={`/patient/booking/getBooking/${encodeURIComponent(entry.bookingId)}`}
-      className="block rounded-(--radius-md) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+      className="block rounded-(--radius-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-      {body}
+      <ChartEventRow entry={entry} interactive />
     </Link>
   );
 }

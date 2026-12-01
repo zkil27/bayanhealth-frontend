@@ -126,7 +126,7 @@ export function ImpressionListPreview() {
   return (
     <section
       aria-labelledby="impressions-heading"
-      className="w-full max-w-3xl rounded-2xl border border-(--border-default) bg-(--surface-card) p-4 sm:p-5"
+      className="w-full max-w-3xl rounded-xl border border-(--border-default) bg-(--surface-card) p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="impressions-heading" className="text-base font-bold text-(--text-heading)">

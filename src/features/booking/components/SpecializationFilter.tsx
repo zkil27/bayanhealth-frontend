@@ -31,7 +31,7 @@ export function SpecializationFilter({
     return (
       <div className="space-y-3" data-slot="specialization-filter-empty">
         <h4 className="text-sm font-medium text-foreground">Specialization</h4>
-        <p className="text-xs text-muted-foreground italic">
+        <p className="text-[14px] text-muted-foreground">
           No specialties listed for the available doctors.
         </p>
       </div>

@@ -23,13 +23,14 @@ import { cn } from "@/lib/utils";
 import { AnimatedFieldError } from "@/components/blocks/AnimatedFieldErrorWrapper";
 import {
   Building2,
+  Check,
   MapPin,
   ShieldCheck,
   Smile,
   User,
 } from "lucide-react";
+import { DateOfBirthField } from "./DateOfBirthField";
 import {
-  DateOfBirthBottomPicker,
   PronounBottomPicker,
   SpecializationBottomPicker,
 } from "./SignUpBottomPickers";
@@ -94,7 +95,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
   const isDoctor = role === "doctor";
 
   return (
-    <FieldGroup className="flex flex-col gap-3.5 sm:gap-4 py-1">
+    <FieldGroup className="flex flex-col gap-5 py-1">
       {isPatient && (
         <>
           {/* Full Name */}
@@ -115,7 +116,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                     disabled={isSubmitting}
                     placeholder="Juan Dela Cruz"
                     aria-invalid={fieldState.invalid}
-                    className="h-11 sm:h-12 pl-10 text-[16px] sm:text-sm rounded-xl"
+                    className="h-12 pl-10 text-base md:text-base rounded-(--radius-control-lg)"
                   />
                 </div>
                 {fieldState.invalid && (
@@ -125,24 +126,21 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
             )}
           />
 
-          {/* Date of Birth: Custom Mobile Bottom Sheet Modal */}
+          {/* Date of Birth: three labelled Day / Month / Year boxes (was a
+              scroll-wheel bottom sheet). Same `yyyy-MM-dd` value. The field
+              renders its own legend and its one group error message. */}
           <Controller
             name="dateOfBirth"
             control={control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid} className="gap-2">
-                <FieldLabel className="text-sm font-semibold text-foreground">
-                  Date of Birth
-                </FieldLabel>
-                <DateOfBirthBottomPicker
+                <DateOfBirthField
                   value={field.value}
                   onChange={field.onChange}
+                  onBlur={field.onBlur}
                   disabled={isSubmitting}
-                  hasError={fieldState.invalid}
+                  error={fieldState.invalid ? fieldState.error?.message : undefined}
                 />
-                {fieldState.invalid && (
-                  <AnimatedFieldError error={fieldState.error} />
-                )}
               </Field>
             )}
           />
@@ -165,7 +163,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                     disabled={isSubmitting}
                     placeholder="123 Street, City, Province"
                     aria-invalid={fieldState.invalid}
-                    className="h-11 sm:h-12 pl-10 text-[16px] sm:text-sm rounded-xl"
+                    className="h-12 pl-10 text-base md:text-base rounded-(--radius-control-lg)"
                   />
                 </div>
                 {fieldState.invalid && (
@@ -181,15 +179,17 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
             control={control}
             render={({ fieldState }) => (
               <Field data-invalid={!!fieldState.invalid} className="gap-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-0.5">
                   <FieldLabel className="text-sm font-semibold text-foreground">
                     Preferred Contact
                   </FieldLabel>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-sm text-(--text-muted)">
                     Where doctor contacts you
                   </span>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full">
+                {/* 56px tiles, icon over a 14px name, three per row. Was five
+                    44px tiles squeezed into one row with 10–11px names. */}
+                <div className="grid w-full grid-cols-2 gap-2 min-[380px]:grid-cols-3">
                   {Object.entries(communicationPreferences).map(
                     ([key, value]) => {
                       const isChecked = communicationApps.includes(key);
@@ -197,10 +197,10 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                         <Label
                           key={key}
                           className={cn(
-                            "flex h-11 sm:h-12 flex-col items-center justify-center gap-1 cursor-pointer rounded-xl border px-1 py-1 text-center transition-all select-none active:scale-[0.98]",
+                            "relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-(--radius-control-lg) border px-2 py-2 text-center transition-colors select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--focus-ring)",
                             isChecked
-                              ? "border-primary bg-primary text-primary-foreground font-semibold shadow-xs ring-1 ring-primary"
-                              : "border-input bg-card text-foreground hover:bg-muted active:bg-muted/80",
+                              ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--text-heading) ring-1 ring-(--action-primary)"
+                              : "border-(--border-default) bg-(--surface-card) text-foreground hover:border-(--border-strong) hover:bg-muted",
                           )}
                         >
                           <Checkbox
@@ -215,17 +215,25 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                             }}
                             disabled={isSubmitting}
                             aria-invalid={!!fieldState.invalid}
-                            className="hidden"
+                            // Visually hidden but still focusable, so the
+                            // tiles work from a keyboard (was `hidden`).
+                            className="sr-only"
                           />
-                          <span
-                            className={cn(
-                              "flex size-4 shrink-0 items-center justify-center",
-                              isChecked && "brightness-0 invert",
-                            )}
-                          >
+                          {isChecked && (
+                            <Check
+                              aria-hidden
+                              className="absolute top-1 right-1 size-3.5 text-(--action-primary)"
+                            />
+                          )}
+                          <span className="flex size-4 shrink-0 items-center justify-center">
                             {value.icon}
                           </span>
-                          <span className="text-[10px] sm:text-[11px] leading-none font-medium truncate w-full px-0.5">
+                          <span
+                            className={cn(
+                              "text-sm leading-tight",
+                              isChecked ? "font-semibold" : "font-medium",
+                            )}
+                          >
                             {value.name}
                           </span>
                         </Label>
@@ -240,8 +248,9 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
             )}
           />
 
-          {/* Nickname & Pronoun 2-Column Row (Saves full-width row to prevent vertical scrolling) */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
+          {/* Nickname & Pronoun: stacked on phones so neither label truncates
+              at 125%+ text zoom; side by side from `sm`. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3.5">
             {/* Preferred Name Call */}
             <Controller
               name="preferredNameCall"
@@ -260,7 +269,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                       disabled={isSubmitting}
                       placeholder="Nickname"
                       aria-invalid={fieldState.invalid}
-                      className="h-11 sm:h-12 pl-9 text-[15px] sm:text-sm rounded-xl"
+                      className="h-12 pl-9 text-base md:text-base rounded-(--radius-control-lg)"
                     />
                   </div>
                   {fieldState.invalid && (
@@ -311,7 +320,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                     disabled={isSubmitting}
                     placeholder="Dr. Juan Dela Cruz"
                     aria-invalid={fieldState.invalid}
-                    className="h-11 sm:h-12 pl-10 text-[16px] sm:text-sm rounded-xl"
+                    className="h-12 pl-10 text-base md:text-base rounded-(--radius-control-lg)"
                   />
                 </div>
                 {fieldState.invalid && (
@@ -357,7 +366,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                     value={field.value || ""}
                     disabled={isSubmitting}
                     placeholder="e.g. Pediatric"
-                    className="h-11 sm:h-12 text-[15px] sm:text-sm rounded-xl"
+                    className="h-12 text-base md:text-base rounded-(--radius-control-lg)"
                   />
                 </Field>
               )}
@@ -382,7 +391,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                       disabled={isSubmitting}
                       placeholder="HealthFirst Clinic"
                       aria-invalid={fieldState.invalid}
-                      className="h-11 sm:h-12 pl-9 text-[15px] sm:text-sm rounded-xl"
+                      className="h-12 pl-9 text-base md:text-base rounded-(--radius-control-lg)"
                     />
                   </div>
                   {fieldState.invalid && (
@@ -408,7 +417,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
                       disabled={isSubmitting}
                       placeholder="456 Medical Plaza"
                       aria-invalid={fieldState.invalid}
-                      className="h-11 sm:h-12 pl-9 text-[15px] sm:text-sm rounded-xl"
+                      className="h-12 pl-9 text-base md:text-base rounded-(--radius-control-lg)"
                     />
                   </div>
                   {fieldState.invalid && (
@@ -420,7 +429,7 @@ export function SignUpProfile({ role, isSubmitting }: SignUpProfileProps) {
           </div>
 
           {/* KYC Note */}
-          <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-2 rounded-(--radius-control-lg) border border-(--border-subtle) bg-(--surface-brand-soft) px-3 py-2 text-sm text-(--text-body)">
             <ShieldCheck className="size-4 shrink-0 text-primary" />
             <span>Doctor verification documents are submitted via KYC after sign-in.</span>
           </div>

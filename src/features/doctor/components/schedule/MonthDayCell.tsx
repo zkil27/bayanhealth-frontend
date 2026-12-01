@@ -84,7 +84,7 @@ export function MonthDayCell({
       data-past={isPast ? "true" : undefined}
       className={cn(
         "group/cell relative isolate flex min-h-28 flex-col border-r border-b border-(--border-subtle) p-1.5 transition-colors last:border-r-0",
-        outside && "bg-(--surface-warm-soft)/40",
+        outside && "bg-(--surface-sunken)",
         // Past days recede rather than disappear: the doctor still needs to read
         // them, but the eye should land on the days they can still change.
         isPast && "opacity-60 saturate-50",
@@ -103,7 +103,7 @@ export function MonthDayCell({
             className={cn(
               "flex size-7 items-center justify-center rounded-full text-sm transition-colors duration-150",
               isToday
-                ? "bg-(--action-primary) font-bold text-white hover:bg-(--action-primary-hover)"
+                ? "bg-(--action-primary) font-bold text-(--text-on-brand) hover:bg-(--action-primary-hover)"
                 : outside
                   ? "text-(--text-subtle) hover:bg-(--border-subtle) hover:text-(--text-heading)"
                   : "font-medium text-(--text-heading) hover:bg-(--border-subtle)",
@@ -139,7 +139,7 @@ export function MonthDayCell({
             }}
             aria-label={`Show all ${summary.entries.length} entries on ${readableDate}`}
             title={`Show all ${summary.entries.length} entries`}
-            className="w-full rounded-md px-1.5 py-0.5 text-left text-xs font-bold text-(--text-muted) transition-all duration-150 hover:bg-(--border-subtle) hover:text-(--text-heading) hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring) active:scale-95"
+            className="w-full rounded-md px-1.5 py-0.5 text-left text-xs font-bold text-(--text-muted) transition-all duration-150 hover:bg-(--border-subtle) hover:text-(--text-heading) hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)"
           >
             +{summary.overflowCount} more
           </button>
@@ -163,7 +163,7 @@ export function MonthDayCell({
           })
         }
         aria-label={`Add availability on ${readableDate}`}
-        className="absolute inset-0 z-0 cursor-pointer rounded-[8px] transition-colors duration-150 group-hover/cell:bg-(--surface-warm-soft)/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
+        className="absolute inset-0 z-0 cursor-pointer rounded-(--radius-widget) transition-colors duration-150 group-hover/cell:bg-(--surface-sunken) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
       />
     </div>
   );

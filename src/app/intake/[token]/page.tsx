@@ -4,6 +4,7 @@ import { use, useCallback, useState } from "react";
 import { CheckCircle2, LinkIcon } from "lucide-react";
 
 import { AsyncView } from "@/components/async-view";
+import { Card, Wordmark } from "@/components/ui/brand";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { IntakeForm } from "@/features/booking/components/consultation/intake/IntakeForm";
 import {
@@ -39,7 +40,7 @@ function LinkUnavailable({
 }) {
   const consumed = linkStatus === "consumed";
   return (
-    <Alert>
+    <Alert className="rounded-(--radius-card) p-4 text-[16px]">
       <LinkIcon />
       <AlertTitle>
         {consumed ? "This intake link was already used" : "This intake link has expired"}
@@ -55,8 +56,8 @@ function LinkUnavailable({
 
 function SubmittedState() {
   return (
-    <Alert>
-      <CheckCircle2 />
+    <Alert className="rounded-(--radius-card) p-4 text-[16px]">
+      <CheckCircle2 className="text-(--status-available-fg)" />
       <AlertTitle>Intake submitted</AlertTitle>
       <AlertDescription>
         Thank you. Your intake form has been submitted to your care team. You
@@ -81,10 +82,16 @@ function IntakeTokenView({ token }: { token: string }) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-y-4 p-4 pb-32">
-      <h1 className="px-1 text-2xl font-bold tracking-tight text-foreground">
-        Patient Intake
-      </h1>
+    // Overhaul Phase 5: the Questionnaire-v2 frame. Brand wordmark, a navy
+    // headline, and the form on one white 12px card (it was bare shadcn
+    // text on the page ground).
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-y-4 px-4 pt-6 pb-32 sm:px-6">
+      <header className="flex flex-col gap-1 px-1">
+        <Wordmark className="text-[18px]" />
+        <h1 className="font-display text-[26px] leading-tight font-bold tracking-[-0.01em] text-(--text-heading)">
+          Patient Intake
+        </h1>
+      </header>
 
       {submitted ? (
         <SubmittedState />
@@ -95,12 +102,14 @@ function IntakeTokenView({ token }: { token: string }) {
         >
           {(linkStatus) =>
             linkStatus.linkStatus === "active" ? (
-              <IntakeForm
-                serviceRequested="teleconsult"
-                storageKey={token}
-                onSubmit={handleSubmit}
-                onComplete={() => setSubmitted(true)}
-              />
+              <Card data-slot="public-intake-card" className="overflow-hidden">
+                <IntakeForm
+                  serviceRequested="teleconsult"
+                  storageKey={token}
+                  onSubmit={handleSubmit}
+                  onComplete={() => setSubmitted(true)}
+                />
+              </Card>
             ) : (
               <LinkUnavailable linkStatus={linkStatus.linkStatus} />
             )

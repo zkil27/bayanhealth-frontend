@@ -39,14 +39,14 @@ export function ComingSoonSection({ title }: { title: string }) {
       <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row">
         <Link
           href={COMING_SOON_CONTENT.primaryCta.href}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-(--radius-pill) bg-(--action-primary) px-5 text-[15px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) ${focusRing}`}
+          className={`inline-flex min-h-12 items-center gap-2 rounded-(--radius-pill) bg-(--action-primary) px-5 text-[15px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) ${focusRing}`}
         >
           <Stethoscope className="size-4" aria-hidden />
           {COMING_SOON_CONTENT.primaryCta.label}
         </Link>
         <Link
           href={COMING_SOON_CONTENT.secondaryCta.href}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-(--radius-pill) border border-(--action-secondary-border) px-5 text-[15px] font-bold text-(--action-secondary-text) transition-colors hover:bg-(--action-secondary-hover-surface) ${focusRing}`}
+          className={`inline-flex min-h-12 items-center gap-2 rounded-(--radius-pill) border border-(--action-secondary-border) px-5 text-[15px] font-bold text-(--action-secondary-text) transition-colors hover:bg-(--action-secondary-hover-surface) ${focusRing}`}
         >
           {COMING_SOON_CONTENT.secondaryCta.label}
           <ArrowRight className="size-4" aria-hidden />

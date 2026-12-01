@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowRight, ClipboardList, TriangleAlert } from "lucide-react";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { BookingListItem } from "@/features/booking/lib/api/bookingList";
@@ -74,43 +74,43 @@ export function CarePlanPanel({ booking }: { booking?: BookingListItem }) {
     <HomePanel
       slot="patient-home-care-plan"
       title="Latest care plan"
+      // Overhaul Phase 5: a normal white card. Care violet is the icon accent
+      // only, no longer a full violet fill behind the whole panel.
+      icon={<ClipboardList aria-hidden className="text-(--widget-care-fg)" />}
       framed
-      subCard
-      headingClassName="text-(--widget-care-fg)"
-      className="border-(--widget-care-border)/40 bg-(--widget-care-bg)"
       isLoading={!noConsult && educationQuery.isPending}
     >
       {/* Compact single rows, matching `HomePanel`'s empty state — a new
           account shows several of these at once, and a column of centred
           dashed boxes reads as breakage rather than as an empty record. */}
       {noConsult ? (
-        <div className="flex flex-col gap-2 rounded-(--radius-widget) border border-dashed border-(--widget-care-border)/45 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
+        <div className="flex flex-col gap-2 rounded-(--radius-widget) border border-dashed border-(--border-default) px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <TriangleAlert
               strokeWidth={1.5}
               aria-hidden
               className="size-4 shrink-0 text-(--text-subtle)"
             />
-            <p className="min-w-0 text-[13px] leading-[1.4] text-(--text-muted)">
+            <p className="min-w-0 text-[15px] leading-snug text-(--text-muted)">
               No care plan yet — this fills in after your first consultation.
             </p>
           </div>
           <Link
             href="/patient/health"
-            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-(--text-heading) transition-colors hover:text-(--text-link-hover)"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-(--text-link) transition-colors hover:text-(--text-link-hover)"
           >
             Health record
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
       ) : awaitingRelease ? (
-        <div className="flex flex-col gap-2 rounded-(--radius-widget) border border-dashed border-(--widget-care-border)/45 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
-          <p className="min-w-0 flex-1 text-[13px] leading-[1.4] text-(--text-muted)">
+        <div className="flex flex-col gap-2 rounded-(--radius-widget) border border-dashed border-(--border-default) px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5">
+          <p className="min-w-0 flex-1 text-[15px] leading-snug text-(--text-muted)">
             Your doctor hasn&apos;t published guidance for your last visit yet.
           </p>
           <Link
             href={`/patient/booking/getBooking/${encodeURIComponent(booking!.bookingId)}`}
-            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-(--text-heading) transition-colors hover:text-(--text-link-hover)"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-(--text-link) transition-colors hover:text-(--text-link-hover)"
           >
             Open consultation
             <ArrowRight className="size-3.5" />
@@ -119,12 +119,12 @@ export function CarePlanPanel({ booking }: { booking?: BookingListItem }) {
       ) : education ? (
         <div className="flex flex-1 flex-col gap-3 min-w-0">
           <div className="min-w-0">
-            <p className="text-[12px] font-semibold text-(--widget-care-fg)/80">
+            <p className="text-[14px] font-medium text-(--text-muted)">
               From {doctorLabel}
               {" · "}
               {formatReleasedAt(education.releasedAt)}
             </p>
-            <p className="mt-0.5 text-[14.5px] leading-[1.3] font-bold text-(--text-heading) break-words">
+            <p className="mt-0.5 text-[16px] leading-snug font-semibold text-(--text-heading) break-words">
               {education.payload.title}
             </p>
           </div>
@@ -134,11 +134,11 @@ export function CarePlanPanel({ booking }: { booking?: BookingListItem }) {
               {headings.map((heading) => (
                 <li
                   key={heading}
-                  className="flex items-start gap-1.5 text-[13px] leading-[1.4] text-(--text-body)"
+                  className="flex items-start gap-2 text-[15px] leading-snug text-(--text-body)"
                 >
                   <span
                     aria-hidden
-                    className="mt-1.5 size-1 shrink-0 rounded-full bg-(--text-subtle)"
+                    className="mt-2 size-1.5 shrink-0 rounded-full bg-(--widget-care-border)"
                   />
                   {heading}
                 </li>
@@ -147,16 +147,16 @@ export function CarePlanPanel({ booking }: { booking?: BookingListItem }) {
           ) : null}
 
           {education.payload.warningSigns.length > 0 ? (
-            <div className="rounded-(--radius-md) border border-(--danger-border)/40 bg-(--danger-bg) px-3 py-2.5">
-              <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-(--danger-fg)">
-                <TriangleAlert className="size-3.5 shrink-0" />
+            <div className="border-t border-(--border-subtle) pt-3">
+              <p className="flex items-center gap-1.5 text-[15px] font-semibold text-(--danger-fg)">
+                <TriangleAlert className="size-4 shrink-0" aria-hidden />
                 See a doctor urgently if:
               </p>
-              <ul className="mt-1 flex flex-col gap-0.5">
+              <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-6 marker:text-(--danger-fg)">
                 {education.payload.warningSigns.slice(0, 3).map((sign) => (
                   <li
                     key={sign}
-                    className="text-[12.5px] leading-[1.4] text-(--danger-fg)"
+                    className="text-[15px] leading-snug text-(--text-body)"
                   >
                     {sign}
                   </li>
@@ -167,7 +167,7 @@ export function CarePlanPanel({ booking }: { booking?: BookingListItem }) {
 
           <Link
             href={`/patient/booking/getBooking/${encodeURIComponent(booking!.bookingId)}`}
-            className="mt-auto inline-flex items-center gap-1 pt-1 text-[13px] font-semibold text-(--widget-care-fg) hover:underline"
+            className="mt-auto inline-flex min-h-11 items-center gap-1 self-start text-[15px] font-semibold text-(--text-link) hover:text-(--text-link-hover) hover:underline"
           >
             Read full care plan
             <ArrowRight className="size-3.5" />

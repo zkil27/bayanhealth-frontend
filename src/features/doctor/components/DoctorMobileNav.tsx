@@ -51,7 +51,7 @@ export function DoctorMobileNav() {
         {/* The visible surface lives on a child so Safari doesn't tint its toolbar from the fixed element. */}
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full border border-(--border-subtle) bg-(--surface-raised) shadow-(--shadow-md)"
+          className="absolute inset-0 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-raised) shadow-(--shadow-float)"
         />
         <div className="relative flex h-full items-center gap-1 p-1">
           {navItems.map((item) => {
@@ -66,10 +66,10 @@ export function DoctorMobileNav() {
                 title={item.title}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group/tab flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 transition-colors duration-(--dur-fast)",
+                  "group/tab flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-(--radius-card) px-1 transition-colors duration-(--dur-fast)",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
                   active
-                    ? "bg-(--surface-accent-soft) text-(--action-primary)"
+                    ? "bg-(--surface-accent-soft) text-(--status-available-fg)"
                     : "text-(--text-muted) hover:bg-(--surface-canvas) hover:text-(--text-heading)",
                 )}
               >
@@ -78,7 +78,7 @@ export function DoctorMobileNav() {
                   {count > 0 ? (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-(--action-primary) px-1 text-[10px] leading-none font-bold text-(--text-on-brand) tabular-nums ring-2 ring-(--surface-raised)"
+                      className="absolute -top-1.5 -right-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-(--action-primary) px-1 text-[12px] leading-none font-bold text-(--text-on-brand) tabular-nums ring-2 ring-(--surface-raised)"
                     >
                       {count > 9 ? "9+" : count}
                     </span>
@@ -129,16 +129,16 @@ function LiveEncounterReturn() {
     <Link
       href={href}
       data-slot="live-encounter-return"
-      className="pointer-events-auto flex h-14 items-center gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-brand) px-4 text-(--text-on-brand) shadow-(--shadow-md) transition-colors hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+      className="pointer-events-auto flex h-14 items-center gap-3 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-brand) px-4 text-(--text-on-brand) shadow-(--shadow-float) transition-colors hover:bg-(--navy-800) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
       <Video className="size-5 shrink-0 text-(--teal-300)" aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[11px] leading-tight font-semibold text-(--teal-300)">
+        <span className="text-[12px] leading-tight font-semibold text-(--teal-300)">
           {item.isInProgress ? "In consult" : "Accepted · ready to start"}
         </span>
         <span className="truncate text-sm leading-tight font-bold">{item.name}</span>
       </span>
-      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-(--teal-500) px-3.5 text-xs font-bold text-(--surface-brand)">
+      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-(--radius-control) bg-(--teal-300) px-3.5 text-[13px] font-semibold text-(--navy-900)">
         {item.isInProgress ? "Return" : "Open room"}
         <ArrowRight className="size-3.5" aria-hidden="true" />
       </span>

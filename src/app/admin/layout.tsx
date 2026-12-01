@@ -31,7 +31,7 @@ export default function AdminLayout({
       }
     >
       <AdminSidebar />
-      <SidebarInset className="bg-(--surface-page)">
+      <SidebarInset className="bg-(--surface-canvas)">
         {/*
           The sidebar collapses to an off-canvas sheet on mobile, so it needs a
           trigger that lives outside it; on desktop the same control collapses

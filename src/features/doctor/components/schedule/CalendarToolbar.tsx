@@ -45,7 +45,7 @@ export function CalendarToolbar({
     <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:justify-between">
       {/* Tier 1 on mobile: Title + View Switcher | Left cluster on desktop */}
       <div className="flex items-center justify-between gap-3 sm:justify-start">
-        <h1 className="font-display text-xl font-bold tracking-tight text-(--text-heading) sm:text-2xl shrink-0">
+        <h1 className="shrink-0 text-xl font-bold tracking-tight text-(--text-heading) sm:text-2xl">
           Your Calendar
         </h1>
 
@@ -54,7 +54,7 @@ export function CalendarToolbar({
           <div
             role="group"
             aria-label="Calendar view"
-            className="flex items-center gap-0.5 rounded-full border border-(--border-subtle) bg-(--surface-warm-soft)/60 p-0.5"
+            className="flex items-center gap-0.5 rounded-(--radius-control-lg) bg-muted p-1"
           >
             {CALENDAR_VIEWS.map((option) => (
               <button
@@ -64,9 +64,9 @@ export function CalendarToolbar({
                 aria-pressed={view === option}
                 title={`${VIEW_LABELS[option]} view (${VIEW_KEYS[option]})`}
                 className={cn(
-                  "h-8 rounded-full px-2.5 text-xs font-bold transition-all",
+                  "h-10 rounded-(--radius-control) px-3 text-[13px] font-semibold transition-colors",
                   view === option
-                    ? "bg-(--surface-card) text-(--text-heading) shadow-xs"
+                    ? "bg-(--surface-card) text-(--text-heading) shadow-(--shadow-card)"
                     : "text-(--text-muted) hover:text-(--text-heading)",
                 )}
               >
@@ -85,19 +85,19 @@ export function CalendarToolbar({
               type="button"
               onClick={onToday}
               title="Jump to today (T)"
-              className="h-8 rounded-full border border-(--border-subtle) bg-(--surface-card) px-3 text-xs font-bold text-(--text-heading) shadow-xs transition-colors hover:bg-(--surface-warm-soft) active:scale-95 sm:h-8.5 sm:px-3.5"
+              className="h-11 rounded-(--radius-control) border border-(--border-default) bg-(--surface-card) px-3 text-[13px] font-semibold text-(--text-heading) transition-colors hover:bg-muted md:h-9"
             >
               Today
             </button>
           ) : null}
 
-          <div className="flex items-center rounded-full border border-(--border-subtle) bg-(--surface-card) p-0.5 shadow-xs">
+          <div className="flex items-center gap-0.5 rounded-(--radius-control) border border-(--border-default) bg-(--surface-card) p-0.5">
             <button
               type="button"
               onClick={() => onStep(-1)}
               aria-label={`Previous ${stepLabel}`}
               title={`Previous ${stepLabel} (←)`}
-              className="flex size-7 items-center justify-center rounded-full text-(--text-heading) transition-colors hover:bg-(--surface-warm-soft) sm:size-7.5"
+              className="flex size-10 items-center justify-center rounded-(--radius-md) text-(--text-heading) transition-colors hover:bg-muted md:size-8"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -106,7 +106,7 @@ export function CalendarToolbar({
               onClick={() => onStep(1)}
               aria-label={`Next ${stepLabel}`}
               title={`Next ${stepLabel} (→)`}
-              className="flex size-7 items-center justify-center rounded-full text-(--text-heading) transition-colors hover:bg-(--surface-warm-soft) sm:size-7.5"
+              className="flex size-10 items-center justify-center rounded-(--radius-md) text-(--text-heading) transition-colors hover:bg-muted md:size-8"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -115,7 +115,7 @@ export function CalendarToolbar({
 
         <span
           data-slot="schedule-week-label"
-          className="text-sm font-bold text-(--text-heading) sm:text-base md:text-lg truncate"
+          className="min-w-0 text-sm leading-tight font-semibold text-(--text-heading) tabular-nums sm:truncate sm:text-base"
         >
           {rangeLabel}
         </span>
@@ -126,7 +126,7 @@ export function CalendarToolbar({
         <div
           role="group"
           aria-label="Calendar view"
-          className="flex items-center gap-0.5 rounded-full border border-(--border-subtle) bg-(--surface-warm-soft)/60 p-1"
+          className="flex items-center gap-0.5 rounded-(--radius-control-lg) bg-muted p-1"
         >
           {CALENDAR_VIEWS.map((option) => (
             <button
@@ -136,9 +136,9 @@ export function CalendarToolbar({
               aria-pressed={view === option}
               title={`${VIEW_LABELS[option]} view (${VIEW_KEYS[option]})`}
               className={cn(
-                "h-8.5 rounded-full px-3.5 text-xs font-bold transition-all sm:text-sm",
+                "h-8 rounded-(--radius-control) px-3.5 text-sm font-semibold transition-colors",
                 view === option
-                  ? "bg-(--surface-card) text-(--text-heading) shadow-xs"
+                  ? "bg-(--surface-card) text-(--text-heading) shadow-(--shadow-card)"
                   : "text-(--text-muted) hover:text-(--text-heading)",
               )}
             >

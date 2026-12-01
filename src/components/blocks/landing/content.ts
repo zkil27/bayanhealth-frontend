@@ -135,6 +135,15 @@ export const WAITLIST_CTA = {
 } as const;
 
 /**
+ * The returning-user path. Shown as an outline button beside the waitlist
+ * button (header) and above it (phone menu), never as a second solid CTA.
+ */
+export const SIGN_IN_CTA = {
+  label: "Sign in",
+  href: "/signIn",
+} as const;
+
+/**
  * Header navigation.
  *
  * The Med Hub route and Case Studies (which has no page yet, so it points at
@@ -168,9 +177,9 @@ export const HERO_CONTENT = {
    * `imageAlt` describes the set for assistive technology.
    */
   images: [
-    "/landing/consult.png",
-    "/landing/call-center.png",
-    "/landing/elderly-2.png",
+    "/landing/consult.webp",
+    "/landing/call-center.webp",
+    "/landing/elderly-2.webp",
   ],
   imageAlt:
     "Filipino patients and clinicians connecting through a BayanHealth consultation.",
@@ -200,7 +209,7 @@ export const AUDIENCES: AudienceCard[] = [
     cta: { label: "Start a consultation", href: CONSULT_HREF },
     ctaVariant: "primary",
     trackIds: ["general-consultation", "specialist-referral"],
-    imageSrc: "/landing/family.png",
+    imageSrc: "/landing/family.webp",
     imageAlt: "A Filipino family at home together during a video consultation.",
     accent: "green",
   },
@@ -215,7 +224,7 @@ export const AUDIENCES: AudienceCard[] = [
     cta: { label: "Open the Med Hub", href: MEDICAL_HUB_HREF },
     ctaVariant: "secondary",
     trackIds: ["clinical-guidelines"],
-    imageSrc: "/landing/consult-2.jpg",
+    imageSrc: "/landing/consult-2.webp",
     imageAlt: "A clinician reviewing guidance before a consultation.",
     accent: "blue",
   },
@@ -506,19 +515,19 @@ export const DOCTORS: Doctor[] = [
     name: "Dr. Marco Paolo Perpetua",
     credential: "General Physician",
     bio: "Founder & Lead Physician · Advocate for accessible, tech-enabled care",
-    imageSrc: "/landing/doc-marco.png",
+    imageSrc: "/landing/doc-marco.webp",
   },
   {
     name: "Dr. Kenneth Jed Robenta",
     credential: "General Physician",
     bio: "Medical educator and health advocate on digital platforms",
-    imageSrc: "/landing/doc-jed.png",
+    imageSrc: "/landing/doc-jed.webp",
   },
   {
     name: "Dr. Florenz Gabriel Perpetua",
     credential: "General Physician",
     bio: "Cum Laude · Top Intern · Leadership in Training Awardee",
-    imageSrc: "/landing/doc-gabriel.png",
+    imageSrc: "/landing/doc-gabriel.webp",
   },
 ];
 
@@ -532,7 +541,7 @@ export interface FaqItem {
 export const FAQ_CONTENT = {
   heading: "Common questions",
   subheading: "Quick answers before you start.",
-  imageSrc: "/landing/consult-3.jpg",
+  imageSrc: "/landing/consult-3.webp",
   imageAlt: "A patient on a BayanHealth telehealth consultation.",
 } as const;
 

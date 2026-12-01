@@ -46,7 +46,7 @@ export function ServiceRequestSection({
   if (!ServiceComponent) {
     console.error(`Unknown service type: ${serviceType}`);
     return (
-      <div className="text-red-500">
+      <div className="text-(--danger-fg)">
         Error: Unknown service type {"{serviceType}"}
       </div>
     );
@@ -163,7 +163,7 @@ export function ReadOnlyServiceRequestSection({
       </div>
 
       {serviceType === "fit-for-travel" && data.type === "fit-for-travel" && (
-        <div className="mt-4 rounded-lg bg-blue-50/70 p-4">
+        <div className="mt-4 border-t border-(--border-subtle) pt-4">
           <h4 className="text-sm font-semibold text-foreground">
             Travel Requirements
           </h4>
@@ -185,7 +185,7 @@ export function ReadOnlyServiceRequestSection({
       )}
 
       {serviceType === "sick-leave" && data.type === "sick-leave" && (
-        <div className="mt-4 rounded-lg bg-amber-50/70 p-4">
+        <div className="mt-4 border-t border-(--border-subtle) pt-4">
           <h4 className="text-sm font-semibold text-foreground">
             Sick Leave Details
           </h4>
@@ -207,7 +207,7 @@ export function ReadOnlyServiceRequestSection({
       )}
 
       {serviceType === "fit-for-climb" && data.type === "fit-for-climb" && (
-        <div className="mt-4 rounded-lg bg-emerald-50/70 p-4">
+        <div className="mt-4 border-t border-(--border-subtle) pt-4">
           <h4 className="text-sm font-semibold text-foreground">Climb Details</h4>
           <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
             <div>

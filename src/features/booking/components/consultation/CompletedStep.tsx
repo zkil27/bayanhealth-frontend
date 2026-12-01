@@ -77,9 +77,9 @@ export function CompletedStep({ booking }: { booking: Booking }) {
           // this page is the one place it is surfaced at all.
           <div
             data-slot="decline-reason"
-            className="mt-3 rounded-[12px] bg-(--surface-warm) p-3 text-[14px] text-(--text-body)"
+            className="mt-3 border-t border-(--border-subtle) pt-3 text-[16px] text-(--text-body)"
           >
-            <p className="mb-1 text-xs font-semibold text-(--text-muted)">
+            <p className="mb-1 text-[14px] font-semibold text-(--text-muted)">
               Note from your doctor
             </p>
             <p className="whitespace-pre-wrap">{booking.declineReason}</p>
@@ -120,7 +120,7 @@ export function CompletedStep({ booking }: { booking: Booking }) {
           to.
         </p>
 
-        <div className="mt-3.5 flex items-start gap-2.5 rounded-[12px] border border-(--teal-200) bg-(--teal-100) px-3 py-2.5 text-[15px] text-(--text-muted)">
+        <div className="mt-3.5 flex items-start gap-2.5 rounded-(--radius-widget) border border-(--status-available-fg)/20 bg-(--surface-accent-soft) px-3.5 py-3 text-[15px] text-(--text-body)">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-(--teal-800)" />
           <p>
             {heldAmount ? (

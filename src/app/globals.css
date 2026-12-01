@@ -90,22 +90,30 @@
   --shadow-2xl: var(--shadow-2xl);
 }
 
+/*
+  Overhaul 2026-11-28 (DESIGN.md): the shadcn contract now reads the brand
+  tokens instead of approximating them, so a `Button variant="default"` and a
+  brand CTA are the same teal. `--primary` was the bright #18a58c with a
+  dark-navy label (a second CTA dialect); it is now the AA-safe action teal
+  (#13846f) with a white label, 4.61:1. Cards are pure white; muted/accent
+  are cool neutrals that sit on the signed-in canvas.
+*/
 :root {
 --background: oklch(100% 0.00011 271.152);
 --foreground: oklch(0.39 0.09 243.70);
---card: oklch(0.99 0.00 84.40);
+--card: var(--surface-card);
 --card-foreground: oklch(0.39 0.09 243.70);
---popover: oklch(0.99 0.00 84.40);
+--popover: var(--surface-card);
 --popover-foreground: oklch(0.39 0.09 243.70);
 
-  --primary: oklch(0.6488 0.1193 176.7194);
-  --primary-foreground: oklch(0.2944 0.0733 244.4494);
+  --primary: var(--action-primary);
+  --primary-foreground: var(--action-primary-text);
   --secondary: oklch(0.3901 0.0897 243.5902);
   --secondary-foreground: oklch(1.0000 0 0);
 
-  --muted: oklch(0.9593 0.0062 75.4063);
+  --muted: var(--ink-100);
   --muted-foreground: oklch(0.5188 0.0453 243.1111);
-  --accent: oklch(0.9526 0.0058 84.5665);
+  --accent: var(--ink-100);
   --accent-foreground: oklch(0.2944 0.0733 244.4494);
 
   --destructive: oklch(0.5298 0.1995 27.9010);
@@ -197,11 +205,11 @@
 }
 
 .dark {
---background: oklch(0.17 0.02 248.73);
+--background: var(--surface-canvas);
 --foreground: oklch(0.93 0.01 255.51);
---card: oklch(0.23 0.02 254.89);
+--card: var(--surface-card);
 --card-foreground: oklch(0.93 0.01 255.51);
---popover: oklch(0.23 0.02 254.89);
+--popover: var(--surface-raised);
 --popover-foreground: oklch(0.93 0.01 255.51);
 --primary: oklch(0.53 0.09 175.87);
 --primary-foreground: oklch(0.97 0.02 95.92);

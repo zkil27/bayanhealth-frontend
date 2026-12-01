@@ -24,7 +24,7 @@ export function DoctorProfileLink({
       href={`/patient/booking/doctor/${encodeURIComponent(doctorId)}`}
       data-slot="doctor-profile-link"
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-(--text-link) hover:text-(--text-link-hover)",
+        "inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-(--text-link) hover:text-(--text-link-hover)",
         className,
       )}
     >

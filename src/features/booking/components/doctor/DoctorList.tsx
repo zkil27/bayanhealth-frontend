@@ -43,7 +43,7 @@ export function DoctorList({
   const allDoctors = [...recommendedDoctors, ...doctors];
 
   return (
-    <div className="flex w-full flex-col gap-3 px-4">
+    <div className="flex w-full flex-col gap-3">
       {inBookingPage && (
         <div className="flex items-center justify-between">
           <h2 className="text-[16px] font-bold tracking-[-0.01em] text-(--text-heading)">
@@ -51,7 +51,7 @@ export function DoctorList({
           </h2>
           <Link
             href="/patient/booking/search"
-            className="flex items-center gap-1 text-[13.5px] font-semibold text-(--text-heading) hover:text-(--text-link-hover)"
+            className="inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-(--text-heading) hover:text-(--text-link-hover)"
           >
             See all
             <ArrowRight className="size-3.5" />
@@ -80,12 +80,12 @@ export function DoctorList({
                     {doctor.name}
                   </h3>
                   {doctor.specialty ? (
-                    <p className="flex items-center gap-1 text-[13.5px] font-medium text-(--text-muted)">
-                      <Stethoscope className="size-3.5 shrink-0" />
+                    <p className="flex items-center gap-1 text-[15px] font-medium text-(--text-muted)">
+                      <Stethoscope className="size-4 shrink-0" aria-hidden />
                       {doctor.specialty}
                     </p>
                   ) : (
-                    <p className="text-[13.5px] text-(--text-subtle) italic">
+                    <p className="text-[15px] text-(--text-subtle)">
                       Specialty not listed
                     </p>
                   )}
@@ -93,8 +93,8 @@ export function DoctorList({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-1.5 text-[13.5px] font-medium text-(--text-body)">
-                  <CalendarClock className="size-3.5 shrink-0 text-(--text-muted)" />
+                <div className="flex items-center gap-1.5 text-[15px] font-medium text-(--text-body)">
+                  <CalendarClock className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
                   <span>
                     {doctor.nextAvailable
                       ? `Next available: ${doctor.nextAvailable}`
@@ -106,7 +106,7 @@ export function DoctorList({
                     {slots.slice(0, 4).map((slot) => (
                       <span
                         key={slot}
-                        className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-2 py-0.5 text-[12px] font-semibold text-(--status-available-fg)"
+                        className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-2.5 py-0.5 text-[13px] font-semibold tabular-nums text-(--status-available-fg)"
                       >
                         {slot}
                       </span>
@@ -124,7 +124,7 @@ export function DoctorList({
               */}
               <Link
                 href={`/patient/booking/doctor/${encodeURIComponent(doctor.doctorId)}`}
-                className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-pill) bg-(--action-primary) px-4 text-[15px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+                className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-(--radius-control-lg) bg-(--action-primary) px-5 text-[16px] font-semibold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover) active:bg-(--action-primary-active) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
                 {hasAvailability ? "Book appointment" : "View available slots"}
                 <ArrowRight className="size-4" />
@@ -138,7 +138,7 @@ export function DoctorList({
               {!hasAvailability ? (
                 <Link
                   href="/patient/booking/createBooking?mode=on-demand"
-                  className="inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold text-(--status-available-fg) hover:text-(--text-link-hover)"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-(--status-available-fg) hover:text-(--text-link-hover)"
                 >
                   Consult now on-demand instead
                   <ArrowRight className="size-3.5" />

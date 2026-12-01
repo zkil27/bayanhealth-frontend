@@ -37,7 +37,7 @@ export function PostConsultationSkeleton({ className }: { className?: string }) 
             <section
               key={letter}
               aria-hidden
-              className="rounded-2xl border border-(--border-subtle) bg-(--surface-card)"
+              className="rounded-xl border border-(--border-subtle) bg-(--surface-card)"
             >
               <div className="flex min-h-14 items-center gap-3 px-4 sm:px-5">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-(--surface-brand-soft) text-sm font-bold text-(--navy-700) dark:text-(--navy-300)">
@@ -57,7 +57,7 @@ export function PostConsultationSkeleton({ className }: { className?: string }) 
         </main>
 
         <aside className="hidden min-w-0 lg:block">
-          <div className="flex flex-col gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-4">
             <Skeleton className="h-4 w-28 rounded" />
             <Skeleton className="h-16 w-full rounded-xl" />
             <Skeleton className="h-24 w-full rounded-xl" />

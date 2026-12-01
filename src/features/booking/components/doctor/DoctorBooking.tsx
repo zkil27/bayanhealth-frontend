@@ -137,7 +137,7 @@ export function DoctorBookingPage({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mx-auto flex w-full max-w-2xl flex-col gap-y-1 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 md:px-8 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-none lg:pb-8"
+          className="mx-auto flex w-full max-w-3xl flex-col gap-y-1 pt-4 pb-6 sm:px-6 lg:px-8 lg:pb-10"
         >
 
         <div className="flex w-full flex-col items-center justify-center gap-4 p-4">
@@ -222,7 +222,7 @@ export function DoctorBookingPage({
                         noTimesMessage="This doctor has no published times for this date. Pick another date or doctor, or request a consultation without a preferred time."
                       />
                       {fieldState.error && (
-                        <p className="mt-1 text-xs text-destructive">
+                        <p className="mt-1 text-[14px] text-destructive">
                           {fieldState.error.message}
                         </p>
                       )}
@@ -244,7 +244,7 @@ export function DoctorBookingPage({
             <AppButton
               type="submit"
               disabled={!isValid || isCreating}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-control-lg) bg-primary px-4 py-2.5 text-[16px] font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Ticket className="h-4 w-4" />
               {isCreating ? "Creating Booking..." : "Book Appointment"}

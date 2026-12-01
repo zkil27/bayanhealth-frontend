@@ -98,49 +98,47 @@ export function DoctorCommandBar() {
     <header
       data-slot="doctor-command-bar"
       aria-label="Doctor Command Center"
-      className="flex flex-col gap-4 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-float) lg:p-5"
+      className="flex flex-col gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)"
     >
       {/* Top Row: Identity + Master Duty Switch + Notifications */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Clinician Identity */}
-        <div className="flex items-center gap-3.5">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/doctor/profile"
             aria-label="Open your profile"
-            className="group relative flex size-12 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) text-sm font-bold text-(--text-on-brand) shadow-sm ring-2 ring-(--surface-page) transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) text-sm font-bold text-(--text-on-brand) transition-colors hover:bg-(--navy-800) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {initialsOf(name, "Dr")}
           </Link>
 
-          <div className="flex min-w-0 flex-col">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold tracking-wider text-(--status-available-fg) uppercase">
-                Hello,
-              </span>
-              <span className="text-[11px] font-medium text-(--text-subtle)">
-                {todayLabel ?? " "}
-              </span>
-            </div>
-            <h1 className="truncate text-base font-bold text-(--text-heading) md:text-lg">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="truncate text-lg leading-tight font-bold text-(--text-heading)">
               {isProfileLoading ? (
-                <span className="inline-block h-5 w-32 animate-pulse rounded bg-(--surface-warm)" />
+                <span className="inline-block h-5 w-32 animate-pulse rounded-(--radius-md) bg-muted" />
               ) : (
                 `Dr. ${name.replace(/^dr\.?\s*/i, "")}`
               )}
             </h1>
-            <div className="flex items-center gap-2 text-xs text-(--text-muted)">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-(--text-muted)">
               {specialty ? (
                 <span className="flex items-center gap-1 font-medium">
-                  <Stethoscope className="size-3 text-(--text-subtle)" aria-hidden />
+                  <Stethoscope className="size-3.5 text-(--text-subtle)" aria-hidden />
                   {specialty}
                 </span>
               ) : null}
+              {specialty && todayLabel ? (
+                <span aria-hidden className="text-(--text-subtle)">
+                  ·
+                </span>
+              ) : null}
+              <span className="tabular-nums">{todayLabel ?? " "}</span>
               {/* Phones reach Profile from the avatar and the bottom nav; a 16px-tall text link here was a second, untappable door. */}
               <Link
                 href="/doctor/profile"
-                className="hidden items-center gap-1 font-semibold text-(--status-available-fg) hover:underline md:inline-flex"
+                className="hidden items-center gap-1 font-semibold text-(--text-link) hover:underline md:inline-flex"
               >
-                Profile <ArrowRight className="size-3" aria-hidden />
+                Profile <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>
           </div>
@@ -148,18 +146,18 @@ export function DoctorCommandBar() {
 
         {/* Duty Status Capsule & Quick Actions */}
         {/* Full width on phones: the duty switch is the most consequential control on the screen, not a corner chip. */}
-        <div className="flex w-full items-center gap-3 md:w-auto md:flex-wrap md:self-auto">
+        <div className="flex w-full items-center gap-2 md:w-auto">
           {/* Master Duty Switch Capsule */}
           <div
             className={cn(
-              "flex min-h-14 flex-1 items-center justify-between gap-3 rounded-2xl border px-3.5 py-2 transition-colors md:min-h-0 md:flex-none md:justify-start",
+              "flex min-h-14 flex-1 items-center justify-between gap-4 rounded-(--radius-control-lg) border px-3.5 py-2 transition-colors md:min-h-11 md:flex-none md:justify-start",
               isOnDuty
                 ? "border-(--status-available-fg)/30 bg-(--status-available-bg)"
-                : "border-(--border-subtle) bg-(--surface-warm)",
+                : "border-(--border-default) bg-(--surface-card)",
             )}
           >
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase">
+              <div className="flex items-center gap-1.5 text-sm font-semibold">
                 <span
                   aria-hidden
                   className={cn(
@@ -167,11 +165,11 @@ export function DoctorCommandBar() {
                     isOnDuty ? "bg-(--status-available-fg)" : "bg-(--gray-fg)",
                   )}
                 />
-                <span className={isOnDuty ? "text-(--status-available-fg)" : "text-(--text-muted)"}>
+                <span className={isOnDuty ? "text-(--status-available-fg)" : "text-(--text-heading)"}>
                   {isOnDuty ? "On-duty" : "Offline"}
                 </span>
               </div>
-              <span className="text-[11px] text-(--text-subtle)">
+              <span className="text-xs text-(--text-muted)">
                 {isOnDuty ? "Accepting walk-ins" : "Walk-ins paused"}
               </span>
             </div>
@@ -200,35 +198,42 @@ export function DoctorCommandBar() {
           </div>
 
           {/* Notification Center */}
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) md:size-10 text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) [&_svg]:size-4.5">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) md:size-11 [&_svg]:size-4.5">
             <DoctorNotification />
           </div>
         </div>
       </div>
 
       {/* Bottom Row: Shift Overview Metrics Ribbon */}
-      <dl className="grid grid-cols-2 gap-3 border-t border-(--border-subtle) pt-3 sm:grid-cols-4 md:gap-4">
+      <dl
+        data-slot="doctor-shift-metrics"
+        className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-(--border-subtle) pt-3 sm:grid-cols-4"
+      >
         <StatCell label="Completed today" loading={isShiftLoading}>
-          <NumberTicker value={completedToday} className="font-display" />
+          <NumberTicker value={completedToday} />
         </StatCell>
         <StatCell
           label="Live queue"
           loading={isShiftLoading}
           tone={totalActive > 0 ? "brand" : "default"}
         >
-          <NumberTicker value={totalActive} className="font-display" />
+          <NumberTicker value={totalActive} />
         </StatCell>
         <StatCell label="Next appointment" loading={isShiftLoading} small={!metrics.nextAppointment}>
           {nextAppointmentLabel}
         </StatCell>
         <StatCell label="Pending payout" loading={isShiftLoading}>
-          <NumberTicker value={metrics.pendingPayout} prefix="₱" className="font-display" />
+          <NumberTicker value={metrics.pendingPayout} prefix="₱" />
         </StatCell>
       </dl>
     </header>
   );
 }
 
+/**
+ * One cell of the metrics ribbon: a 12px label over an 18–20px tabular value.
+ * No box per cell; on `sm` and up a 1px rule separates the four columns.
+ */
 function StatCell({
   label,
   children,
@@ -243,20 +248,18 @@ function StatCell({
   small?: boolean;
 }) {
   return (
-    <div className="flex min-h-[68px] flex-col justify-between rounded-xl border border-(--border-subtle)/60 bg-(--surface-warm)/30 p-2.5 transition-colors sm:p-3">
-      <dt className="text-[10px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
-        {label}
-      </dt>
+    <div className="flex min-w-0 flex-col gap-1 sm:border-l sm:border-(--border-subtle) sm:pl-4 sm:first:border-l-0 sm:first:pl-0">
+      <dt className="text-xs font-medium text-(--text-muted)">{label}</dt>
       {loading ? (
-        <dd aria-hidden className="mt-1 h-6 w-12 animate-pulse rounded bg-(--surface-warm)" />
+        <dd aria-hidden className="h-6 w-12 animate-pulse rounded-(--radius-md) bg-muted" />
       ) : (
         <dd
           className={cn(
-            "mt-1 flex items-center tracking-tight",
+            "flex min-h-6 items-center tabular-nums",
             small
-              ? "text-sm font-semibold text-(--text-muted) leading-tight"
+              ? "text-sm font-semibold text-(--text-muted)"
               : cn(
-                  "text-lg font-black md:text-xl leading-none font-display",
+                  "text-lg leading-none font-bold md:text-xl",
                   tone === "brand" ? "text-(--status-available-fg)" : "text-(--text-heading)",
                 ),
           )}

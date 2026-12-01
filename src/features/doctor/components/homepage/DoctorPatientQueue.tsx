@@ -3,7 +3,7 @@
 import { Illustration } from "@/components/primitives/Illustration";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, RefreshCw, UserRoundX, Video, X } from "lucide-react";
+import { CheckCircle2, FileText, RefreshCw, UserRoundX, Video, X } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -28,7 +28,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { SectionLabel } from "@/features/patient/components/redesign/primitives";
 import { cn } from "@/lib/utils";
 import { bookingServices } from "@/types/booking.types";
 import { DOCTOR_INTAKE_QUEUE_QUERY_KEY } from "@/features/doctor/hooks/usePatientBoard";
@@ -59,6 +58,7 @@ import { DoctorConsultationAccess } from "./DoctorConsultationAccess";
 import { DoctorDashboardDrawer } from "./DoctorDashboardDrawer";
 import { TriageDetailsModal } from "./TriageDetailsModal";
 import { AcceptConsultModal, type AcceptConsultTarget } from "./AcceptConsultModal";
+import { CARD_HEADER_CLASS, CARD_TITLE_CLASS, RAIL_CARD_CLASS } from "./queueCard";
 import type { patientBoardInfo } from "../../types/bookingBoard.types";
 
 export function serviceLabel(serviceType?: string): string | null {
@@ -102,23 +102,25 @@ export function DoctorPatientQueue() {
   const { profile } = useMyDoctorProfile();
   const isOnDuty = profile?.onDemandAvailable ?? false;
 
+  // One card on the canvas: a header strip, then `divide-y` rows edge to edge.
+  // The old version framed a cream box inside the workstation sheet and then
+  // bordered every row again (card > box > row cards).
   return (
-    <section
-      aria-labelledby="doctor-patient-queue-heading"
-      // The divider separates the queue from the command-center card inside the
-      // desktop sheet; on a flat phone layout it floated as a stray rule.
-      className="flex flex-col gap-3 sm:border-t sm:border-(--border-subtle) sm:pt-4"
-    >
-      <SectionLabel id="doctor-patient-queue-heading">Patient queue</SectionLabel>
+    <section aria-labelledby="doctor-patient-queue-heading" className={RAIL_CARD_CLASS}>
+      <div className={CARD_HEADER_CLASS}>
+        <div className="flex items-center gap-2">
+          <h2 id="doctor-patient-queue-heading" className={CARD_TITLE_CLASS}>
+            Patient queue
+          </h2>
+          {!summary.isLoading && summary.totalActive > 0 ? (
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-(--status-available-bg) px-2 text-xs font-semibold text-(--status-available-fg) tabular-nums">
+              {summary.totalActive}
+            </span>
+          ) : null}
+        </div>
+      </div>
 
-      <div
-        id="doctor-queues"
-        data-slot="operational-queues"
-        // Flat below `sm`: the rows are already bordered, and a third padded
-        // frame inside the workstation sheet left ~210px for row actions on a
-        // 360px phone (and read as a card inside a card).
-        className="scroll-mt-4 rounded-(--radius-canvas) sm:border sm:border-(--border-subtle) sm:bg-(--surface-page)/40 sm:p-4"
-      >
+      <div id="doctor-queues" data-slot="operational-queues" className="scroll-mt-4">
         {summary.isEmpty ? <StandbyPanel isOnDuty={isOnDuty} /> : <UnifiedQueueList />}
       </div>
     </section>
@@ -298,12 +300,16 @@ function UnifiedQueueList() {
 
   if (isLoading) {
     return (
-      <ul className="flex flex-col gap-2" aria-hidden data-slot="unified-queue-loading">
+      <ul
+        className="flex flex-col divide-y divide-(--border-subtle)"
+        aria-hidden
+        data-slot="unified-queue-loading"
+      >
         {[0, 1, 2].map((i) => (
-          <li key={i} className="flex items-center gap-3 rounded-xl border border-(--border-subtle) p-3">
+          <li key={i} className="flex min-h-14 items-center gap-3 px-4 py-2.5">
             <Skeleton className="size-9 rounded-full" />
             <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-8 w-24 rounded-md" />
+            <Skeleton className="h-8 w-24 rounded-(--radius-control)" />
           </li>
         ))}
       </ul>
@@ -319,8 +325,8 @@ function UnifiedQueueList() {
   }
 
   return (
-    <div className="flex flex-col gap-2" data-slot="unified-queue-list">
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col" data-slot="unified-queue-list">
+      <ul className="flex flex-col divide-y divide-(--border-subtle)">
         {visibleRows.map((row) => {
           switch (row.kind) {
             case "ready":
@@ -346,23 +352,27 @@ function UnifiedQueueList() {
         })}
       </ul>
       {hiddenCount > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-11 self-center px-4 text-sm sm:h-7 sm:px-2.5 sm:text-xs"
-          onClick={() => setExpanded(true)}
-        >
-          {hiddenCount} more
-        </Button>
+        <div className="border-t border-(--border-subtle) px-4 py-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-11 w-full sm:h-8"
+            onClick={() => setExpanded(true)}
+          >
+            {hiddenCount} more
+          </Button>
+        </div>
       ) : expanded && rows.length > VISIBLE_CAP ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-11 self-center px-4 text-sm sm:h-7 sm:px-2.5 sm:text-xs"
-          onClick={() => setExpanded(false)}
-        >
-          Show less
-        </Button>
+        <div className="border-t border-(--border-subtle) px-4 py-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-11 w-full sm:h-8"
+            onClick={() => setExpanded(false)}
+          >
+            Show less
+          </Button>
+        </div>
       ) : null}
 
       <TriageDetailsModal
@@ -394,14 +404,22 @@ function UnifiedQueueList() {
   );
 }
 
-/** Colour + label for each row's queue-type badge, matching the earlier per-card tinting. */
+/** Label + tone for each row's queue-type chip. Words, not colour alone. */
 const ROW_BADGE: Record<QueueRow["kind"], { label: string; className: string }> = {
   ready: { label: "Ready in room", className: "bg-(--status-available-bg) text-(--status-available-fg)" },
   pool: { label: "On-Demand", className: "bg-(--status-soon-bg) text-(--status-soon-fg)" },
-  incoming: { label: "Scheduled booking", className: "bg-(--surface-brand)/10 text-(--surface-brand)" },
+  incoming: { label: "Scheduled booking", className: "bg-(--surface-brand-soft) text-(--text-heading)" },
 };
 
-/** Shared row shell — one slim bordered row per patient, regardless of source. */
+/**
+ * Shared row shell — one row per patient inside the queue card, separated by
+ * the list's `divide-y` rule rather than a border per row.
+ *
+ * Columns, left to right: patient (name, queue-type chip, chart chip, and the
+ * service on the line below) and labelled actions, right-aligned. Below `sm`
+ * the row stacks: patient on top, then a full-width strip of 48px buttons
+ * that share the width.
+ */
 function QueueRowShell({
   avatarSrc,
   initials,
@@ -425,29 +443,25 @@ function QueueRowShell({
   meta?: React.ReactNode;
 }) {
   const tone = ROW_BADGE[badge];
-  // Below `sm` the row stacks: patient on top, actions in a full-width strip
-  // beneath it with 44px buttons that share the width and wrap to their own
-  // line when the labels don't fit side by side. The desktop's slim
-  // single-line row put three 28px buttons beside a truncated name, too small
-  // and too close together to hit reliably one-handed on a phone.
   return (
     <li
       data-slot={dataSlot}
       data-queue-type={queueType}
-      className="flex flex-col items-stretch gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col items-stretch gap-2.5 px-4 py-3 sm:min-h-14 sm:flex-row sm:items-center sm:gap-4 sm:py-2"
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar className="size-10 shrink-0 sm:size-9">
           {avatarSrc ? <AvatarImage src={avatarSrc} /> : null}
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
-        {/* Phone sizes are read at arm's length while walking; desktop keeps its dense 13 / 11.5px. */}
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="truncate text-[15px] font-bold text-(--text-heading) sm:text-[13px]">{name}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[15px] font-semibold text-(--text-heading) sm:text-sm">
+              {name}
+            </span>
             <span
               className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap sm:text-[10px]",
+                "shrink-0 rounded-full px-2 py-px text-xs font-semibold whitespace-nowrap",
                 tone.className,
               )}
             >
@@ -455,10 +469,11 @@ function QueueRowShell({
             </span>
             {meta}
           </div>
-          <p className="truncate text-[13px] text-(--text-muted) sm:text-[11.5px]">{subtitle}</p>
+          <p className="truncate text-sm text-(--text-muted) sm:text-[13px]">{subtitle}</p>
         </div>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 *:data-[slot=button]:h-11 *:data-[slot=button]:flex-auto *:data-[slot=button]:text-sm sm:flex-nowrap sm:gap-1.5 sm:*:data-[slot=button]:h-7 sm:*:data-[slot=button]:flex-none sm:*:data-[slot=button]:text-[0.8rem]">
+
+      <div className="flex shrink-0 flex-wrap items-start gap-2 *:data-[slot=button]:h-12 *:data-[slot=button]:flex-auto *:data-[slot=button]:text-sm sm:flex-nowrap sm:items-center sm:justify-end sm:gap-1.5 sm:*:data-[slot=button]:h-8 sm:*:data-[slot=button]:flex-none">
         {action}
       </div>
     </li>
@@ -490,12 +505,13 @@ function ReadyQueueRow({ item }: { item: ReadyToStartItem }) {
             size="sm"
             onClick={() => void startConsultation.start(item.bookingId)}
             disabled={startConsultation.status === "starting"}
+            className="min-w-20"
           >
             {startConsultation.status === "starting" ? (
               <Spinner className="size-3.5" />
             ) : (
               <>
-                <Video className="mr-1.5 size-3.5" />
+                <Video className="size-3.5" aria-hidden />
                 {item.isInProgress ? "Rejoin" : "Start"}
               </>
             )}
@@ -533,11 +549,11 @@ function PoolQueueRow({
       action={
         <>
           <Button type="button" variant="outline" size="sm" onClick={onReview}>
-            <Eye className="mr-1.5 size-3.5" />
+            <FileText className="size-3.5" aria-hidden />
             Review
           </Button>
-          <Button size="sm" onClick={onAcceptClick}>
-            Accept Consult →
+          <Button size="sm" onClick={onAcceptClick} className="min-w-20">
+            Accept
           </Button>
         </>
       }
@@ -570,7 +586,7 @@ function IncomingQueueRow({
       action={
         <>
           <DoctorDashboardDrawer patient={item} onAcceptBooking={onAcceptClick} />
-          <Button size="sm" onClick={onAcceptClick} className="min-w-24">
+          <Button size="sm" onClick={onAcceptClick} className="min-w-20">
             Accept
           </Button>
         </>
@@ -604,31 +620,29 @@ export function ViewIntakeDrawer({
         size="sm"
         onClick={() => setOpen(true)}
         data-slot="ready-to-start-view-trigger"
-        // Its own `data-slot` opts it out of the row's `h-11` phone rule, so the
-        // phone sizing is spelled out here.
-        className={cn("h-11 flex-auto px-2.5 text-sm font-semibold sm:h-7 sm:flex-none sm:text-xs", triggerClassName)}
+        // Its own `data-slot` opts it out of the row's `h-12` phone rule, so the
+        // phone sizing is spelled out here. Always labelled: an icon-only 28px
+        // eye was the queue's most-missed control.
+        className={cn("h-12 flex-auto px-3 text-sm sm:h-8 sm:flex-none", triggerClassName)}
       >
-        <Eye className="size-3.5" aria-hidden />
-        {/* Icon-only on desktop; spelled out on phones, where it shares a full-width strip. */}
-        <span className="sm:sr-only">View intake</span>
+        <FileText className="size-3.5" aria-hidden />
+        Intake
       </Button>
-      <DrawerContent className="mx-auto w-full max-w-2xl rounded-t-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) shadow-2xl">
-        <DrawerHeader className="border-b border-(--border-subtle) bg-(--surface-warm) px-5 py-4">
+      <DrawerContent className="mx-auto w-full max-w-2xl rounded-t-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-lg)">
+        <DrawerHeader className="border-b border-(--border-subtle) bg-(--surface-card) px-5 py-3">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[10px] font-bold tracking-wider text-(--teal-700) uppercase">
-                Intake Record
-              </span>
-              <DrawerTitle className="text-base font-bold text-(--text-heading)">{name}</DrawerTitle>
+            <div className="min-w-0">
+              <DrawerTitle className="truncate text-base font-bold text-(--text-heading)">{name}</DrawerTitle>
+              <p className="text-xs text-(--text-muted)">Intake record</p>
             </div>
             <DrawerClose
               render={
                 <button
                   type="button"
                   aria-label="Close"
-                  className="-mr-2 flex size-11 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) sm:mr-0 sm:size-8"
+                  className="-mr-2 flex size-11 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-heading)"
                 >
-                  <X className="size-5 sm:size-4" />
+                  <X className="size-5" />
                 </button>
               }
             />
@@ -638,11 +652,11 @@ export function ViewIntakeDrawer({
             earlier visits (opens on "changes from the previous version"). */}
         <Tabs defaultValue="intake" className="gap-0">
           <div className="border-b border-(--border-subtle) px-5 py-2">
-            <TabsList className="h-12 w-full gap-1 rounded-xl bg-(--border-subtle)/35 p-1 sm:h-8.5 sm:w-auto">
-              <TabsTrigger value="intake" className="flex-1 rounded-lg px-3 text-sm font-semibold text-(--text-muted) data-active:bg-(--surface-card) data-active:text-(--surface-nav) sm:flex-none sm:text-xs">
+            <TabsList className="h-12 w-full gap-1 rounded-(--radius-control-lg) bg-muted p-1 sm:h-9 sm:w-auto">
+              <TabsTrigger value="intake" className="flex-1 rounded-(--radius-control) px-3 text-sm font-semibold text-(--text-muted) data-active:bg-(--surface-card) data-active:text-(--text-heading) sm:flex-none sm:text-[13px]">
                 Intake
               </TabsTrigger>
-              <TabsTrigger value="history" className="flex-1 rounded-lg px-3 text-sm font-semibold text-(--text-muted) data-active:bg-(--surface-card) data-active:text-(--surface-nav) sm:flex-none sm:text-xs">
+              <TabsTrigger value="history" className="flex-1 rounded-(--radius-control) px-3 text-sm font-semibold text-(--text-muted) data-active:bg-(--surface-card) data-active:text-(--text-heading) sm:flex-none sm:text-[13px]">
                 Past medical history
               </TabsTrigger>
             </TabsList>
@@ -696,9 +710,10 @@ export function NoShowControl({ item }: { item: ReadyToStartItem }) {
   if (isSettled) {
     return (
       <span
-        className="rounded-xl bg-(--status-available-bg) px-2 py-1.5 text-[11px] font-bold text-(--status-available-fg)"
+        className="inline-flex items-center gap-1 rounded-full border border-(--status-available-fg)/25 bg-(--status-available-bg) px-2 py-px text-xs font-semibold text-(--status-available-fg)"
         data-slot="no-show-settled"
       >
+        <CheckCircle2 className="size-3.5" aria-hidden />
         Recorded
       </span>
     );
@@ -707,7 +722,10 @@ export function NoShowControl({ item }: { item: ReadyToStartItem }) {
   const waitElapsed = remainingMs === null;
 
   return (
-    <div className="flex flex-col items-end gap-1" data-slot="no-show-control">
+    <div
+      className="flex flex-auto flex-col items-stretch gap-1 sm:flex-none sm:items-end"
+      data-slot="no-show-control"
+    >
       <AlertDialog>
         <AlertDialogTrigger
           data-slot="no-show-trigger"
@@ -717,28 +735,39 @@ export function NoShowControl({ item }: { item: ReadyToStartItem }) {
               type="button"
               variant="outline"
               size="sm"
-              className="size-11 text-(--danger-fg) sm:h-7 sm:w-auto"
-              aria-label={waitElapsed ? "Patient didn't show" : "Patient didn't show (available after the ten-minute wait)"}
+              // Labelled "No-show" on screen; the accessible name starts with
+              // the same words (WCAG 2.5.3) and adds the reason it is disabled.
+              className="h-12 px-3 text-sm text-(--danger-fg) sm:h-8"
+              aria-label={
+                waitElapsed
+                  ? "No-show: patient didn't show"
+                  : "No-show: patient didn't show (available after the ten-minute wait)"
+              }
             >
-              {isAsserting ? <Spinner className="size-3.5" /> : <UserRoundX className="size-3.5" />}
+              {isAsserting ? (
+                <Spinner className="size-3.5" />
+              ) : (
+                <UserRoundX className="size-3.5" aria-hidden />
+              )}
+              No-show
             </Button>
           }
         />
-        <AlertDialogContent className="border border-(--border-subtle) bg-(--surface-card) sm:max-w-md shadow-xl">
+        <AlertDialogContent className="border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-lg) sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base font-bold text-(--text-heading)">Record this patient as a no-show?</AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-(--text-muted) leading-relaxed">
+            <AlertDialogDescription className="text-sm leading-relaxed text-(--text-muted)">
               The held payment will be partially captured under our no-show
               policy, the rest released, and this booking cancelled. This
               cannot be undone from here.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-10 text-xs sm:h-8">Not yet</AlertDialogCancel>
+            <AlertDialogCancel className="h-11 sm:h-9">Not yet</AlertDialogCancel>
             <AlertDialogAction
               data-slot="no-show-confirm"
               onClick={assertNoShow}
-              className="h-10 bg-(--danger-fg) text-xs font-semibold text-white hover:bg-(--danger-fg)/90 sm:h-8"
+              className="h-11 bg-(--danger-border) font-semibold text-(--text-on-brand) hover:bg-(--red-700) sm:h-9"
             >
               Yes, record no-show
             </AlertDialogAction>
@@ -784,20 +813,22 @@ function StandbyPanel({ isOnDuty }: { isOnDuty: boolean }) {
   return (
     <div
       data-slot="doctor-queue-standby"
-      className="flex flex-col items-center gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-warm) px-5 py-6 text-center sm:flex-row sm:justify-between sm:text-left"
+      // One calm empty state inside the queue card: no cream fill, no box
+      // inside the box. The illustration stays; the copy is sentence case.
+      className="flex flex-col items-center gap-4 px-4 py-6 text-center sm:flex-row sm:justify-between sm:py-5 sm:text-left"
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
         <div className="w-20 shrink-0">
           <Illustration
             name={isOnDuty ? "doctor/standby-on-duty" : "doctor/standby-offline"}
             size="sm"
           />
         </div>
-        <div>
-          <h4 className="text-[13px] font-bold tracking-wide text-(--text-heading) uppercase">
+        <div className="max-w-md">
+          <h3 className="text-sm font-semibold text-(--text-heading)">
             {isOnDuty ? "Triage radar active · ready for patients" : "Offline · walk-ins paused"}
-          </h4>
-          <p className="mt-0.5 text-[12.5px] leading-[1.45] text-(--text-muted)">
+          </h3>
+          <p className="mt-1 text-[13px] leading-normal text-(--text-muted)">
             {isOnDuty
               ? "You're on-duty and visible in the consultation pool. A verified patient will appear here the moment their intake is ready."
               : "Turn on duty status in the command bar above to start receiving live on-demand consultations."}
@@ -805,14 +836,15 @@ function StandbyPanel({ isOnDuty }: { isOnDuty: boolean }) {
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={refresh}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 self-center rounded-xl border border-(--border-default) bg-(--surface-card) px-4 py-1.5 text-[12.5px] font-semibold text-(--text-body) shadow-sm transition-colors hover:bg-(--action-secondary-hover-surface) sm:min-h-0 sm:px-3"
+        className="h-12 w-full shrink-0 sm:h-9 sm:w-auto"
       >
         <RefreshCw className="size-3.5" aria-hidden />
         Refresh now
-      </button>
+      </Button>
     </div>
   );
 }

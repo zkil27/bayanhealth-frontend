@@ -1287,7 +1287,7 @@ export function AssessmentFirstWorkspace({
         <section
           role="alert"
           aria-live="assertive"
-          className="m-4 flex flex-col gap-2 rounded-2xl border border-(--danger-border) bg-(--danger-bg) p-6 text-(--danger-fg) sm:m-6"
+          className="m-4 flex flex-col gap-2 rounded-xl border border-(--danger-border) bg-(--danger-bg) p-6 text-(--danger-fg) sm:m-6"
         >
           <div className="flex items-center gap-2 text-base font-bold">
             <ShieldAlert className="size-5 shrink-0" />
@@ -1390,20 +1390,25 @@ export function AssessmentFirstWorkspace({
     else writeUrl({ doc: null }, "replace");
   };
 
-  // Section folding (desktop): each phase has defaults, a manual toggle wins
-  // until the phase changes. Deliver folds S, O and A so the documents lead;
-  // A stays open when the confirmed diagnosis cannot be AI-drafted, because
-  // the explanation for that lives inside it. On a phone a section is its own
-  // screen and always open.
+  // Section folding (desktop), focus and context: only the step the doctor is
+  // on is open (Review: S and O, Assess: A, Deliver: P); the others fold to
+  // their one-line summary and open with a click. A manual toggle wins until
+  // the phase changes. A stays open in Deliver when the confirmed diagnosis
+  // cannot be AI-drafted, because the explanation for that lives inside it.
+  // On a phone a section is its own screen and always open.
   if (overridesPhase !== phase) {
     setOverridesPhase(phase);
     setSectionOverrides({});
   }
   const defaultOpen = {
-    S: phase !== "deliver",
-    O: phase !== "deliver",
-    A: phase !== "deliver" || allowedTypes.length === 0,
+    S: phase === "review",
+    O: phase === "review",
+    A: phase === "assess" || (phase === "deliver" && allowedTypes.length === 0),
   };
+  /** The sections of the live step carry the active accent (desktop only). */
+  const activeLetter = (letter: "S" | "O" | "A" | "P") =>
+    !isPhone &&
+    (phase === "review" ? letter === "S" || letter === "O" : phase === "assess" ? letter === "A" : letter === "P");
   const sectionOpen = (letter: "S" | "O" | "A") => isPhone || (sectionOverrides[letter] ?? defaultOpen[letter]);
   const setSection = (letter: "S" | "O" | "A", open: boolean) =>
     setSectionOverrides((known) => ({ ...known, [letter]: open }));
@@ -1505,7 +1510,6 @@ export function AssessmentFirstWorkspace({
             <Button
               type="button"
               variant="outline"
-              shape="pill"
               aria-label="Patient intake"
               className="h-11 gap-1.5 border-(--border-default) px-3"
               onClick={() => setMobileIntakeOpen(true)}
@@ -1517,7 +1521,6 @@ export function AssessmentFirstWorkspace({
               <Button
                 type="button"
                 variant="outline"
-                shape="pill"
                 aria-label={mobileHistoryHasDraft ? "Past medical history, draft not saved" : "Past medical history"}
                 className="relative h-11 gap-1.5 border-(--border-default) px-3"
                 onClick={() => setMobileHistoryOpen(true)}
@@ -1538,7 +1541,6 @@ export function AssessmentFirstWorkspace({
             <Button
               type="button"
               variant="ghost"
-              shape="pill"
               aria-label="Refresh"
               title="Refresh"
               className="size-9 p-0 text-(--text-muted) hover:text-(--text-heading)"
@@ -1577,6 +1579,7 @@ export function AssessmentFirstWorkspace({
               summary={<SubjectiveSummary intake={intake} text={subjectiveSummary} />}
               open={sectionOpen("S")}
               onOpenChange={toggleFor("S")}
+              active={activeLetter("S")}
               meta={<NotesSaveState state={notes.saveState} prefilled={notes.prefilled} />}
             >
               <div className="flex flex-col gap-4">
@@ -1607,6 +1610,7 @@ export function AssessmentFirstWorkspace({
               summary={<ObjectiveSummary intake={intake} fallback={firstLine(notes.draft.objective)} />}
               open={sectionOpen("O")}
               onOpenChange={toggleFor("O")}
+              active={activeLetter("O")}
             >
               <div className="flex flex-col gap-4">
                 <IntakeBlock label="Patient-recorded vitals">
@@ -1636,7 +1640,7 @@ export function AssessmentFirstWorkspace({
                       {assessment.confirmed.diagnosis}
                     </span>
                     {confirmedIcd ? (
-                      <span className="shrink-0 rounded-md bg-(--surface-warm-soft) px-1.5 py-0.5 font-mono text-xs font-semibold text-(--text-heading)">
+                      <span className="shrink-0 rounded-md bg-(--surface-sunken) px-1.5 py-0.5 font-mono text-xs font-semibold text-(--text-heading)">
                         ICD-10 {confirmedIcd.code}
                       </span>
                     ) : null}
@@ -1647,6 +1651,7 @@ export function AssessmentFirstWorkspace({
               }
               open={sectionOpen("A")}
               onOpenChange={toggleFor("A")}
+              active={activeLetter("A")}
               meta={
                 safetyLock ? (
                   <StatusText tone="danger" icon={ShieldAlert}>
@@ -1712,7 +1717,7 @@ export function AssessmentFirstWorkspace({
               data-slot="phone-assessment-summary"
               onClick={() => showView("assess")}
               className={cn(
-                "flex min-h-14 w-full items-center gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-left lg:hidden",
+                "flex min-h-14 w-full items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-left lg:hidden",
                 onPhone("deliver"),
               )}
             >
@@ -1743,6 +1748,7 @@ export function AssessmentFirstWorkspace({
               className={phoneView === "deliver" ? undefined : "max-lg:hidden"}
               headerClassName={docOpen ? "max-lg:hidden" : undefined}
               locked={!confirmed}
+              active={activeLetter("P")}
               summary={!confirmed ? "Opens after you confirm the Assessment" : undefined}
               bodyClassName="p-0 sm:p-0 max-lg:border-t-0"
               meta={
@@ -1804,7 +1810,6 @@ export function AssessmentFirstWorkspace({
                       <Button
                         type="button"
                         variant="ghost"
-                        shape="pill"
                         className="h-11 lg:h-9"
                         disabled={busy}
                         onClick={() => cancelJob(job as CdsAsyncJob | CdsAsyncJobAccepted)}
@@ -1937,7 +1942,7 @@ const LockNotice = memo(function LockNotice({
       role="alert"
       data-slot="workspace-locks"
       className={cn(
-        "scroll-mt-28 rounded-2xl border p-4 sm:p-5",
+        "scroll-mt-28 rounded-xl border p-4 sm:p-5",
         safetyLock
           ? "border-(--danger-border)/60 bg-(--danger-bg)"
           : "border-(--attention-border)/40 bg-(--attention-bg)",
@@ -1959,7 +1964,7 @@ const LockNotice = memo(function LockNotice({
         {assessment.lockReasons.map((reason) => {
           const copy = lockReasonCopy(reason);
           return (
-            <li key={reason} data-lock-reason={reason} className="rounded-xl bg-(--surface-card) p-3 text-sm">
+            <li key={reason} data-lock-reason={reason} className="rounded-lg bg-(--surface-card) p-3 text-sm">
               <p className="font-semibold text-(--text-heading)">{copy.label}</p>
               <p className="mt-0.5 text-(--text-muted)">{copy.meaning}</p>
               <p className="mt-1.5 flex items-start gap-1.5 font-medium text-(--text-body)">
@@ -1970,7 +1975,6 @@ const LockNotice = memo(function LockNotice({
                 <Button
                   type="button"
                   variant="outline"
-                  shape="pill"
                   className="mt-2 h-11 border-(--border-default) lg:h-9"
                   disabled={busy}
                   onClick={onAcknowledge}
@@ -2010,7 +2014,6 @@ const LockNotice = memo(function LockNotice({
                   type="button"
                   data-slot="banner-recheck-safety"
                   variant="primary"
-                  shape="pill"
                   className="h-11 lg:h-9"
                   disabled={busy}
                   aria-describedby="workspace-recheck-hint"
@@ -2023,7 +2026,6 @@ const LockNotice = memo(function LockNotice({
               <Button
                 type="button"
                 variant="outline"
-                shape="pill"
                 className="h-11 border-(--border-default) bg-(--surface-card) lg:h-9"
                 disabled={busy}
                 onClick={onRefresh}
@@ -2109,14 +2111,14 @@ const NextStepBar = memo(function NextStepBar({
       </BarStatus>
     );
     action = (
-      <Button type="button" variant="outline" shape="pill" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
+      <Button type="button" variant="outline" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
         Review finding
       </Button>
     );
   } else if (!confirmed && isPhone && phoneView === "review") {
     status = <BarStatus label="Step 1 of 3">Read the intake and add your notes. They save as you go.</BarStatus>;
     action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onShowView("assess")}>
+      <Button type="button" variant="primary" className={grow} onClick={() => onShowView("assess")}>
         Write assessment <ArrowRight className="size-4" />
       </Button>
     );
@@ -2126,7 +2128,6 @@ const NextStepBar = memo(function NextStepBar({
       <Button
         type="button"
         variant="primary"
-        shape="pill"
         className={grow}
         disabled={busy || !canConfirm}
         onClick={onConfirm}
@@ -2138,7 +2139,13 @@ const NextStepBar = memo(function NextStepBar({
   } else if (!confirmed) {
     status = <BarStatus label="Next">Confirm your diagnosis and its ICD-10 code in Assessment.</BarStatus>;
     action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={onGoToAssessment}>
+      <Button
+        type="button"
+        // Once a draft exists the Assessment is open with its own Confirm, the one solid action.
+        variant={assessment.editableDiagnosis.trim() ? "outline" : "primary"}
+        className={grow}
+        onClick={onGoToAssessment}
+      >
         Go to Assessment <ArrowRight className="size-4" />
       </Button>
     );
@@ -2149,14 +2156,14 @@ const NextStepBar = memo(function NextStepBar({
       </BarStatus>
     );
     action = (
-      <Button type="button" variant="outline" shape="pill" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
+      <Button type="button" variant="outline" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
         See why
       </Button>
     );
   } else if (isPhone && phoneView !== "deliver") {
     status = <BarStatus tone="success" label="Confirmed">Your assessment is saved. Documents are next.</BarStatus>;
     action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onShowView("deliver")}>
+      <Button type="button" variant="primary" className={grow} onClick={() => onShowView("deliver")}>
         Go to documents <ArrowRight className="size-4" />
       </Button>
     );
@@ -2167,11 +2174,12 @@ const NextStepBar = memo(function NextStepBar({
         Next: {progress.next.verb.toLowerCase()} the {label.toLowerCase()}.
       </BarStatus>
     );
+    // On desktop the open document already carries the region's one solid
+    // action (Sign, Release), so the bar's pointer to it is an outline.
     action = (
       <Button
         type="button"
-        variant="primary"
-        shape="pill"
+        variant={isPhone ? "primary" : "outline"}
         className={grow}
         onClick={() => onGoToDocument(progress.next!.outputType)}
       >
@@ -2181,7 +2189,7 @@ const NextStepBar = memo(function NextStepBar({
   } else if (progress.started === 0) {
     status = <BarStatus label="Next">Start the documents this patient needs.</BarStatus>;
     action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onGoToDocument("plan")}>
+      <Button type="button" variant={isPhone ? "primary" : "outline"} className={grow} onClick={() => onGoToDocument("plan")}>
         Start with the plan <ArrowRight className="size-4" />
       </Button>
     );
@@ -2197,7 +2205,7 @@ const NextStepBar = memo(function NextStepBar({
     <StickyActionBar
       aria-label="Next step"
       className={cn(
-        "max-lg:-mx-3 sm:max-lg:-mx-4 lg:rounded-2xl lg:border lg:pb-3 group-data-[field-focused=true]/ws:hidden",
+        "max-lg:-mx-3 sm:max-lg:-mx-4 lg:rounded-xl lg:border lg:pb-3 group-data-[field-focused=true]/ws:hidden",
         isFieldFocused && "max-lg:hidden",
         className,
       )}
@@ -2324,7 +2332,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
   return (
     <div data-slot="assessment-card" className="flex min-w-0 flex-col gap-4">
       {confirmed ? (
-        <div data-slot="assessment-confirmed-summary" className="rounded-xl bg-(--surface-warm-soft) p-3.5 text-sm">
+        <div data-slot="assessment-confirmed-summary" className="rounded-lg bg-(--surface-sunken) p-3.5 text-sm">
           <p className="font-semibold text-(--text-heading)">
             {confirmed.diagnosis}
             {icd ? (
@@ -2405,7 +2413,6 @@ const AssessmentEditor = memo(function AssessmentEditor({
             <Button
               type="button"
               variant="outline"
-              shape="pill"
               className="border-(--border-default) max-lg:h-11"
               disabled={busy || !draftDiagnosis.trim()}
               onClick={onSave}
@@ -2416,7 +2423,6 @@ const AssessmentEditor = memo(function AssessmentEditor({
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               className="px-4 max-lg:hidden"
               disabled={busy || !draftDiagnosis.trim()}
               onClick={onConfirm}
@@ -2432,7 +2438,6 @@ const AssessmentEditor = memo(function AssessmentEditor({
           <Button
             type="button"
             variant="ghost"
-            shape="pill"
             className="text-(--danger-fg) hover:bg-(--danger-bg) hover:text-(--danger-fg) max-lg:h-11 sm:mr-auto"
             disabled={busy}
             onClick={() => setClearOpen(true)}
@@ -2442,7 +2447,6 @@ const AssessmentEditor = memo(function AssessmentEditor({
           <Button
             type="button"
             variant="outline"
-            shape="pill"
             className="border-(--border-default) max-lg:h-11"
             aria-describedby="assessment-commit-help"
             disabled={busy || !confirmed.icd10}
@@ -2453,7 +2457,6 @@ const AssessmentEditor = memo(function AssessmentEditor({
           <Button
             type="button"
             variant="primary"
-            shape="pill"
             className="max-lg:h-11"
             aria-describedby="assessment-commit-help"
             disabled={busy || !draftDiagnosis.trim() || !draftIcdValue || (!diagnosisChanged && !icdChanged)}
@@ -2488,8 +2491,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
           <>
             <Button
               type="button"
-              shape="pill"
-              className="bg-(--danger-fg) px-5 font-semibold text-white hover:bg-(--danger-fg)/90"
+              className="bg-(--red-600) px-5 font-semibold text-(--white) hover:bg-(--red-700)"
               onClick={() => {
                 setClearOpen(false);
                 onClear();
@@ -2497,7 +2499,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
             >
               Clear assessment
             </Button>
-            <Button type="button" variant="ghost" shape="pill" onClick={() => setClearOpen(false)}>
+            <Button type="button" variant="ghost" onClick={() => setClearOpen(false)}>
               Keep it
             </Button>
           </>
@@ -2617,7 +2619,6 @@ function FinishDocumentationControl({
       <Button
         type="button"
         variant="outline"
-        shape="pill"
         aria-disabled
         data-slot="finish-documentation"
         className={cn(size, "border-(--border-default) text-(--text-muted)")}
@@ -2636,7 +2637,6 @@ function FinishDocumentationControl({
       <Button
         type="button"
         variant={emphasize ? "primary" : "outline"}
-        shape="pill"
         data-slot="finish-documentation"
         className={cn(size, !emphasize && "border-(--border-default)", emphasize && "max-sm:flex-1")}
         onClick={() => setOpen(true)}
@@ -2655,14 +2655,13 @@ function FinishDocumentationControl({
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               className="px-5"
               data-slot="finish-documentation-confirm"
               onClick={() => router.push("/doctor/history")}
             >
               Finish and go to history
             </Button>
-            <Button type="button" variant="ghost" shape="pill" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Keep working
             </Button>
           </>

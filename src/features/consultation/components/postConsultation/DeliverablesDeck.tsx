@@ -459,7 +459,6 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
           <Button
             type="button"
             variant="outline"
-            shape="pill"
             className="mx-1 justify-center border-(--border-default) max-lg:h-11"
             disabled={busy}
             onClick={openBatchSigning}
@@ -530,7 +529,6 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
           <Button
             type="button"
             variant="ghost"
-            shape="pill"
             className="mx-1 h-11 justify-center gap-1.5 text-(--text-muted) lg:hidden"
             disabled={busy}
             onClick={onRefresh}
@@ -658,7 +656,6 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
               <Button
                 type="button"
                 variant="primary"
-                shape="pill"
                 disabled={batchSigningInProgress || batchEntries.length === 0}
                 onClick={handleBatchSign}
               >
@@ -670,7 +667,6 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
               <Button
                 type="button"
                 variant="ghost"
-                shape="pill"
                 disabled={batchSigningInProgress}
                 onClick={() => setBatchSigningOpen(false)}
               >
@@ -747,15 +743,15 @@ function ChecklistRow({
         selected
           ? "bg-(--surface-accent-soft) font-semibold text-(--text-heading) ring-1 ring-(--action-primary)/25 ring-inset"
           : muted
-            ? "font-medium text-(--text-muted) hover:bg-(--surface-warm-soft)"
-            : "font-medium text-(--text-body) hover:bg-(--surface-warm-soft)",
+            ? "font-medium text-(--text-muted) hover:bg-(--surface-sunken)"
+            : "font-medium text-(--text-body) hover:bg-(--surface-sunken)",
       )}
     >
       <span
         aria-hidden
         className={cn(
           "flex size-7 shrink-0 items-center justify-center rounded-lg",
-          selected ? "bg-(--surface-card) text-(--action-primary-active)" : "bg-(--surface-warm-soft) text-(--text-muted)",
+          selected ? "bg-(--surface-card) text-(--action-primary-active)" : "bg-(--surface-sunken) text-(--text-muted)",
         )}
       >
         {spinning ? <Spinner className="size-3.5" /> : Icon ? <Icon className="size-4" /> : null}
@@ -805,7 +801,6 @@ function PaneHeader({
       <Button
         type="button"
         variant="ghost"
-        shape="pill"
         className="-ml-2 h-11 gap-1.5 px-2 text-(--text-link) lg:hidden"
         onClick={onBack}
       >
@@ -900,7 +895,6 @@ function StartDocument({
           <Button
             type="button"
             variant="ghost"
-            shape="pill"
             className="-ml-2 h-11 gap-1.5 px-3 text-(--text-muted) hover:text-(--text-heading) lg:h-9"
             disabled={busy}
             onClick={onNotNeeded}
@@ -940,7 +934,6 @@ function NotNeededPane({
       <Button
         type="button"
         variant="outline"
-        shape="pill"
         className="h-11 border-(--border-default) lg:h-9"
         onClick={onRestore}
       >
@@ -987,7 +980,7 @@ function StartOption({
               ? "border-(--action-primary) bg-(--surface-accent-soft) hover:bg-(--surface-accent-soft)/70"
               : tone === "ai"
                 ? "border-(--ai-border)/60 bg-(--surface-card) hover:bg-(--ai-bg)"
-                : "border-(--border-default) bg-(--surface-card) hover:border-(--action-primary)/60 hover:bg-(--surface-warm-soft)",
+                : "border-(--border-default) bg-(--surface-card) hover:border-(--action-primary)/60 hover:bg-(--surface-sunken)",
       )}
     >
       <span
@@ -1040,7 +1033,7 @@ function GeneratingPlaceholder({
           Drafting the {OUTPUT_LABELS[outputType].toLowerCase()}…
         </p>
         {onCancel ? (
-          <Button type="button" variant="ghost" shape="pill" onClick={onCancel}>
+          <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel draft
           </Button>
         ) : null}
@@ -1048,7 +1041,7 @@ function GeneratingPlaceholder({
       <p className="text-sm text-(--text-muted)">
         You can open another document while this finishes. Nothing is lost by moving on.
       </p>
-      <div className="flex flex-col gap-2 rounded-xl bg-(--surface-warm-soft) p-3.5">
+      <div className="flex flex-col gap-2 rounded-xl bg-(--surface-sunken) p-3.5">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-5/6" />

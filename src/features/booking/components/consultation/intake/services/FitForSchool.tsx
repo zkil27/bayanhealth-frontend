@@ -43,9 +43,9 @@ export function FitForSchool({ readOnly = false }: { readOnly?: boolean }) {
       title="Fit for School Clearance"
       description="Medical clearance for academic institutions"
       styles={{
-        border: "border-green-200",
-        bg: "bg-green-50",
-        text: "text-green-600",
+        border: "border-(--border-subtle)",
+        bg: "bg-(--surface-accent-soft)",
+        text: "text-(--status-available-fg)",
       }}
     >
       <Controller
@@ -78,7 +78,7 @@ export function FitForSchool({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <GraduationCap className="size-4 text-muted-foreground" />
               <span>School Name</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <FieldContent>
               <Input

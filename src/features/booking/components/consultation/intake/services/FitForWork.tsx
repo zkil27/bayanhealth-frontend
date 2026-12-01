@@ -46,9 +46,9 @@ export function FitForWork({ readOnly = false }: { readOnly?: boolean }) {
       title="Fit to Work Certification"
       description="Official medical clearance for employment requirements"
       styles={{
-        border: "border-blue-200",
-        bg: "bg-blue-50",
-        text: "text-blue-600",
+        border: "border-(--border-subtle)",
+        bg: "bg-(--surface-accent-soft)",
+        text: "text-(--status-available-fg)",
       }}
     >
       <Controller
@@ -82,7 +82,7 @@ export function FitForWork({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <Briefcase className="size-4 text-muted-foreground" />
               <span>Company Name</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <Input
               placeholder="Enter company name"
@@ -129,7 +129,7 @@ export function FitForWork({ readOnly = false }: { readOnly?: boolean }) {
             <FieldLabel className="flex items-center gap-2">
               <Phone className="size-4 text-muted-foreground" />
               <span>Employer Contact</span>
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
             <Input
               placeholder="Company phone or email"

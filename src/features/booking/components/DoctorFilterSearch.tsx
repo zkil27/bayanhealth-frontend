@@ -13,7 +13,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import AppButton from "@/components/primitives/AppButton";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { GoToTopFAB } from "@/components/blocks/GoToTopFAB";
@@ -63,13 +62,13 @@ export function DoctorFilterSearch({
   } = filter;
 
   return (
-    <div className="flex items-center gap-1 px-4">
+    <div className="flex items-center gap-2">
       <Field orientation="horizontal" className="flex-1">
         <Input
           type="search"
           aria-label="Search doctors by name"
           placeholder="Search doctors by name..."
-          className="min-h-11 rounded-(--radius-pill) border-(--border-default) bg-(--surface-card) text-[14px] text-(--text-body) placeholder:text-(--text-subtle)"
+          className="h-12 rounded-(--radius-control-lg) border-(--border-default) bg-(--surface-card) px-4 text-[16px] text-(--text-body) placeholder:text-(--text-subtle)"
           value={doctorName}
           onChange={(event) => setDoctorName(event.target.value)}
         />
@@ -79,15 +78,15 @@ export function DoctorFilterSearch({
       <Drawer>
         <DrawerTrigger
           render={
-            <AppButton variant="business" className="gap-2">
-              <Filter className="size-4" />
+            <Button variant="outline" size="xl" className="gap-2">
+              <Filter aria-hidden />
               Filter
               {activeFilterCount > 0 && (
-                <Badge className="ml-1 h-5 w-5 rounded-full bg-secondary p-0 text-white">
+                <Badge className="ml-1 h-5 min-w-5 rounded-full bg-(--surface-brand) p-0 text-[12px] tabular-nums text-(--text-on-brand)">
                   {activeFilterCount}
                 </Badge>
               )}
-            </AppButton>
+            </Button>
           }
         />
 
@@ -141,10 +140,10 @@ export function DoctorFilterSearch({
           </div>
 
           <DrawerFooter className="mt-4">
-            <Button onClick={clearFilters} variant="outline">
+            <Button onClick={clearFilters} variant="outline" size="xl">
               Clear All Filters
             </Button>
-            <DrawerClose render={<Button>Apply Filters</Button>}></DrawerClose>
+            <DrawerClose render={<Button size="xl">Apply Filters</Button>}></DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

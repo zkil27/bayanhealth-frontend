@@ -14,7 +14,7 @@ import {
   getProtocolBySlug,
   safeguardSummary,
 } from "@/components/blocks/landing";
-import { cardHoverClass } from "@/features/patient/components/redesign/primitives";
+import { cardHoverClass } from "@/components/ui/brand";
 
 const BASE_HREF = "/patient/health?tab=medhub";
 
@@ -150,20 +150,20 @@ export function PatientMedHub() {
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-2.5 py-0.5 text-[11px] font-bold tracking-(--tracking-overline) text-(--status-available-fg) uppercase">
+                  <span className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-2.5 py-0.5 text-[12px] font-semibold text-(--status-available-fg)">
                     {protocol.category}
                   </span>
-                  <span className="rounded-(--radius-pill) border border-(--border-default) px-2.5 py-0.5 text-[11px] font-medium text-(--text-muted)">
+                  <span className="rounded-(--radius-pill) border border-(--border-default) px-2.5 py-0.5 text-[12px] font-medium text-(--text-muted)">
                     {protocol.authority}
                   </span>
                 </div>
                 <h3 className="font-display text-[16px] leading-snug font-bold text-(--text-heading)">
                   {protocol.title}
                 </h3>
-                <p className="line-clamp-3 text-[13.5px] leading-[1.5] text-(--text-muted)">
+                <p className="line-clamp-3 text-[15px] leading-normal text-(--text-muted)">
                   {protocol.excerpt}
                 </p>
-                <p className="inline-flex w-fit items-center gap-1.5 rounded-(--radius-pill) bg-(--surface-sunken) px-2.5 py-1 text-[11.5px] font-bold text-(--text-heading)">
+                <p className="inline-flex w-fit items-center gap-1.5 rounded-(--radius-pill) bg-(--surface-sunken) px-2.5 py-1 text-[13px] font-semibold text-(--text-heading)">
                   <ShieldCheck
                     className="size-3.5 shrink-0 text-(--status-available-fg)"
                     aria-hidden

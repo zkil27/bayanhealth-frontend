@@ -4,6 +4,10 @@ import { useState } from "react";
 
 // A clickable primitive span object to copy the text.
 // example: copying patient's number
+//
+// Overhaul 2026-11-28: the copy target is a real <button> (it was a clickable
+// <span>, unreachable by keyboard and silent to screen readers), with a
+// polite live region announcing "Copied".
 
 export function CopySpan({
   leadingText,
@@ -23,25 +27,30 @@ export function CopySpan({
   return (
     <p className="flex items-center gap-2">
       {leadingText}
-      <span
+      <button
+        type="button"
         onClick={handleCopy}
-        className="inline-flex cursor-pointer items-center gap-2 transition-transform duration-150"
+        aria-label={`Copy ${text}`}
+        className="-mx-1 inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-(--radius-sm) px-1 tabular-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {text}
-        <span className="relative h-3.5 w-3.5">
+        <span className="relative size-3.5" aria-hidden>
           <Copy
             className={cn(
-              "absolute inset-0 h-full w-full text-secondary transition-all duration-200 hover:scale-105 active:scale-95",
-              copied ? "scale-0 opacity-0" : "scale-100 opacity-100",
+              "absolute inset-0 size-full text-secondary transition-opacity duration-(--dur-base)",
+              copied ? "opacity-0" : "opacity-100",
             )}
           />
           <Check
             className={cn(
-              "absolute inset-0 h-full w-full text-primary transition-all duration-200",
-              copied ? "scale-100 opacity-100" : "scale-0 opacity-0",
+              "absolute inset-0 size-full text-primary transition-opacity duration-(--dur-base)",
+              copied ? "opacity-100" : "opacity-0",
             )}
           />
         </span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Copied" : ""}
       </span>
     </p>
   );

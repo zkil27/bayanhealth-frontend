@@ -108,7 +108,7 @@ export function CalendarLegend({
           onClick={() => setEditing((open) => !open)}
           aria-expanded={editing}
           data-slot="calendar-legend-toggle"
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-card) px-2.5 py-1 text-xs font-semibold text-(--text-muted) shadow-xs transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+          className="ml-auto flex h-9 items-center gap-1.5 rounded-(--radius-control) border border-(--border-default) bg-(--surface-card) px-3 text-xs font-semibold text-(--text-heading) transition-colors hover:bg-muted hover:text-(--text-heading)"
         >
           <Palette className="size-3" aria-hidden="true" />
           {editing ? "Done" : "Colours"}
@@ -118,7 +118,7 @@ export function CalendarLegend({
       {editing ? (
         <div
           data-slot="calendar-colour-picker"
-          className="flex flex-col gap-3 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4"
+          className="flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4"
         >
           {ENTRY_CATEGORIES.map((category) => (
             <div key={category} className="flex flex-wrap items-center gap-3">

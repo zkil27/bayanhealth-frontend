@@ -35,7 +35,7 @@ function DrawerSpinner({ label }: { label: string }) {
       data-slot="health-drawer-loading"
       role="status"
       aria-live="polite"
-      className="flex items-center gap-2 text-[13.5px] text-(--text-muted)"
+      className="flex items-center gap-2 text-[15px] text-(--text-muted)"
     >
       <Spinner className="size-4" />
       {label}
@@ -56,8 +56,8 @@ function DrawerNote({
     <div
       className={
         tone === "warning"
-          ? "flex gap-2 rounded-(--radius-md) border border-(--danger-border)/40 bg-(--danger-bg) p-3.5 text-[13px] leading-relaxed text-(--danger-fg)"
-          : "flex gap-2 rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-sunken) p-3.5 text-[13px] leading-relaxed text-(--text-muted)"
+          ? "flex gap-2 rounded-(--radius-md) border border-(--danger-border)/40 bg-(--danger-bg) p-3.5 text-[15px] leading-relaxed text-(--danger-fg)"
+          : "flex gap-2 rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-sunken) p-3.5 text-[15px] leading-relaxed text-(--text-muted)"
       }
     >
       {icon}
@@ -115,7 +115,7 @@ export function PrescriptionDrawerContent({
 
   return (
     <div data-slot="prescription-drawer" className="flex flex-col gap-4">
-      <p className="text-[12.5px] text-(--text-subtle)">
+      <p className="text-[14px] tabular-nums text-(--text-subtle)">
         Shared {formatConsultationDateTime(data.releasedAt)}
       </p>
 
@@ -136,8 +136,8 @@ export function PrescriptionDrawerContent({
 
       {data.payload.notes ? (
         <div>
-          <p className="text-[12.5px] font-bold text-(--text-heading)">Notes from your doctor</p>
-          <p className="mt-1 text-[13.5px] whitespace-pre-line text-(--text-muted)">
+          <p className="text-[15px] font-semibold text-(--text-heading)">Notes from your doctor</p>
+          <p className="mt-1 text-[16px] whitespace-pre-line text-(--text-muted)">
             {data.payload.notes}
           </p>
         </div>
@@ -155,7 +155,7 @@ export function PrescriptionDrawerContent({
 function MedicationRow({ medication }: { medication: PrescriptionMedication }) {
   if (isPlaceholderMedication(medication)) {
     return (
-      <li className="rounded-(--radius-md) border border-(--danger-border)/40 bg-(--danger-bg) p-3 text-[12.5px] text-(--danger-fg)">
+      <li className="rounded-(--radius-md) border border-(--danger-border)/40 bg-(--danger-bg) p-3 text-[15px] text-(--danger-fg)">
         <span className="font-bold">Incomplete entry.</span> Your doctor has not
         selected a medicine for this line. Ask them about it in the
         consultation chat.
@@ -165,18 +165,18 @@ function MedicationRow({ medication }: { medication: PrescriptionMedication }) {
 
   return (
     <li className="rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-sunken) p-3.5">
-      <p className="flex items-center gap-1.5 text-[14px] font-bold text-(--text-heading)">
-        <Pill className="size-3.5 shrink-0 text-(--status-available-fg)" />
+      <p className="flex items-center gap-1.5 text-[16px] font-semibold text-(--text-heading)">
+        <Pill className="size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
         {medication.genericName}
       </p>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12.5px]">
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px]">
         <Field label="Dose" value={medication.dose} />
         <Field label="How to take it" value={medication.route} />
         <Field label="How often" value={medication.frequency} />
         <Field label="For how long" value={medication.duration} />
       </dl>
       {medication.instructions ? (
-        <p className="mt-2 text-[12.5px] text-(--text-muted)">{medication.instructions}</p>
+        <p className="mt-2 text-[15px] text-(--text-muted)">{medication.instructions}</p>
       ) : null}
     </li>
   );
@@ -185,7 +185,7 @@ function MedicationRow({ medication }: { medication: PrescriptionMedication }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-(--text-subtle)">{label}</dt>
+      <dt className="text-[14px] text-(--text-subtle)">{label}</dt>
       <dd className="font-semibold text-(--text-body)">{value || "Not specified"}</dd>
     </div>
   );
@@ -221,16 +221,16 @@ export function ClinicalSummaryDrawerContent({
               className="rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-sunken) p-3.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
+                <span className="text-[13px] font-semibold text-(--text-muted)">
                   {TYPE_LABEL[entry.type] ?? titleCase(entry.type)}
                 </span>
-                <span className="text-[12px] text-(--text-subtle)">
+                <span className="text-[14px] tabular-nums text-(--text-subtle)">
                   {formatOccurredAt(entry.occurredAt)}
                 </span>
               </div>
-              <p className="mt-1 text-[13.5px] font-bold text-(--text-heading)">{entry.title}</p>
+              <p className="mt-1 text-[16px] font-semibold text-(--text-heading)">{entry.title}</p>
               {entry.summary ? (
-                <p className="mt-0.5 text-[13px] leading-relaxed text-(--text-muted)">
+                <p className="mt-0.5 text-[15px] leading-relaxed text-(--text-muted)">
                   {entry.summary}
                 </p>
               ) : null}

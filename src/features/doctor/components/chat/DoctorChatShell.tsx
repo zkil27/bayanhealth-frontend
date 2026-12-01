@@ -21,7 +21,7 @@ export function DoctorChatShell({ children }: DoctorChatShellProps) {
   return (
     <div
       data-slot="doctor-messages-app-shell"
-      className="flex h-[calc(100dvh-5rem)] lg:h-full w-full min-h-0 flex-1 overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--surface-card) shadow-xs"
+      className="flex h-[calc(100dvh-5rem)] lg:h-full w-full min-h-0 flex-1 overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card)"
     >
       {/* Left Pane: Conversation Sidebar */}
       <aside
@@ -40,7 +40,7 @@ export function DoctorChatShell({ children }: DoctorChatShellProps) {
       <section
         data-slot="doctor-chat-main-pane"
         className={cn(
-          "flex-1 min-w-0 flex flex-col h-full bg-(--surface-page) overflow-hidden",
+          "flex-1 min-w-0 flex flex-col h-full bg-(--surface-canvas) overflow-hidden",
           bookingId ? "flex w-full" : "hidden md:flex",
         )}
       >

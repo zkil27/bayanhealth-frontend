@@ -8,7 +8,6 @@ import {
   Ruler,
   Weight,
   Droplet,
-  Calendar as CalendarIcon,
   Check,
   ChevronDown,
 } from "lucide-react";
@@ -23,8 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { DatePicker } from "../../../features/booking/components/DateTimePicker";
-import { format } from "date-fns";
 import { AllergenField } from "../../../features/booking/components/consultation/intake/AllergenField";
 import { DietaryField } from "../../../features/booking/components/consultation/intake/DietaryField";
 import { PersonDataRelationshipSection } from "../../../features/booking/components/consultation/intake/OtherRelationshipField";
@@ -39,7 +36,10 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { FormSection } from "../../../features/booking/components/FormSection";
-import { AboutYouFields } from "../../../features/booking/components/consultation/intake/AboutYouFields";
+import {
+  AboutYouFields,
+  DateOfBirthInput,
+} from "../../../features/booking/components/consultation/intake/AboutYouFields";
 import { AnimatedFieldError } from "@/components/blocks/AnimatedFieldErrorWrapper";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -73,16 +73,16 @@ function BloodTypePicker({ value, onChange, disabled }: BloodTypePickerProps) {
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-12 sm:h-12.5 w-full cursor-pointer items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-sm sm:text-base font-medium transition-colors active:scale-[0.99] shadow-xs",
+          "flex h-12 w-full cursor-pointer items-center justify-between rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-[16px] font-medium transition-colors",
           "hover:bg-(--surface-canvas) focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--focus-ring)/30 outline-none",
-          disabled && "cursor-not-allowed opacity-50",
+          disabled && "cursor-not-allowed border-(--disabled-border) text-(--disabled-fg)",
         )}
       >
         <div className="flex items-center gap-2 min-w-0">
           <Droplet className="size-4.5 shrink-0 text-(--action-primary)" />
           <span
             className={cn(
-              "text-sm sm:text-base font-medium truncate",
+              "text-[16px] font-medium truncate",
               !value && "text-muted-foreground",
             )}
           >
@@ -111,9 +111,9 @@ function BloodTypePicker({ value, onChange, disabled }: BloodTypePickerProps) {
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex h-14 sm:h-15 flex-col items-center justify-center rounded-xl border text-base font-bold transition-all active:scale-[0.96] cursor-pointer",
+                    "flex h-14 flex-col items-center justify-center rounded-(--radius-control-lg) border text-base font-bold transition-colors cursor-pointer",
                     isSelected
-                      ? "border-(--action-primary) bg-(--teal-100) text-(--teal-800) shadow-xs ring-1 ring-(--action-primary)"
+                      ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--status-available-fg) ring-1 ring-(--action-primary)"
                       : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-canvas)",
                   )}
                 >
@@ -127,7 +127,7 @@ function BloodTypePicker({ value, onChange, disabled }: BloodTypePickerProps) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) text-sm sm:text-base font-medium text-(--text-body) hover:bg-(--surface-canvas)"
+            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) text-[16px] font-semibold text-(--text-heading) hover:bg-muted"
           >
             Cancel
           </button>
@@ -153,14 +153,14 @@ function GenderPicker({ value, onChange, disabled }: GenderPickerProps) {
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-12 sm:h-12.5 w-full cursor-pointer items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-sm sm:text-base font-medium transition-colors active:scale-[0.99] shadow-xs",
+          "flex h-12 w-full cursor-pointer items-center justify-between rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-3.5 text-left text-[16px] font-medium transition-colors",
           "hover:bg-(--surface-canvas) focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--focus-ring)/30 outline-none",
-          disabled && "cursor-not-allowed opacity-50",
+          disabled && "cursor-not-allowed border-(--disabled-border) text-(--disabled-fg)",
         )}
       >
         <span
           className={cn(
-            "text-sm sm:text-base font-medium capitalize truncate",
+            "text-[16px] font-medium capitalize truncate",
             !value && "text-muted-foreground",
           )}
         >
@@ -187,9 +187,9 @@ function GenderPicker({ value, onChange, disabled }: GenderPickerProps) {
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex h-14 sm:h-15 w-full items-center justify-between rounded-xl border px-4 text-base font-semibold capitalize transition-all active:scale-[0.98] cursor-pointer",
+                  "flex h-14 w-full items-center justify-between rounded-(--radius-control-lg) border px-4 text-base font-semibold capitalize transition-colors cursor-pointer",
                   isSelected
-                    ? "border-(--action-primary) bg-(--teal-100) text-(--teal-800) shadow-xs ring-1 ring-(--action-primary)"
+                    ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--status-available-fg) ring-1 ring-(--action-primary)"
                     : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:bg-(--surface-canvas)",
                 )}
               >
@@ -204,7 +204,7 @@ function GenderPicker({ value, onChange, disabled }: GenderPickerProps) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) text-sm sm:text-base font-medium text-(--text-body) hover:bg-(--surface-canvas) mt-2"
+            className="flex h-12 w-full cursor-pointer items-center justify-center rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) text-[16px] font-semibold text-(--text-heading) hover:bg-muted mt-2"
           >
             Cancel
           </button>
@@ -415,9 +415,9 @@ export function PersonDataSection({
                   <Label
                     htmlFor="for-whom-self"
                     className={cn(
-                      "group relative flex flex-col justify-between rounded-2xl border p-3 sm:p-3.5 transition-all active:scale-[0.99] select-none cursor-pointer min-h-[84px] sm:min-h-[92px]",
+                      "group relative flex flex-col justify-between rounded-(--radius-card) border p-3 sm:p-3.5 transition-colors select-none cursor-pointer min-h-[84px] sm:min-h-[92px]",
                       (field.value ?? "self") === "self"
-                        ? "border-(--surface-nav-accent) bg-(--safe-bg) ring-1 ring-(--surface-nav-accent)"
+                        ? "border-(--action-primary) bg-(--safe-bg) ring-1 ring-(--action-primary)"
                         : "border-(--border-default) bg-(--surface-card) hover:bg-(--surface-canvas)",
                     )}
                   >
@@ -429,44 +429,44 @@ export function PersonDataSection({
                     <div className="flex items-center justify-between w-full">
                       <div
                         className={cn(
-                          "flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-xl transition-colors",
+                          "flex size-9 shrink-0 items-center justify-center rounded-(--radius-widget) transition-colors",
                           (field.value ?? "self") === "self"
-                            ? "bg-(--teal-100) text-(--teal-800)"
+                            ? "bg-(--surface-accent-soft) text-(--status-available-fg)"
                             : "bg-muted text-muted-foreground",
                         )}
                       >
                         <User className="size-4 sm:size-4.5" />
                       </div>
                       {(field.value ?? "self") === "self" ? (
-                        <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-(--action-primary) text-white">
+                        <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-(--action-primary) text-(--action-primary-text)">
                           <Check className="size-3.5" strokeWidth={3} />
                         </div>
                       ) : null}
                     </div>
                     <div className="w-full mt-2 sm:mt-2.5">
-                      <span className="block text-sm sm:text-base font-bold text-(--text-heading) leading-tight">
+                      <span className="block text-[16px] font-bold text-(--text-heading) leading-tight">
                         Myself
                       </span>
-                      <span className="block text-sm text-muted-foreground leading-tight mt-0.5">
+                      <span className="block text-[14px] text-muted-foreground leading-tight mt-0.5">
                         Account owner
                       </span>
                     </div>
                   </Label>
 
-                  <div className="relative flex flex-col justify-between rounded-2xl border border-dashed border-(--border-default) bg-(--ink-050)/50 p-3 sm:p-3.5 opacity-60 select-none cursor-not-allowed min-h-[84px] sm:min-h-[92px]">
+                  <div aria-disabled="true" className="relative flex flex-col justify-between rounded-(--radius-card) border border-dashed border-(--border-default) bg-(--surface-card) p-3 sm:p-3.5 select-none cursor-not-allowed min-h-[84px] sm:min-h-[92px]">
                     <div className="flex items-center justify-between w-full">
-                      <div className="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-widget) bg-muted text-muted-foreground">
                         <Users className="size-4 sm:size-4.5" />
                       </div>
-                      <span className="shrink-0 rounded-md bg-(--gold-100) px-1.5 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-(--gold-700)">
+                      <span className="shrink-0 rounded-(--radius-pill) bg-(--status-soon-bg) px-2 py-0.5 text-[12px] font-semibold text-(--status-soon-fg)">
                         Soon
                       </span>
                     </div>
                     <div className="w-full mt-2 sm:mt-2.5">
-                      <span className="block text-sm sm:text-base font-medium text-muted-foreground leading-tight">
+                      <span className="block text-[16px] font-medium text-muted-foreground leading-tight">
                         Dependent
                       </span>
-                      <span className="block text-sm text-muted-foreground leading-tight mt-0.5">
+                      <span className="block text-[14px] text-muted-foreground leading-tight mt-0.5">
                         Family member
                       </span>
                     </div>
@@ -490,9 +490,9 @@ export function PersonDataSection({
                 )}
               />
               {hasValidRelationship && (
-                <div className="flex animate-in flex-col gap-1 p-2 duration-300 fade-in slide-in-from-top-2">
+                <div className="flex animate-in flex-col gap-4 duration-300 fade-in slide-in-from-top-2">
                   <div>
-                    <label className="mb-1 block text-sm font-medium"></label>
+                    <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)"></label>
                     <Controller
                       name={`${prefix}relationship`}
                       control={control}
@@ -501,10 +501,11 @@ export function PersonDataSection({
                           <FieldLabel>
                             Full Name{" "}
                             {relationship !== "other" && (
-                              <span className="text-red-500">*</span>
+                              <span className="text-(--danger-fg)">*</span>
                             )}
                           </FieldLabel>
                           <Input
+                            className="h-12 text-[16px]"
                             placeholder="Patient's full name"
                             value={field.value || ""}
                             onChange={field.onChange}
@@ -514,14 +515,14 @@ export function PersonDataSection({
                       )}
                     />
                     {/* {errors.personalDetails?.name && (
-                      <p className="mt-1 text-xs text-red-500">
+                      <p className="mt-1 text-[14px] text-(--danger-fg)">
                         {errors.personalDetails.name.message}
                       </p>
                     )} */}
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium">
+                    <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)">
                       Preferred Name (optional)
                     </label>
                     <Controller
@@ -529,6 +530,7 @@ export function PersonDataSection({
                       control={control}
                       render={({ field }) => (
                         <Input
+                          className="h-12 text-[16px]"
                           placeholder="Nickname or preferred name"
                           value={field.value || ""}
                           onChange={field.onChange}
@@ -539,7 +541,7 @@ export function PersonDataSection({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium">
+                    <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)">
                       Preferred Pronoun (optional)
                     </label>
                     <Controller
@@ -551,7 +553,7 @@ export function PersonDataSection({
                           onValueChange={field.onChange}
                           disabled={readOnly}
                         >
-                          <SelectTrigger className="w-full bg-background">
+                          <SelectTrigger className="h-12 w-full bg-(--surface-card) text-[16px]">
                             <SelectValue placeholder="Select pronoun" />
                           </SelectTrigger>
                           <SelectContent>
@@ -574,9 +576,9 @@ export function PersonDataSection({
       {mode == "profile" && (
         <>
           <FormSection icon={OTHERS_ICONS} title="Identity" />
-          <div className="flex animate-in flex-col gap-1 p-2 duration-300 fade-in slide-in-from-top-2">
+          <div className="flex animate-in flex-col gap-4 duration-300 fade-in slide-in-from-top-2">
             <div>
-              <label className="mb-1 block text-sm font-medium"></label>
+              <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)"></label>
               <Controller
                 name={`${prefix}name`}
                 control={control}
@@ -585,10 +587,11 @@ export function PersonDataSection({
                     <FieldLabel>
                       Full Name{" "}
                       {relationship !== "other" && (
-                        <span className="text-red-500">*</span>
+                        <span className="text-(--danger-fg)">*</span>
                       )}
                     </FieldLabel>
                     <Input
+                      className="h-12 text-[16px]"
                       placeholder="Patient's full name"
                       value={field.value || ""}
                       onChange={field.onChange}
@@ -600,7 +603,7 @@ export function PersonDataSection({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)">
                 Preferred Name (optional)
               </label>
               <Controller
@@ -608,6 +611,7 @@ export function PersonDataSection({
                 control={control}
                 render={({ field }) => (
                   <Input
+                    className="h-12 text-[16px]"
                     placeholder="Nickname or preferred name"
                     value={field.value || ""}
                     onChange={field.onChange}
@@ -618,7 +622,7 @@ export function PersonDataSection({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1.5 block text-[15px] font-semibold text-(--text-heading)">
                 Preferred Pronoun (optional)
               </label>
               <Controller
@@ -630,7 +634,7 @@ export function PersonDataSection({
                     onValueChange={field.onChange}
                     disabled={readOnly}
                   >
-                    <SelectTrigger className="w-full bg-background">
+                    <SelectTrigger className="h-12 w-full bg-(--surface-card) text-[16px]">
                       <SelectValue placeholder="Select pronoun" />
                     </SelectTrigger>
                     <SelectContent>
@@ -651,40 +655,32 @@ export function PersonDataSection({
           <AboutYouFields />
         </div>
       ) : forWhom === "self" || (forWhom === "other" && hasValidRelationship) ? (
-        <div className="space-y-2 pt-0.5">
+        <div className="space-y-3 border-t border-(--border-subtle) pt-5">
           <div className="flex items-center justify-between px-0.5">
-            <span className="text-sm sm:text-base font-bold text-(--text-heading) tracking-tight">
+            <span className="text-[17px] font-bold text-(--text-heading) tracking-tight">
               Personal Details & Vitals
             </span>
-            <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+            <span className="text-[14px] font-medium text-muted-foreground">
               Clinical record
             </span>
           </div>
 
-          <div className="rounded-2xl border border-(--border-default) bg-(--surface-card) p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 shadow-sm">
-            {/* Row 1: Date of Birth & Sex at birth */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {/* Flat: this sits inside the page's card, so no second bordered box. */}
+          <div className="space-y-4">
+            {/* Row 1: Date of Birth (GOV.UK 3-box, its own row) & Sex at birth.
+                The calendar popover is replaced by the same Day / Month / Year
+                input the intake uses; it writes the same `yyyy-MM-dd` value. */}
+            <div className="grid grid-cols-1 gap-4">
               <Controller
                 name={`${prefix}dateOfBirth`}
                 control={control}
                 render={({ field, fieldState }) => (
                   <Field>
-                    <FieldLabel className="text-xs sm:text-sm font-semibold text-(--text-heading) mb-1.5 flex items-center gap-1">
-                      Date of Birth <span className="text-(--danger-fg)">*</span>
-                    </FieldLabel>
-                    <DatePicker
-                      date={field.value}
-                      onDateChange={(date) =>
-                        field.onChange(date ? format(date, "yyyy-MM-dd") : "")
-                      }
-                      minDate={new Date("1900-01-01")}
-                      maxDate={new Date()}
-                      icon={CalendarIcon}
-                      triggerClassName="h-12 sm:h-11 text-base sm:text-sm font-medium"
+                    <DateOfBirthInput
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      error={fieldState.error?.message}
                     />
-                    {fieldState.invalid && (
-                      <AnimatedFieldError error={fieldState.error} />
-                    )}
                   </Field>
                 )}
               />
@@ -694,7 +690,7 @@ export function PersonDataSection({
                 control={control}
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel className="text-xs sm:text-sm font-semibold text-(--text-heading) mb-1.5 flex items-center gap-1">
+                    <FieldLabel className="text-[15px] font-semibold text-(--text-heading) mb-1.5 flex items-center gap-1">
                       Sex at birth <span className="text-(--danger-fg)">*</span>
                     </FieldLabel>
                     <GenderPicker
@@ -718,7 +714,7 @@ export function PersonDataSection({
                     control={control}
                     render={({ field: controllerField, fieldState }) => (
                       <Field>
-                        <FieldLabel className="text-xs sm:text-sm font-semibold text-(--text-heading) mb-1.5 flex items-center gap-1">
+                        <FieldLabel className="text-[15px] font-semibold text-(--text-heading) mb-1.5 flex items-center gap-1">
                           {fieldItem.label} <span className="text-(--danger-fg)">*</span>
                         </FieldLabel>
                         <div className="relative">
@@ -729,7 +725,7 @@ export function PersonDataSection({
                             step={fieldItem.step}
                             placeholder={fieldItem.placeholder}
                             className={cn(
-                              "h-12 sm:h-11 rounded-xl pl-10 pr-3.5 text-base sm:text-sm font-medium text-(--text-heading) bg-(--surface-card) shadow-xs placeholder:text-muted-foreground/70",
+                              "h-12 rounded-(--radius-control-lg) pl-10 pr-3.5 text-[16px] font-medium tabular-nums text-(--text-heading) bg-(--surface-card) placeholder:text-(--text-subtle)",
                               fieldState.error
                                 ? "border-(--danger-fg) focus:ring-(--danger-fg)"
                                 : "border-(--border-default) focus:border-(--action-primary) focus:ring-1 focus:ring-(--action-primary)",
@@ -757,7 +753,7 @@ export function PersonDataSection({
                 control={control}
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel className="text-xs sm:text-sm font-semibold text-(--text-heading) mb-1.5 block">
+                    <FieldLabel className="text-[15px] font-semibold text-(--text-heading) mb-1.5 block">
                       Blood type
                     </FieldLabel>
                     <BloodTypePicker
@@ -800,7 +796,7 @@ export function PersonDataSection({
           </div>
         </div>
       ) : (
-        <span className="text-center font-mono font-semibold text-primary">
+        <span className="text-center text-[16px] font-semibold text-(--text-muted)">
           {" "}
           Select a relationship to continue{" "}
         </span>
@@ -828,13 +824,13 @@ export function ReadOnlyPersonDataSection({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 border-b border-(--border-subtle) pb-4 sm:flex-row sm:items-center">
         <div>
-          <h3 className="text-xl font-bold text-foreground">
+          <h3 className="text-[20px] font-bold text-(--text-heading)">
             {data?.name || "Not Specified"}
           </h3>
           {data?.preferredName && (
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-0.5 text-[15px] text-(--text-muted)">
               Goes by:{" "}
               <span className="font-medium text-foreground">
                 {data.preferredName}
@@ -843,38 +839,38 @@ export function ReadOnlyPersonDataSection({
             </p>
           )}
         </div>
-        <Badge className="inline-flex self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary capitalize sm:self-center">
+        <Badge className="inline-flex h-auto self-start rounded-full bg-(--surface-accent-soft) px-3 py-1 text-[13px] font-semibold text-(--status-available-fg) capitalize sm:self-center">
           {forWhom === "self"
             ? "Account Owner (Self)"
             : `Dependent (${relationship || "Other"})`}
         </Badge>
       </div>
 
-      <div className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-        <div className="space-y-3">
-          <div className="flex justify-between border-b border-border py-1.5 text-sm">
+      <div className="mt-2 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <div className="divide-y divide-(--border-subtle)">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
             <span className="text-muted-foreground">Date of Birth</span>
             <span className="font-medium text-foreground">{formattedDOB}</span>
           </div>
-          <div className="flex justify-between border-b border-border py-1.5 text-sm">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
             <span className="text-muted-foreground">Sex Assigned at Birth</span>
             <span className="font-medium text-foreground capitalize">
               {data?.genderAtBirth?.replace("-", " ") || "—"}
             </span>
           </div>
-          <div className="flex justify-between border-b border-border py-1.5 text-sm">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
             <span className="text-muted-foreground">Height</span>
             <span className="font-medium text-foreground">
               {data?.height ? `${data.height} cm` : "—"}
             </span>
           </div>
-          <div className="flex justify-between border-b border-border py-1.5 text-sm">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
             <span className="text-muted-foreground">Weight</span>
             <span className="font-medium text-foreground">
               {data?.weight ? `${data.weight} kg` : "—"}
             </span>
           </div>
-          <div className="flex justify-between border-b border-border py-1.5 text-sm">
+          <div className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
             <span className="text-muted-foreground">Blood type</span>
             <span className="font-medium text-foreground">
               {data?.bloodType || "—"}
@@ -882,9 +878,10 @@ export function ReadOnlyPersonDataSection({
           </div>
         </div>
 
-        <div className="space-y-4 rounded-lg bg-muted p-3 sm:p-4">
+        {/* Flat section, not a grey box inside the card. */}
+        <div className="space-y-5">
           <div>
-            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className="mb-2 block text-[15px] font-semibold text-(--text-heading)">
               Allergies & Contraindications
             </span>
             {data?.allergens && data.allergens.length > 0 ? (
@@ -892,21 +889,21 @@ export function ReadOnlyPersonDataSection({
                 {data.allergens.map((allergen) => (
                   <span
                     key={allergen}
-                    className="rounded border border-red-100 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700"
+                    className="rounded-(--radius-pill) bg-(--danger-bg) px-2.5 py-1 text-[13px] font-semibold text-(--danger-fg)"
                   >
                     {allergen}
                   </span>
                 ))}
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground italic">
+              <span className="text-[15px] text-(--text-muted)">
                 No historical data recorded
               </span>
             )}
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className="mb-2 block text-[15px] font-semibold text-(--text-heading)">
               Dietary Preferences
             </span>
             {data?.diet && data.diet.length > 0 ? (
@@ -914,14 +911,14 @@ export function ReadOnlyPersonDataSection({
                 {data.diet.map((diet) => (
                   <span
                     key={diet}
-                    className="rounded border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
+                    className="rounded-(--radius-pill) bg-(--safe-bg) px-2.5 py-1 text-[13px] font-semibold text-(--safe-fg)"
                   >
                     {diet}
                   </span>
                 ))}
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground italic">
+              <span className="text-[15px] text-(--text-muted)">
                 No structural restrictions specified
               </span>
             )}

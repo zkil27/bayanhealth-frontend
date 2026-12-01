@@ -37,7 +37,6 @@ export function RedFlagOverrideControl({
         <Button
           type="button"
           variant="outline"
-          shape="pill"
           className="w-fit border-(--danger-border)/70 bg-(--surface-card) max-lg:h-11"
           disabled={busy || !assessmentConfirmed}
           onClick={() => setOpen(true)}
@@ -73,14 +72,13 @@ export function RedFlagOverrideControl({
         <Button
           type="button"
           variant="primary"
-          shape="pill"
           className="max-lg:h-11"
           disabled={busy || !valid}
           onClick={() => onProceed(trimmed)}
         >
           Proceed
         </Button>
-        <Button type="button" variant="ghost" shape="pill" disabled={busy} onClick={() => setOpen(false)}>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
           Cancel
         </Button>
         {!valid && trimmed.length > 0 ? (

@@ -133,7 +133,7 @@ export function AvailabilityPopover({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+            className="-mt-2 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-heading)"
           >
             <X className="size-4" />
           </button>
@@ -193,7 +193,7 @@ export function AvailabilityPopover({
             data-slot="schedule-duration-picker"
             role="radiogroup"
             aria-label="Appointment length"
-            className="flex items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-warm-soft) p-1"
+            className="flex items-center gap-1 rounded-(--radius-control) bg-muted p-1"
           >
             {DURATIONS.map((duration) => {
               const selected = duration === draft.durationMinutes;
@@ -206,9 +206,9 @@ export function AvailabilityPopover({
                   aria-label={`${duration} minute appointments`}
                   onClick={() => onDraftChange({ ...draft, durationMinutes: duration })}
                   className={cn(
-                    "flex-1 rounded-full px-2 py-1 text-xs font-bold transition-colors",
+                    "h-8 flex-1 rounded-(--radius-md) px-2 text-xs font-semibold tabular-nums transition-colors",
                     selected
-                      ? "bg-(--surface-card) text-(--text-heading) shadow-2xs"
+                      ? "bg-(--surface-card) text-(--text-heading) shadow-(--shadow-card)"
                       : "text-(--text-muted) hover:text-(--text-heading)",
                   )}
                 >
@@ -243,11 +243,11 @@ export function AvailabilityPopover({
           role={failed ? "alert" : "status"}
           aria-live={failed ? "assertive" : "polite"}
           className={cn(
-            "flex flex-col gap-1 rounded-lg px-2.5 py-2 text-xs",
+            "flex flex-col gap-1 rounded-(--radius-widget) px-2.5 py-2 text-xs",
             plan.error && !report
-              ? "bg-(--surface-warm-soft) text-(--danger-fg)"
+              ? "bg-(--danger-bg) text-(--danger-fg)"
               : failed
-                ? "bg-(--surface-warm-soft) text-(--text-heading)"
+                ? "bg-(--surface-sunken) text-(--text-heading)"
                 : "bg-(--status-available-bg) text-(--status-available-fg)",
           )}
         >
@@ -284,7 +284,7 @@ export function AvailabilityPopover({
             type="submit"
             size="sm"
             disabled={!canSubmit}
-            className="rounded-full bg-(--action-primary) text-white hover:bg-(--action-primary-hover)"
+            className="h-9 px-4"
           >
             {busy ? "Saving…" : "Save"}
           </Button>

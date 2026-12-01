@@ -45,7 +45,7 @@ export function NavBar() {
       {/* The visible surface lives on a child so Safari 26 doesn't tint its toolbar from the fixed element. */}
       <span
         aria-hidden
-        className="absolute inset-0 rounded-full border border-(--border-subtle) bg-(--surface-raised) shadow-(--shadow-md)"
+        className="absolute inset-0 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-raised) shadow-(--shadow-float)"
       />
       <div className="relative flex h-full items-center gap-1 p-1">
         {/*
@@ -58,7 +58,7 @@ export function NavBar() {
           <span
             aria-hidden
             data-slot="patient-nav-indicator"
-            className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-(--surface-accent-soft) transition-[translate] duration-250 ease-(--ease-out) motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-y-1 left-1 rounded-(--radius-card) bg-(--surface-accent-soft) transition-[translate] duration-250 ease-(--ease-out) motion-reduce:transition-none"
             style={{
               width: `calc((100% - 0.5rem - ${navItems.length - 1} * 0.25rem) / ${navItems.length})`,
               translate: `calc(${activeIndex} * (100% + 0.25rem)) 0`,
@@ -76,10 +76,10 @@ export function NavBar() {
               title={item.title}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group/tab relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 transition-colors duration-(--dur-base) ease-(--ease-out)",
+                "group/tab relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-(--radius-card) px-1 transition-colors duration-(--dur-base) ease-(--ease-out)",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
                 active
-                  ? "text-(--action-primary)"
+                  ? "text-(--status-available-fg)"
                   : "text-(--text-muted) hover:bg-(--surface-canvas) hover:text-(--text-heading)",
               )}
             >

@@ -285,16 +285,16 @@ export function ReadOnlyAdditionalInfoSection({
           <h3 className="text-xl font-bold text-foreground">
             Additional Information
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground">
             Consent and supplementary registration details
           </p>
         </div>
         <Badge
           className={cn(
-            "inline-flex self-start rounded-full px-3 py-1 text-xs font-semibold capitalize sm:self-center",
+            "inline-flex h-auto self-start rounded-full px-3 py-1 text-[13px] font-semibold capitalize sm:self-center",
             data?.consent
-              ? "border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-none"
-              : "border border-rose-100 bg-rose-50 text-rose-700 shadow-none",
+              ? "border border-(--safe-fg)/20 bg-(--safe-bg) text-(--safe-fg) shadow-none"
+              : "border border-(--danger-border)/40 bg-(--danger-bg) text-(--danger-fg) shadow-none",
           )}
         >
           {data?.consent ? (
@@ -320,7 +320,7 @@ export function ReadOnlyAdditionalInfoSection({
             <span
               className={cn(
                 "font-medium",
-                data?.consent ? "text-emerald-600" : "text-rose-600",
+                data?.consent ? "text-(--safe-fg)" : "text-(--danger-fg)",
               )}
             >
               {data?.consent ? "Accepted" : "Declined"}

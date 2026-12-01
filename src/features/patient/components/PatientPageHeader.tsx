@@ -25,28 +25,33 @@ export function PatientPageHeader({
   backHref,
   className,
 }: PatientPageHeaderProps) {
+  // Overhaul Phase 2 (2026-11-28): a quiet white header with a 1px rule and a
+  // navy title, replacing the solid teal slab with white text. One teal fill
+  // per region is reserved for the page's primary action (DESIGN.md). The
+  // content column matches `patientPageClass` so the title, breadcrumb and
+  // page content share one left edge now that the rail is docked.
   return (
     <header
       data-slot="patient-page-header"
       className={cn(
-        "w-full m-0 p-0 border-0 border-none bg-(--teal-750) shadow-none dark:bg-(--surface-nav) pt-[env(safe-area-inset-top,0px)]",
+        "m-0 w-full border-b border-(--border-subtle) bg-(--surface-card) p-0 pt-[env(safe-area-inset-top,0px)]",
         className,
       )}
     >
-      <div className="flex w-full flex-col gap-1 px-4 py-3 sm:px-6 md:px-8 lg:pl-[18rem] lg:pr-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-3 sm:px-6 lg:px-8 lg:py-4">
         <PatientBreadcrumb variant="header" />
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex min-h-12 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             {backHref && (
               <Link
                 href={backHref}
                 aria-label="Go back"
-                className="flex size-12 shrink-0 items-center justify-center rounded-(--radius-md) border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+                className="flex size-12 shrink-0 items-center justify-center rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) text-(--text-heading) transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
-                <ArrowLeft className="size-4.5" strokeWidth={2} />
+                <ArrowLeft className="size-5" strokeWidth={2} />
               </Link>
             )}
-            <h1 className="font-display text-[22px] leading-tight font-bold tracking-tight text-white sm:text-[24px] md:text-[28px] truncate">
+            <h1 className="truncate font-display text-[22px] leading-tight font-bold tracking-[-0.01em] text-(--text-heading) sm:text-[24px] md:text-[26px]">
               {title}
             </h1>
           </div>

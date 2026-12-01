@@ -16,14 +16,14 @@ export function LoadingRows({ label }: { label: string }) {
       aria-live="polite"
       className="flex flex-col gap-2.5"
     >
-      <span className="flex items-center gap-2 text-[14px] text-(--text-muted)">
+      <span className="flex items-center gap-2 text-[15px] text-(--text-muted)">
         <Spinner className="size-4" />
         {label}
       </span>
       {[0, 1, 2].map((row) => (
         <div
           key={row}
-          className="h-20 animate-pulse rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-warm)"
+          className="h-20 animate-pulse rounded-(--radius-card) border border-(--border-subtle) bg-muted"
         />
       ))}
     </div>
@@ -50,10 +50,10 @@ export function LoadError({
         <AlertTitle>Couldn&apos;t load your health records</AlertTitle>
         <AlertDescription>{message}</AlertDescription>
       </Alert>
-      <Button variant="outline" size="sm" onClick={onRetry} disabled={isFetching}>
+      <Button variant="outline" size="xl" onClick={onRetry} disabled={isFetching}>
         {isFetching ? (
           <>
-            <Spinner className="mr-2 size-3" />
+            <Spinner className="mr-2 size-4" />
             Retrying…
           </>
         ) : (
@@ -68,7 +68,7 @@ export function NoMatches() {
   return (
     <p
       data-slot="patient-health-no-matches"
-      className="py-6 text-center text-[14.5px] text-(--text-muted)"
+      className="py-6 text-center text-[16px] text-(--text-muted)"
     >
       Nothing matches that filter.
     </p>

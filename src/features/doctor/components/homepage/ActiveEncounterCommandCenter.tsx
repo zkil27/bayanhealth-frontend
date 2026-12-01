@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Video } from "lucide-react";
+import { ArrowRight, Clock, PauseCircle, Radio, Video } from "lucide-react";
 
+import { buttonVariants } from "@/components/ui/button";
+import { StatusText } from "@/components/ui/status-text";
 import { cn } from "@/lib/utils";
 import { useMyDoctorProfile } from "@/features/doctor/hooks/useMyDoctorProfile";
 import { useActiveEncounter } from "../../hooks/useActiveEncounter";
@@ -40,9 +42,10 @@ import { NoShowControl, serviceLabel, ViewIntakeDrawer } from "./DoctorPatientQu
  * age/sex or an allergy flag — the backend has neither field on a booking or
  * intake entry, so a card here cannot honestly claim them.
  *
- * `min-h-[148px]` keeps the card's own footprint stable across idle/active so
- * the agenda card beneath it does not jump as a consultation is accepted,
- * started, and ends.
+ * Overhaul Phase 4: the idle state is a slim white card on the canvas (no
+ * cream fill, no eyebrow label); the active state is a mint-tinted card with
+ * status said in words (`StatusText`) and one solid teal room link, instead
+ * of a solid navy slab with white palette text.
  */
 export function ActiveEncounterCommandCenter() {
   const { item: active } = useActiveEncounter();
@@ -57,41 +60,23 @@ export function ActiveEncounterCommandCenter() {
       // pushed the queue a full card lower. The active state always shows.
       <div
         data-slot="active-encounter-command-center"
-        className="hidden items-center justify-between rounded-2xl border border-(--border-subtle) bg-(--surface-warm)/40 px-4 py-3 text-xs transition-colors sm:flex"
+        className="hidden min-h-14 items-center justify-between gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 shadow-(--shadow-card) sm:flex"
       >
-        <div className="flex items-center gap-3">
-          <span className="flex size-8 items-center justify-center rounded-xl border border-(--border-subtle) bg-(--surface-card) text-(--text-muted) shadow-2xs">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-widget) bg-muted text-(--text-muted)">
             <Video className="size-4" aria-hidden />
           </span>
-          <div className="flex flex-col">
-            <span className="text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
-              Active Encounter
-            </span>
-            <span className="font-semibold text-(--text-heading)">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-sm font-semibold text-(--text-heading)">
               No consultation currently in room
             </span>
+            <span className="text-xs text-(--text-muted)">Active encounter</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-              isOnDuty
-                ? "bg-(--status-available-bg) text-(--status-available-fg)"
-                : "bg-(--surface-warm) text-(--text-subtle)",
-            )}
-          >
-            <span
-              className={cn(
-                "size-1.5 rounded-full",
-                isOnDuty ? "bg-(--status-available-fg)" : "bg-(--gray-fg)",
-              )}
-              aria-hidden
-            />
-            {isOnDuty ? "Standby for calls" : "Duty paused"}
-          </span>
-        </div>
+        <StatusText tone={isOnDuty ? "success" : "neutral"} icon={isOnDuty ? Radio : PauseCircle}>
+          {isOnDuty ? "Standby for calls" : "Duty paused"}
+        </StatusText>
       </div>
     );
   }
@@ -99,51 +84,34 @@ export function ActiveEncounterCommandCenter() {
   return (
     <div
       data-slot="active-encounter-command-center"
-      className="flex flex-col justify-between gap-3 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-brand) p-4 text-(--surface-card) shadow-(--shadow-float) sm:flex-row sm:items-center sm:p-5"
+      data-state={isLive ? "live" : "ready"}
+      // A semantic state (a patient is waiting on this doctor), so the card
+      // takes the mint "available" tint and a teal edge instead of a solid
+      // navy slab. The one solid teal button is the room link.
+      className="flex flex-col justify-between gap-3 rounded-(--radius-card) border border-(--status-available-fg)/35 bg-(--status-available-bg) p-4 shadow-(--shadow-card) sm:flex-row sm:items-center"
     >
-      <div className="flex items-start gap-3.5">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--surface-card)/10 text-(--teal-300) ring-1 ring-white/10">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-widget) border border-(--status-available-fg)/25 bg-(--surface-card) text-(--status-available-fg)">
           <Video className="size-5" aria-hidden />
         </span>
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-(--teal-300) uppercase">
-              Active Encounter
-            </span>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 text-[11px] font-semibold",
-                isLive ? "text-(--teal-300)" : "text-(--status-soon-fg)",
-              )}
-            >
-              <span
-                className={cn(
-                  "size-1.5 rounded-full",
-                  isLive ? "bg-(--teal-300)" : "bg-(--status-soon-fg)",
-                )}
-                aria-hidden
-              />
-              {isLive ? "Call in progress" : "Ready to start"}
-            </span>
-          </div>
+        <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-white">{active.name}</h3>
+            <h3 className="text-base font-bold text-(--text-heading)">{active.name}</h3>
+            <StatusText tone={isLive ? "success" : "attention"} icon={isLive ? Radio : Clock} size="sm">
+              {isLive ? "Call in progress" : "Ready to start"}
+            </StatusText>
             <HistoryStatusChip bookingId={active.bookingId} />
           </div>
-          <p className="text-xs text-(--surface-card)/75">
+          <p className="text-[13px] text-(--text-muted)">
             {serviceLabel(active.serviceType) ??
               (isLive ? "Consultation in progress" : "Accepted — waiting to start")}
           </p>
         </div>
       </div>
 
-      <div className="flex w-full items-center gap-2 sm:w-auto sm:self-center">
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:self-center">
         {!isLive ? <NoShowControl item={active} /> : null}
-        <ViewIntakeDrawer
-          bookingId={active.bookingId}
-          name={active.name}
-          triggerClassName="h-12 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white sm:h-9"
-        />
+        <ViewIntakeDrawer bookingId={active.bookingId} name={active.name} />
         <Link
           href={
             active.bookingId === "demo-active-encounter"
@@ -151,7 +119,10 @@ export function ActiveEncounterCommandCenter() {
               : `/consultation/room/${encodeURIComponent(active.bookingId)}`
           }
           data-slot="command-center-return-link"
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-(--teal-500) px-4 text-sm font-bold sm:h-auto sm:flex-none sm:py-2.5 sm:text-xs text-(--surface-brand) shadow-sm transition-colors hover:bg-(--teal-400) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className={cn(
+            buttonVariants({ size: "default" }),
+            "h-12 flex-1 gap-1.5 px-4 sm:h-9 sm:flex-none",
+          )}
         >
           <Video className="size-4" aria-hidden />
           {isLive ? "Return to room" : "Open room"}

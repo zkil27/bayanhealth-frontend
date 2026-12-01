@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 
 import { createConfirmationPath } from "@/features/authentication/signup-handoff";
-import { brandButtonClass } from "@/features/patient/components/redesign/primitives";
+import { brandButtonClass } from "@/components/ui/brand";
 import { cn } from "@/lib/utils";
 import { useSignUpStore } from "../stores/useSignUpStore";
 import { useSignUpWizard } from "../hooks/useSignUpWizard";
@@ -82,50 +82,61 @@ export function SignUpFlow() {
   const stepDescription = [
     "Choose whether you are a patient or doctor.",
     "Enter your email and password.",
-    "Profile details are saved locally on your device.",
+    // Was "Profile details are saved locally on your device.", which is not
+    // true: `useSignUpStore.submitSignUp()` discards the profile fields.
+    "Tell us how to address you.",
     "Account creation submits only your email, password, and selected role.",
   ][step - 1] ?? "";
 
   return (
     <FormProvider {...methods}>
+      {/*
+        Content-driven height. The old card was a fixed 660px with a
+        "strictly non-scrollable" content area, which clipped fields when the
+        phone keyboard opened or text zoom was 125%+. Now the page scrolls and
+        the action bar follows the last field, so it is always reachable.
+      */}
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="flex flex-1 flex-col justify-between min-h-0 h-full w-full"
+        className="flex w-full flex-col"
       >
         {/* Step Progress & Header */}
-        <div className="shrink-0 flex flex-col gap-1.5 pt-0.5 pb-1">
+        <div className="flex flex-col gap-3">
           <SignupProgress step={step} role={role} />
 
-          <div className="text-center pt-1 pb-0.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-(--text-heading) leading-tight tracking-tight">
+          <div className="pt-1 text-center">
+            <h2 className="font-display text-2xl leading-tight font-bold tracking-tight text-(--text-heading)">
               {stepTitle}
             </h2>
             {stepDescription && (
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground leading-normal">
+              <p className="mt-1 text-base leading-normal text-(--text-muted)">
                 {stepDescription}
               </p>
             )}
           </div>
 
           {submissionError && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
+            <p
+              role="alert"
+              className="rounded-(--radius-control-lg) border border-(--danger-border) bg-(--danger-bg) px-4 py-3 text-sm font-medium text-(--danger-fg)"
+            >
               {submissionError}
             </p>
           )}
         </div>
 
-        {/* Content Area: Centered, flexible, strictly non-scrollable */}
-        <div className="flex-1 flex flex-col justify-center min-h-0 overflow-hidden px-0.5 py-1">
+        {/* Step content: natural height, never clipped */}
+        <div className="py-5">
           <AnimatedSwitcher direction={direction} key={step}>
-            <div className="w-full my-auto">{renderStep()}</div>
+            <div className="w-full">{renderStep()}</div>
           </AnimatedSwitcher>
         </div>
 
-        {/* Ergonomic Thumb Zone Action Bar & Sign-In Link */}
-        <div className="shrink-0 pt-3 sm:pt-3.5 border-t border-(--border-subtle) mt-auto">
+        {/* Action bar & Sign-In Link */}
+        <div className="border-t border-(--border-subtle) pt-4">
           <div
             className={cn(
-              "flex items-center gap-3 w-full",
+              "flex w-full items-center gap-3",
               isFirstStep ? "justify-center" : "justify-between",
             )}
           >
@@ -134,14 +145,9 @@ export function SignUpFlow() {
                 type="button"
                 onClick={handleBack}
                 disabled={isSubmitting}
-                className={brandButtonClass({
-                  variant: "ghost",
-                  size: "sm",
-                  className:
-                    "h-12 px-5 text-sm font-semibold select-none active:scale-[0.98] border border-(--border-subtle)",
-                })}
+                className={brandButtonClass({ variant: "outline" })}
               >
-                <ArrowLeft className="mr-1.5 size-4" />
+                <ArrowLeft aria-hidden />
                 Back
               </button>
             )}
@@ -151,43 +157,37 @@ export function SignUpFlow() {
               onClick={handleContinue}
               disabled={isSubmitting || (step === 1 ? !role : !isValid)}
               className={brandButtonClass({
-                size: "sm",
-                className: cn(
-                  "h-12 text-sm font-bold select-none active:scale-[0.98] shadow-sm",
-                  isFirstStep ? "w-full" : "flex-1 sm:flex-initial px-8",
-                ),
+                className: isFirstStep ? "w-full" : "flex-1 px-8 sm:flex-initial",
               })}
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 aria-hidden className="animate-spin" />
                   Submitting…
                 </>
               ) : isLastStep ? (
                 <>
-                  <Check className="mr-2 size-4" />
+                  <Check aria-hidden />
                   Complete
                 </>
               ) : (
                 <>
                   Next
-                  <ArrowRight className="ml-2 size-4" />
+                  <ArrowRight aria-hidden />
                 </>
               )}
             </button>
           </div>
 
-          <div className="mt-2 pt-0.5 text-center">
-            <p className="text-xs text-(--text-muted)">
-              Already have an account?{" "}
-              <Link
-                href="signIn"
-                className="font-semibold text-(--text-heading) hover:text-(--text-link-hover) hover:underline"
-              >
-                Sign in
-              </Link>
-            </p>
-          </div>
+          <p className="mt-2 text-center text-sm text-(--text-muted)">
+            Already have an account?{" "}
+            <Link
+              href="/signIn"
+              className="inline-flex min-h-11 items-center font-semibold text-(--text-heading) hover:text-(--text-link-hover) hover:underline"
+            >
+              Sign in
+            </Link>
+          </p>
         </div>
       </form>
     </FormProvider>

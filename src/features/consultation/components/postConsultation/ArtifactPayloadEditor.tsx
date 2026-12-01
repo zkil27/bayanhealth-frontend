@@ -954,7 +954,7 @@ function GroupItem({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-(--border-default) bg-(--surface-card) p-4 shadow-2xs">
+    <div className="flex flex-col gap-3 rounded-xl border border-(--border-default) bg-(--surface-card) p-4 shadow-2xs">
       <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
         <p className="min-w-0 flex-1 truncate text-xs font-bold text-(--text-heading)">{title}</p>
         <Button

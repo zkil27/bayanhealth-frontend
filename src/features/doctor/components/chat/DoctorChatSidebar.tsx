@@ -99,17 +99,17 @@ export function DoctorChatSidebar({
       <div className="shrink-0 border-b border-(--border-subtle) p-3.5 md:p-4">
         <div className="flex items-center justify-between pb-3">
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-lg font-bold tracking-tight text-(--text-heading)">
+            <h1 className="text-lg font-bold tracking-tight text-(--text-heading)">
               Messages
             </h1>
             {allConversations.length > 0 ? (
-              <span className="rounded-full bg-(--surface-warm) px-2 py-0.5 text-[11px] font-semibold text-(--text-muted)">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-(--text-muted) tabular-nums">
                 {allConversations.length}
               </span>
             ) : null}
           </div>
           {liveCount > 0 ? (
-            <Badge className="h-5 rounded-full border-transparent bg-(--status-available-bg) px-2 text-[10.5px] font-bold text-(--status-available-fg)">
+            <Badge className="h-6 rounded-full border-transparent bg-(--status-available-bg) px-2 text-xs font-semibold tabular-nums text-(--status-available-fg)">
               <span className="mr-1 size-1.5 rounded-full bg-(--status-available-fg)" />
               {liveCount} Live
             </Badge>
@@ -125,14 +125,14 @@ export function DoctorChatSidebar({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search patient or message…"
             aria-label="Search conversations"
-            className="h-9 w-full rounded-xl border border-(--border-subtle) bg-(--surface-page) pr-8 pl-9 text-xs text-(--text-heading) placeholder:text-(--text-muted) transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)"
+            className="h-10 w-full rounded-(--radius-control) border border-(--input) bg-(--surface-card) pr-10 pl-9 text-sm text-(--text-heading) placeholder:text-(--text-muted) transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-2.5 flex size-4 items-center justify-center rounded-full text-(--text-muted) hover:text-(--text-heading)"
+              className="absolute right-1 flex size-8 items-center justify-center rounded-(--radius-md) text-(--text-muted) hover:text-(--text-heading)"
             >
               <X className="size-3.5" />
             </button>
@@ -145,10 +145,10 @@ export function DoctorChatSidebar({
             type="button"
             onClick={() => setFilterMode("all")}
             className={cn(
-              "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "h-9 rounded-(--radius-control) px-3 text-xs font-medium transition-colors",
               filterMode === "all"
-                ? "bg-(--action-primary) font-semibold text-white"
-                : "bg-(--surface-warm) text-(--text-muted) hover:text-(--text-heading)",
+                ? "bg-(--status-available-bg) font-semibold text-(--status-available-fg)"
+                : "bg-muted text-(--text-muted) hover:text-(--text-heading)",
             )}
           >
             All
@@ -157,10 +157,10 @@ export function DoctorChatSidebar({
             type="button"
             onClick={() => setFilterMode("live")}
             className={cn(
-              "flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "flex h-9 items-center gap-1 rounded-(--radius-control) px-3 text-xs font-medium tabular-nums transition-colors",
               filterMode === "live"
-                ? "bg-(--action-primary) font-semibold text-white"
-                : "bg-(--surface-warm) text-(--text-muted) hover:text-(--text-heading)",
+                ? "bg-(--status-available-bg) font-semibold text-(--status-available-fg)"
+                : "bg-muted text-(--text-muted) hover:text-(--text-heading)",
             )}
           >
             Live {liveCount > 0 && `(${liveCount})`}
@@ -169,10 +169,10 @@ export function DoctorChatSidebar({
             type="button"
             onClick={() => setFilterMode("history")}
             className={cn(
-              "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "h-9 rounded-(--radius-control) px-3 text-xs font-medium transition-colors",
               filterMode === "history"
-                ? "bg-(--action-primary) font-semibold text-white"
-                : "bg-(--surface-warm) text-(--text-muted) hover:text-(--text-heading)",
+                ? "bg-(--status-available-bg) font-semibold text-(--status-available-fg)"
+                : "bg-muted text-(--text-muted) hover:text-(--text-heading)",
             )}
           >
             History {historyCount > 0 && `(${historyCount})`}
@@ -246,10 +246,10 @@ function SidebarConversationItem({
       <Link
         href={`/doctor/chat/${encodeURIComponent(booking.bookingId)}`}
         className={cn(
-          "group relative flex items-center gap-3 rounded-xl p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-(--focus-ring)",
+          "group relative flex items-center gap-3 rounded-(--radius-widget) p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-(--focus-ring)",
           isActive
-            ? "bg-(--surface-warm-soft) ring-1 ring-(--border-default) shadow-2xs"
-            : "hover:bg-(--surface-warm-soft)/70",
+            ? "bg-(--surface-accent-soft) ring-1 ring-(--status-available-fg)/30"
+            : "hover:bg-(--surface-sunken)",
         )}
       >
         <div className="relative shrink-0">
@@ -258,8 +258,8 @@ function SidebarConversationItem({
               className={cn(
                 "text-xs font-bold",
                 isActive
-                  ? "bg-(--action-primary) text-white"
-                  : "bg-(--surface-warm) text-(--text-heading)",
+                  ? "bg-(--surface-brand) text-(--text-on-brand)"
+                  : "bg-muted text-(--text-heading)",
               )}
             >
               {patientName
@@ -284,14 +284,14 @@ function SidebarConversationItem({
           <div className="flex items-center justify-between gap-1">
             <p
               className={cn(
-                "truncate text-[13.5px] leading-tight font-semibold",
-                isActive ? "text-(--action-primary)" : "text-(--text-heading)",
+                "truncate text-sm leading-tight font-semibold",
+                isActive ? "text-(--status-available-fg)" : "text-(--text-heading)",
               )}
             >
               {label}
             </p>
             {timestamp ? (
-              <span className="shrink-0 text-[11px] text-(--text-subtle)">
+              <span className="shrink-0 text-xs text-(--text-muted) tabular-nums">
                 {timestamp}
               </span>
             ) : null}
@@ -312,14 +312,14 @@ function SidebarConversationItem({
             </div>
 
             {isLive ? (
-              <Badge className="h-4.5 shrink-0 rounded-full border-transparent bg-(--status-available-bg) px-1.5 text-[10px] font-bold text-(--status-available-fg)">
-                <Video className="mr-0.5 size-2.5" />
+              <Badge className="h-5 shrink-0 rounded-full border-transparent bg-(--status-available-bg) px-1.5 text-xs font-semibold text-(--status-available-fg)">
+                <Video className="mr-0.5 size-3" aria-hidden />
                 Live
               </Badge>
             ) : isHistory ? (
               <Badge
                 variant="outline"
-                className="h-4.5 shrink-0 rounded-full border-(--border-subtle) px-1.5 text-[10px] text-(--text-subtle)"
+                className="h-5 shrink-0 rounded-full border-(--border-default) px-1.5 text-xs text-(--text-muted)"
               >
                 History
               </Badge>
@@ -335,7 +335,7 @@ function DoctorChatSidebarSkeleton() {
   return (
     <ul className="flex flex-col gap-1.5">
       {[0, 1, 2, 3, 4].map((i) => (
-        <li key={i} className="flex items-center gap-3 rounded-xl p-2.5">
+        <li key={i} className="flex items-center gap-3 rounded-(--radius-widget) p-2.5">
           <Skeleton className="size-10 rounded-full" />
           <div className="flex flex-1 flex-col gap-1.5">
             <div className="flex items-center justify-between">
@@ -381,7 +381,7 @@ function DoctorChatSidebarError({
       <Alert variant="destructive" className="py-2 text-xs">
         <AlertCircleIcon className="size-3.5" />
         <AlertTitle className="text-xs">Failed to load</AlertTitle>
-        <AlertDescription className="text-[11px]">{message}</AlertDescription>
+        <AlertDescription className="text-xs">{message}</AlertDescription>
       </Alert>
       <Button
         variant="outline"

@@ -47,46 +47,46 @@ export function BookingSummary() {
       className="overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card)"
     >
       <div className="space-y-2 p-4">
-        <div className="flex items-baseline justify-between gap-3 text-sm">
+        <div className="flex items-baseline justify-between gap-3 text-[16px]">
           <span className="text-(--text-muted)">Consultation fee</span>
           <span
             data-slot="booking-summary-fee"
-            className="text-[17px] font-bold text-(--text-heading)"
+            className="text-[18px] font-bold tabular-nums text-(--text-heading)"
           >
             {fee}
           </span>
         </div>
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between text-[16px]">
           <span className="text-(--text-muted)">Platform fee</span>
           <span className="flex items-center gap-1 font-bold text-(--status-available-fg)">
-            <Check className="size-3.5" />
+            <Check className="size-4" aria-hidden />
             Free
           </span>
         </div>
-        <div className="mt-2 flex justify-between border-t border-(--border-subtle) pt-3 text-sm">
+        <div className="mt-2 flex justify-between border-t border-(--border-subtle) pt-3 text-[16px]">
           <span className="font-semibold text-(--text-heading)">
             Total today
           </span>
-          <span className="font-bold text-(--text-heading)">{fee}</span>
+          <span className="font-bold tabular-nums text-(--text-heading)">{fee}</span>
         </div>
-        <p className="text-xs text-(--text-subtle)">
+        <p className="text-[14px] leading-snug text-(--text-muted)">
           One flat fee for every consultation service. The exact amount is
           confirmed on the payment step, and nothing is charged until you
           confirm.
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-t border-(--border-subtle) bg-(--surface-accent-soft)/50 p-3 text-center text-[11px]">
+      <div className="grid grid-cols-3 gap-2 border-t border-(--border-subtle) p-3 text-center text-[13px]">
         <div className="flex flex-col items-center gap-1">
-          <Shield className="size-3.5 text-(--status-available-fg)" />
+          <Shield className="size-4 text-(--status-available-fg)" aria-hidden />
           <span className="font-medium text-(--text-body)">Secure payment</span>
         </div>
         <div className="flex flex-col items-center gap-1 border-x border-(--border-subtle)">
-          <CreditCard className="size-3.5 text-(--text-subtle)" />
+          <CreditCard className="size-4 text-(--text-subtle)" aria-hidden />
           <span className="font-medium text-(--text-body)">Pay after intake</span>
         </div>
         <div className="flex flex-col items-center gap-1">
-          <CheckCircle className="size-3.5 text-(--status-available-fg)" />
+          <CheckCircle className="size-4 text-(--status-available-fg)" aria-hidden />
           <span className="font-medium text-(--text-body)">Free cancellation</span>
         </div>
       </div>

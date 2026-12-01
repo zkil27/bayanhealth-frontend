@@ -30,7 +30,8 @@ export function TogglePill({
       aria-pressed={selected}
       data-selected={selected ? "" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-(--radius-pill) border px-4 py-1.5 text-[14px] transition-colors",
+        // A selectable chip, so it keeps the pill (DESIGN.md "Chips").
+        "inline-flex min-h-12 items-center justify-center gap-1.5 rounded-(--radius-pill) border px-4 py-1.5 text-[15px] transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
         selected
           ? "border-(--action-primary) bg-(--surface-accent-soft) font-bold text-(--status-available-fg)"
@@ -45,7 +46,12 @@ export function TogglePill({
   );
 }
 
-/** Primary teal pill CTA with the brand inset press edge. */
+/**
+ * Full-width primary CTA for the patient booking and intake flows. Same look
+ * as `ui/button` primary at patient size (DESIGN.md "Buttons"): flat Action
+ * Teal, 10px corners, 1px press sink. The pill shape and inset key edge are
+ * retired (overhaul 2026-11-28).
+ */
 export function BrandCtaButton({
   className,
   children,
@@ -54,13 +60,12 @@ export function BrandCtaButton({
   return (
     <button
       className={cn(
-        "relative inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 py-2 text-center",
-        "bg-(--action-primary) text-[16px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset)",
-        "transition-[background-color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-out) hover:bg-(--action-primary-hover)",
-        // Pressed: the inset key edge collapses and the pill sinks 2px into it.
-        "enabled:active:translate-y-[2px] enabled:active:bg-(--action-primary-active) enabled:active:shadow-none motion-reduce:enabled:active:translate-y-0",
+        "relative inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-control-lg) px-4 py-2 text-center",
+        "bg-(--action-primary) text-[16px] font-semibold text-(--action-primary-text)",
+        "transition-[background-color,translate] duration-(--dur-fast) ease-(--ease-out) hover:bg-(--action-primary-hover)",
+        "enabled:active:translate-y-px enabled:active:bg-(--action-primary-active) motion-reduce:enabled:active:translate-y-0",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
-        "disabled:cursor-not-allowed disabled:bg-(--gray-bg) disabled:text-(--text-subtle) disabled:shadow-none",
+        "disabled:cursor-not-allowed disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg)",
         className,
       )}
       {...props}
@@ -87,11 +92,12 @@ export function EmergencyNote({ className }: { className?: string }) {
     <p
       data-slot="emergency-note"
       className={cn(
-        "flex max-w-(--measure) items-start gap-2 rounded-(--radius-md) border border-(--danger-border) bg-(--danger-bg) p-3 text-sm text-(--danger-fg)",
+        // Calm bordered notice: white surface, a soft danger edge and icon.
+        "flex max-w-(--measure) items-start gap-2.5 rounded-(--radius-card) border border-(--danger-border)/40 bg-(--surface-card) p-3.5 text-[15px] leading-snug text-(--text-body)",
         className,
       )}
     >
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-(--danger-fg)" aria-hidden />
       {EMERGENCY_DISCLAIMER}
     </p>
   );

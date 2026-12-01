@@ -3,10 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import {
-  Card,
-  cardHoverClass,
-} from "@/features/patient/components/redesign/primitives";
+import { Card } from "@/components/ui/brand";
 
 /**
  * The shared frame for a Home dashboard panel.
@@ -32,6 +29,7 @@ import {
 export function HomePanel({
   slot,
   title,
+  icon,
   seeAllHref,
   seeAllLabel = "See all",
   action,
@@ -50,6 +48,8 @@ export function HomePanel({
   /** `data-slot` value, for tests and styling hooks. */
   slot: string;
   title: string;
+  /** Small leading glyph beside the heading, e.g. the care-violet accent. */
+  icon?: ReactNode;
   seeAllHref?: string;
   seeAllLabel?: string;
   /** Demote the heading to a label and drop the per-panel "See all". */
@@ -79,34 +79,37 @@ export function HomePanel({
     <section
       data-slot={slot}
       aria-labelledby={`${slot}-heading`}
-      className={cn("flex flex-col gap-3", framed && "flex-1", className)}
+      // When framed, `className` styles the card, not this inner section too.
+      className={cn("flex flex-col gap-3", framed ? "flex-1" : className)}
     >
       <div className="flex items-center justify-between gap-3">
         {subCard ? (
           <h3
             id={`${slot}-heading`}
             className={cn(
-              "text-[12px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase",
+              "flex items-center gap-2 text-[15px] font-semibold text-(--text-heading) [&_svg]:size-4 [&_svg]:shrink-0",
               headingClassName,
             )}
           >
+            {icon}
             {title}
           </h3>
         ) : (
           <h2
             id={`${slot}-heading`}
             className={cn(
-              "text-[16px] font-bold tracking-[-0.01em] text-(--text-heading)",
+              "flex items-center gap-2 text-[16px] font-bold tracking-[-0.01em] text-(--text-heading) [&_svg]:size-[18px] [&_svg]:shrink-0",
               headingClassName,
             )}
           >
+            {icon}
             {title}
           </h2>
         )}
         {seeAllHref && !subCard ? (
           <Link
             href={seeAllHref}
-            className="shrink-0 text-[14px] font-semibold text-(--text-heading) hover:text-(--text-link-hover)"
+            className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-(--text-link) hover:text-(--text-link-hover)"
           >
             {seeAllLabel}
           </Link>
@@ -118,7 +121,7 @@ export function HomePanel({
           {[0, 1].map((row) => (
             <div
               key={row}
-              className="h-16 animate-pulse rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-warm)"
+              className="h-16 animate-pulse rounded-(--radius-widget) bg-muted"
             />
           ))}
         </div>
@@ -144,14 +147,14 @@ export function HomePanel({
                 {emptyIcon}
               </span>
             ) : null}
-            <p className="min-w-0 text-[13px] leading-[1.4] text-(--text-muted)">
+            <p className="min-w-0 text-[15px] leading-snug text-(--text-muted)">
               {emptyLine}
             </p>
           </div>
           {emptyHref && emptyLinkLabel ? (
             <Link
               href={emptyHref}
-              className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-(--text-heading) transition-colors hover:text-(--text-link-hover)"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-(--text-link) transition-colors hover:text-(--text-link-hover)"
             >
               {emptyLinkLabel}
               <ArrowRight className="size-3.5" />
@@ -174,7 +177,8 @@ export function HomePanel({
     return (
       <Card
         variant="floating"
-        className={cn("flex h-full min-w-0 flex-col p-4 sm:p-5", cardHoverClass, className)}
+        // Static container: no hover treatment (DESIGN.md "Cards").
+        className={cn("flex h-full min-w-0 flex-col p-4 sm:p-5", className)}
       >
         {body}
       </Card>

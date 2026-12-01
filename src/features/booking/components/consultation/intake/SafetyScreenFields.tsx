@@ -36,7 +36,7 @@ export function SafetyScreenFields({ readOnly = false }: { readOnly?: boolean })
     <FieldGroup>
       <Field>
         <FieldLegend className="flex items-center gap-2">
-          <ShieldAlert className="size-4 shrink-0 text-amber-600" />
+          <ShieldAlert className="size-4 shrink-0 text-(--attention-fg)" aria-hidden />
           Quick safety check
         </FieldLegend>
         <FieldDescription>
@@ -185,7 +185,7 @@ function AnswerButton({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-60",
         selected && tone === "alert"
-          ? "border-destructive bg-destructive text-white"
+          ? "border-destructive bg-destructive text-(--white)"
           : selected
             ? "border-primary bg-primary text-primary-foreground"
             : "border-border bg-background text-foreground hover:bg-accent",

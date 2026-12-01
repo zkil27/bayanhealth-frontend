@@ -96,7 +96,7 @@ export function ConditionTile({
         className={cn(
           "flex size-6 shrink-0 items-center justify-center rounded-md border text-xs transition-colors",
           selected
-            ? "border-transparent bg-(--surface-nav-accent) text-white"
+            ? "border-transparent bg-(--surface-nav-accent) text-(--white)"
             : "border-(--border-strong) bg-(--surface-canvas) group-hover:border-(--surface-nav-accent)",
         )}
       >
@@ -156,14 +156,14 @@ export function ChoiceCard({
         className={cn(
           "flex size-5.5 shrink-0 items-center justify-center rounded-full border transition-colors",
           selected
-            ? "border-(--surface-nav-accent) bg-(--surface-nav-accent) text-white"
+            ? "border-(--surface-nav-accent) bg-(--surface-nav-accent) text-(--white)"
             : "border-(--border-strong) bg-(--surface-canvas) group-hover:border-(--surface-nav-accent)",
         )}
       >
         {selected ? (
           <span
             className={cn(
-              "size-2.5 rounded-full bg-white",
+              "size-2.5 rounded-full bg-(--white)",
               changed && "animate-in fade-in zoom-in-40 duration-(--dur-select) ease-(--ease-out)",
             )}
           />

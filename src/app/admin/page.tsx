@@ -198,15 +198,19 @@ export default function AdminOverviewPage() {
           const recent = recentApplications(data.applications);
 
           return (
+            // Urgent cases first: the operator's first question is "what needs
+            // a human right now". The counts follow as context.
             <div className="flex w-full flex-col gap-6">
+              <UrgentCasesPanel cases={urgent} />
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {stats.map(({ label, value, icon: Icon, hint }) => (
                   <Card key={label}>
                     <CardHeader>
                       <CardDescription>{label}</CardDescription>
-                      <CardTitle className="text-2xl">{value}</CardTitle>
+                      <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
                       <CardContent className="flex items-center gap-2 px-0 pt-1 text-xs text-muted-foreground">
-                        <Icon className="h-4 w-4 shrink-0" />
+                        <Icon aria-hidden className="h-4 w-4 shrink-0" />
                         <span>{hint}</span>
                       </CardContent>
                     </CardHeader>
@@ -214,10 +218,7 @@ export default function AdminOverviewPage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
-                <UrgentCasesPanel cases={urgent} />
-                <RecentKycCard applications={recent} />
-              </div>
+              <RecentKycCard applications={recent} />
             </div>
           );
         }}
@@ -237,12 +238,18 @@ function UrgentCasesPanel({ cases }: { cases: UrgentCase[] }) {
               Escalations and blocked consults that need a human today.
             </CardDescription>
           </div>
-          <Badge variant={cases.length > 0 ? "destructive" : "secondary"}>
+          <Badge
+            variant={cases.length > 0 ? "destructive" : "secondary"}
+            className="tabular-nums"
+          >
             {cases.length}
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      {/* Ruled rows inside the one card, not a box per case. The old
+          "Status is always text plus icon" footnote was a design note, not
+          something an operator needs, so it is gone. */}
+      <CardContent className="flex flex-col divide-y divide-(--border-subtle)">
         {cases.length > 0 ? (
           cases.map((item) => <UrgentCaseRow key={item.booking.bookingId} item={item} />)
         ) : (
@@ -251,9 +258,6 @@ function UrgentCasesPanel({ cases }: { cases: UrgentCase[] }) {
             payments, or unassigned consults.
           </p>
         )}
-        <p className="pt-1 text-xs text-muted-foreground">
-          Status is always text plus icon — never colour alone.
-        </p>
       </CardContent>
     </Card>
   );
@@ -277,7 +281,7 @@ function UrgentCaseRow({ item }: { item: UrgentCase }) {
   return (
     <div
       data-slot="admin-urgent-case"
-      className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex min-w-0 flex-col gap-1.5">
         <Badge variant={CATEGORY_VARIANT[category]} className="w-fit gap-1">
@@ -340,7 +344,7 @@ function RecentKycCard({ applications }: { applications: KycApplication[] }) {
         )}
         <Link
           href="/admin/kyc"
-          className="pt-3 text-sm font-medium text-primary hover:underline"
+          className="inline-flex min-h-10 items-center pt-3 text-sm font-semibold text-(--text-link) hover:text-(--text-link-hover) hover:underline"
         >
           View KYC supervision queue
         </Link>

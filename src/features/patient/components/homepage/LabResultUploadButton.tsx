@@ -73,14 +73,14 @@ export function LabResultUploadButton({
         onClick={() => inputRef.current?.click()}
         disabled={upload.isPending}
         aria-busy={upload.isPending}
-        // 44px minimum touch target (was `min-h-9`/36px) with a 12px
-        // horizontal negative margin match so the visible pill doesn't shift.
-        className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-pill) border border-(--action-primary) px-3 text-[12.5px] font-bold text-(--status-available-fg) transition-colors duration-200 ease-in-out hover:bg-(--surface-accent-soft) disabled:opacity-60 sm:mt-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        // Patient outline button (overhaul Phase 5): 48px, 10px corners, a
+        // labelled icon. Was a 44px teal-outline pill with 12.5px text.
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) px-5 text-[16px] font-semibold text-(--text-heading) transition-colors duration-(--dur-fast) hover:border-(--border-strong) hover:bg-muted disabled:cursor-not-allowed disabled:border-(--disabled-border) disabled:text-(--disabled-fg) sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
         {upload.isPending ? (
-          <Loader2 aria-hidden className="size-3.5 animate-spin" />
+          <Loader2 aria-hidden className="size-4 animate-spin" />
         ) : (
-          <Upload aria-hidden className="size-3.5" />
+          <Upload aria-hidden className="size-4" />
         )}
         {upload.isPending ? "Uploading…" : "Upload result"}
       </button>
@@ -96,7 +96,7 @@ export function LabResultUploadButton({
         }}
       />
       {error ? (
-        <p className="mt-1 text-[12px] text-(--danger-fg)">{error}</p>
+        <p role="alert" className="mt-1.5 text-[14px] text-(--danger-fg)">{error}</p>
       ) : null}
     </div>
   );

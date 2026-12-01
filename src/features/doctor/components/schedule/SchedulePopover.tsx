@@ -242,7 +242,7 @@ export function SchedulePopover({
               }
         }
         className={cn(
-          "z-50 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4 text-sm shadow-[0_12px_32px_rgba(120,110,80,0.22),0_2px_6px_rgba(120,110,80,0.10)] outline-none",
+          "z-50 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 text-sm shadow-(--shadow-lg) outline-none",
           className,
           asSheet &&
             // Buttons inside are sized for a mouse; as a phone sheet they get 44px targets.

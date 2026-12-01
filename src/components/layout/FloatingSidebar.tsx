@@ -25,8 +25,8 @@ import {
  * The inner content of the desktop navigation island, in three pinned bands:
  *
  * 1. **Top** — the BayanHealth wordmark logo.
- * 2. **Middle** — the nav list, `my-auto` so it sits vertically centred in
- *    whatever space the top and bottom bands leave.
+ * 2. **Middle** — the nav list, directly under the logo (it used to float
+ *    in the vertical centre of the rail, far from the brand it belongs to).
  * 3. **Bottom** — for a doctor, the teleconsult-duty toggle; then a sign-out
  *    button that opens a confirmation dialog rather than ending the session on
  *    the first click. (The patient "switch profile" control lived here until the
@@ -64,7 +64,7 @@ export function SidebarContent() {
       </div>
 
       {/* --------------------------------------- middle: nav (centred) -- */}
-      <nav className="my-auto flex flex-col gap-1.5 py-4">
+      <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
         {items.map((item) => {
           const Icon = item.icon;
 
@@ -73,11 +73,11 @@ export function SidebarContent() {
               <div
                 key={item.href}
                 aria-disabled="true"
-                className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-(--text-subtle)"
+                className="flex min-h-10 cursor-not-allowed items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm text-(--text-subtle)"
               >
                 <Icon className="size-5 shrink-0" />
                 <span className="flex-1">{item.title}</span>
-                <span className="rounded-full bg-(--surface-accent-soft) px-2 py-0.5 text-[10px] font-semibold tracking-wide text-(--text-muted) uppercase">
+                <span className="rounded-full bg-(--status-soon-bg) px-2 py-0.5 text-[12px] font-semibold text-(--status-soon-fg)">
                   Soon
                 </span>
               </div>
@@ -92,10 +92,12 @@ export function SidebarContent() {
               prefetch
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors",
+                "flex min-h-10 items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm transition-colors duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
+                // Soft tint, teal text and weight for the current page. A solid
+                // teal fill here was a second "primary" on every screen.
                 active
-                  ? "bg-(--action-primary) font-semibold text-(--action-primary-text) shadow-sm"
-                  : "text-(--text-muted) hover:bg-(--surface-accent-soft) hover:text-(--text-heading)",
+                  ? "bg-(--surface-accent-soft) font-semibold text-(--status-available-fg)"
+                  : "font-medium text-(--text-muted) hover:bg-muted hover:text-(--text-heading)",
               )}
             >
               <Icon className="size-5 shrink-0" />
@@ -115,7 +117,7 @@ export function SidebarContent() {
         "duty" that could disagree — one real, one a decorative local
         `useState` — is worse than one.
       */}
-      <AccountControls className="border-t border-(--border-subtle) pt-3" />
+      <AccountControls className="mt-auto border-t border-(--border-subtle) pt-3" />
     </>
   );
 }
@@ -149,7 +151,7 @@ export function AccountControls({ className }: { className?: string }) {
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-(--text-muted) transition-colors hover:bg-(--surface-accent-soft) hover:text-(--text-heading)"
+            className="flex min-h-10 items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm text-(--text-muted) transition-colors hover:bg-muted hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {isDark ? (
               <Sun className="size-5 shrink-0" />
@@ -168,7 +170,7 @@ export function AccountControls({ className }: { className?: string }) {
             >
               <span
                 className={cn(
-                  "absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all",
+                  "absolute top-0.5 size-5 rounded-full bg-(--white) shadow-sm transition-all",
                   isDark ? "left-[1.125rem]" : "left-0.5",
                 )}
               />
@@ -179,9 +181,9 @@ export function AccountControls({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => setShowLogoutModal(true)}
-          className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-(--danger-fg) transition-colors hover:bg-(--danger-bg)"
+          className="flex min-h-10 w-full items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm font-semibold text-(--danger-fg) transition-colors hover:bg-(--danger-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
-          <LogOut className="size-4" />
+          <LogOut className="size-5 shrink-0" />
           Sign out
         </button>
       </div>
@@ -197,7 +199,7 @@ export function AccountControls({ className }: { className?: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-(--danger-fg) text-white font-semibold hover:bg-(--danger-fg)/90 cursor-pointer"
+              className="cursor-pointer bg-(--red-600) font-semibold text-(--white) hover:bg-(--red-700)"
               disabled={pending}
               onClick={() => {
                 void signOut();
@@ -223,7 +225,7 @@ export function FloatingSidebar() {
     <aside
       className={cn(
         "fixed left-4 top-4 bottom-4 z-50 hidden w-60 flex-col justify-between",
-        "rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-5 text-(--text-body) shadow-lg lg:flex",
+        "rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) p-5 text-(--text-body) shadow-lg lg:flex",
       )}
     >
       <SidebarContent />

@@ -67,10 +67,8 @@ export function LandingMedia({
         <div
           role="img"
           aria-label={alt}
-          className="absolute inset-0 bg-gradient-to-br from-(--surface-brand-soft) via-(--surface-accent-soft) to-(--surface-sunken)"
-        >
-          <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_30%_25%,var(--teal-200),transparent_55%),radial-gradient(circle_at_75%_70%,var(--navy-200),transparent_50%)]" />
-        </div>
+          className="absolute inset-0 bg-(--surface-brand-soft)"
+        />
       )}
       {children}
     </div>

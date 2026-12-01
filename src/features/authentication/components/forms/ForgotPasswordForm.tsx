@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Circle, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, MailCheck } from "lucide-react";
 
-import { brandButtonClass } from "@/features/patient/components/redesign/primitives";
+import { brandButtonClass } from "@/components/ui/brand";
 import { confirmForgotPassword, forgotPassword } from "@/lib/cognito";
 import { cn } from "@/lib/utils";
 
 import { PASSWORD_RULES, passwordMeetsRules, resetErrorMessage, type ResetStep } from "../../lib/passwordReset";
 
 const inputClass =
-  "w-full h-12 rounded-xl border border-(--border-default) bg-(--surface-card) pr-4 pl-10 text-base text-(--text-heading) outline-none transition-colors placeholder:text-(--text-subtle) focus:border-(--action-primary) focus:ring-2 focus:ring-(--focus-ring)/30 aria-invalid:border-(--danger-border)";
+  "w-full h-12 rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) pr-4 pl-10 text-base text-(--text-heading) outline-none transition-colors placeholder:text-(--text-subtle) focus:border-(--action-primary) focus:ring-3 focus:ring-(--focus-ring)/30 aria-invalid:border-(--danger-border)";
 
 /**
  * Forgot Password (pilot feedback). Two steps on one screen, like the sign-in
@@ -108,12 +108,12 @@ export function ForgotPasswordForm() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-2xl border border-(--danger-border) bg-(--danger-bg) px-4 py-3 text-sm font-medium text-(--danger-fg)">
+        <p role="alert" className="rounded-(--radius-control-lg) border border-(--danger-border) bg-(--danger-bg) px-4 py-3 text-sm font-medium text-(--danger-fg)">
           {error}
         </p>
       ) : null}
       {info ? (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-(--safe-bg) px-4 py-3 text-sm font-medium text-(--safe-fg)">
+        <p role="status" className="flex items-center gap-2 rounded-(--radius-control-lg) bg-(--safe-bg) px-4 py-3 text-sm font-medium text-(--safe-fg)">
           <MailCheck aria-hidden className="size-4 shrink-0" />
           {info}
         </p>
@@ -174,7 +174,7 @@ export function ForgotPasswordForm() {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-1 flex size-11 items-center justify-center rounded-xl text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+                className="absolute right-1 flex size-11 items-center justify-center rounded-(--radius-control) text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
               >
                 {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
               </button>

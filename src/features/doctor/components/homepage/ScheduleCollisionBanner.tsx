@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Clock } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { useDoctorShiftMetrics } from "@/features/doctor/hooks/useDoctorShiftMetrics";
 
@@ -54,20 +56,20 @@ export function ScheduleCollisionBanner() {
     <div
       data-slot="schedule-collision-banner"
       role="status"
-      className="flex flex-col gap-2 rounded-2xl border border-(--status-soon-fg)/25 bg-(--status-soon-bg) p-3.5 text-(--status-soon-fg) sm:flex-row sm:items-center sm:justify-between"
+      // Attention amber (DESIGN.md: "a person must look at this"), not the
+      // gold "Soon" hue. 12px corners like every card on the canvas.
+      className="flex flex-col gap-3 rounded-(--radius-card) border border-(--attention-border)/40 bg-(--attention-bg) px-4 py-3 text-(--attention-fg) sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-2.5">
         <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider uppercase">
-              Schedule overlap warning
-            </span>
-            <span className="rounded-full bg-(--status-soon-fg)/15 px-2 py-0.5 text-[10px] font-bold">
+            <span className="text-sm font-semibold">Schedule overlap warning</span>
+            <span className="rounded-full border border-(--attention-border)/40 bg-(--surface-card) px-2 py-px text-xs font-semibold tabular-nums">
               {dueLabel} · in {minutesUntil}m
             </span>
           </div>
-          <p className="mt-0.5 text-[12.5px] leading-[1.4]">
+          <p className="mt-0.5 text-[13px] leading-normal">
             You have a confirmed scheduled consultation coming up. Accepting a
             live on-demand request now may delay it.
           </p>
@@ -75,7 +77,10 @@ export function ScheduleCollisionBanner() {
       </div>
       <Link
         href="/doctor/schedule"
-        className="shrink-0 self-start rounded-xl border border-(--status-soon-fg)/30 bg-(--surface-card) px-3.5 py-1.5 text-[12.5px] font-bold whitespace-nowrap text-(--status-soon-fg) transition-colors hover:bg-(--status-soon-bg) sm:self-center"
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "h-12 shrink-0 self-stretch sm:h-9 sm:self-center",
+        )}
       >
         View schedule
       </Link>

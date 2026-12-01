@@ -93,7 +93,7 @@ export function SafetyCheckStep({
               "min-h-14 rounded-xl border px-4 py-3 text-left text-base transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
               answer === "yes"
-                ? "border-(--red-600) bg-(--red-600) font-semibold text-white"
+                ? "border-(--red-600) bg-(--red-600) font-semibold text-(--white)"
                 : "border-(--border-default) bg-(--surface-card) font-medium text-(--text-body) hover:border-(--danger-border) hover:bg-(--danger-bg)",
             )}
           >

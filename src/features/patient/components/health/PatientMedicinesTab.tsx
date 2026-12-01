@@ -3,8 +3,9 @@
 import { Illustration } from "@/components/primitives/Illustration";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FileText } from "lucide-react";
 
-
+import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -12,7 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Card, SectionLabel } from "@/features/patient/components/redesign/primitives";
+import { Card, SectionLabel } from "@/components/ui/brand";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { formatConsultationDateTime } from "@/lib/consultation-time";
 import {
@@ -96,13 +97,16 @@ export function PatientMedicinesTab({ query }: { query: string }) {
       {groups.map(({ label, items }) => (
         <div key={label} className="flex flex-col gap-2.5">
           <SectionLabel className="pt-1">{label}</SectionLabel>
-          {items.map((line, index) => (
-            <MedicineRow
-              key={`${line.consultationId}-${line.genericName}-${index}`}
-              line={line}
-              onView={() => openDrawer(line.consultationId)}
-            />
-          ))}
+          {/* One card per month with divided rows, not a wall of cards. */}
+          <Card className="divide-y divide-(--border-subtle) overflow-hidden">
+            {items.map((line, index) => (
+              <MedicineRow
+                key={`${line.consultationId}-${line.genericName}-${index}`}
+                line={line}
+                onView={() => openDrawer(line.consultationId)}
+              />
+            ))}
+          </Card>
         </div>
       ))}
 
@@ -123,31 +127,34 @@ function MedicineRow({
   onView: () => void;
 }) {
   return (
-    <Card data-slot="patient-health-medicine" className="p-3.5 sm:p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div data-slot="patient-health-medicine" className="p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold text-(--text-heading)">
+          <p className="text-[16px] font-semibold text-(--text-heading) break-words">
             {line.genericName}
             {line.dose ? ` — ${line.dose}` : ""}
           </p>
-          <p className="mt-0.5 text-[13px] text-(--text-muted)">
+          <p className="mt-0.5 text-[15px] text-(--text-body)">
             {[line.route, line.frequency, line.duration].filter(Boolean).join(" · ")}
           </p>
           {line.instructions ? (
-            <p className="mt-1 text-[12.5px] text-(--text-subtle)">{line.instructions}</p>
+            <p className="mt-1 text-[15px] text-(--text-muted)">{line.instructions}</p>
           ) : null}
-          <p className="mt-1.5 text-[12px] text-(--text-subtle)">
+          <p className="mt-1.5 text-[14px] tabular-nums text-(--text-subtle)">
             Prescribed {formatConsultationDateTime(line.releasedAt)}
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="xl"
           onClick={onView}
-          className="inline-flex w-full items-center justify-center shrink-0 rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-3 py-1.5 text-[12.5px] font-semibold text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className="w-full shrink-0 sm:w-auto"
         >
+          <FileText aria-hidden />
           View prescription
-        </button>
+        </Button>
       </div>
-    </Card>
+    </div>
   );
 }

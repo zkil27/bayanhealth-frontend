@@ -98,7 +98,7 @@ export function ResponsiveSheet({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn("gap-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-6 sm:max-w-md", className)}
+        className={cn("gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-6 sm:max-w-md", className)}
       >
         <DialogHeader className="gap-1.5 text-left">
           <DialogTitle className="flex items-center gap-2 text-lg font-bold text-(--text-heading)">
@@ -110,7 +110,7 @@ export function ResponsiveSheet({
         </DialogHeader>
         {children}
         {footer ? (
-          <div className="-mx-6 -mb-6 flex flex-row-reverse flex-wrap items-center gap-2 rounded-b-2xl border-t border-(--border-subtle) bg-(--surface-warm-soft) px-6 py-3">
+          <div className="-mx-6 -mb-6 flex flex-row-reverse flex-wrap items-center gap-2 rounded-b-(--radius-card) border-t border-(--border-subtle) bg-muted/50 px-6 py-3">
             {footer}
           </div>
         ) : null}

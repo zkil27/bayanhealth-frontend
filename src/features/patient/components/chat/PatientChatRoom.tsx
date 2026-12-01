@@ -20,7 +20,7 @@ import { MAX_CHAT_MESSAGE_LENGTH, isChatWritable } from "@/lib/chat";
 import { safeReturnTo, withReturnTo } from "@/lib/safeReturnTo";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { cn, initialsOf } from "@/lib/utils";
-import { Avatar, IconBadge } from "@/features/patient/components/redesign/primitives";
+import { Avatar, IconBadge } from "@/components/ui/brand";
 import {
   useConsultationChat,
   type ChatTransport,
@@ -143,13 +143,13 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
        * usable on a phone. The viewport subtraction clears the shell's own
        * chrome (breadcrumb on desktop, the floating nav bar on mobile).
        */
-      className="mx-auto flex h-[calc(100dvh-9rem)] min-h-[24rem] w-full max-w-lg flex-col px-4 pt-2 md:h-[calc(100dvh-8rem)] md:max-w-3xl md:px-8 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-[calc(48rem+18rem)]"
+      className="mx-auto flex h-[calc(100dvh-9rem)] min-h-[24rem] w-full max-w-3xl flex-col px-4 pt-2 sm:px-6 md:h-[calc(100dvh-8rem)] lg:px-8"
     >
       <header className="flex shrink-0 items-center gap-3 pb-3">
         <Link
           href={returnTo ?? "/patient/chat"}
           aria-label={returnTo ? "Back" : "Back to conversations"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-md) border border-(--border-default) bg-(--surface-card) text-(--text-heading) transition-transform duration-300 md:hover:-translate-x-0.5"
+          className="flex size-12 shrink-0 items-center justify-center rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) text-(--text-heading) transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>

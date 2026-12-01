@@ -29,7 +29,7 @@ export function ProgressStepper({ currentSection }: ProgressStepperProps) {
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-xs font-medium transition-all",
                     isCompleted &&
-                      "bg-(--action-primary) text-white",
+                      "bg-(--action-primary) text-(--action-primary-text)",
                     isActive &&
                       "border-2 border-(--action-primary) bg-(--teal-100) text-(--teal-800)",
                     !isCompleted &&

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Check, PenLine, RotateCcw } from "lucide-react";
+import { Check, PenLine, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import type { SignaturePoint } from "../../lib/api/consultationDocuments";
 
@@ -108,20 +108,20 @@ export function SignaturePadDialog({
           Physician Signature
         </span>
         {hasStrokes ? (
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-(--teal-800)">
+          <span className="flex items-center gap-1 text-xs font-semibold text-(--teal-800)">
             <Check className="size-3.5 text-(--status-available-fg)" />
             Signature captured
           </span>
         ) : null}
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-(--border-default) bg-white transition-colors focus-within:border-(--action-primary)">
+      <div className="relative overflow-hidden rounded-lg border border-(--border-default) bg-(--white) transition-colors focus-within:border-(--action-primary)">
         {/* Subtle signature guideline baseline */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-4 bottom-7 flex items-center gap-1.5 border-b border-dashed border-(--border-subtle)"
         >
-          <span className="text-[10px] font-bold text-(--text-subtle)/60">✕</span>
+          <X className="size-3.5 text-(--text-subtle)" aria-hidden />
         </div>
 
         {!hasStrokes ? (
@@ -148,7 +148,7 @@ export function SignaturePadDialog({
       {error ? <span className="sr-only">{error}</span> : null}
 
       <div className="flex items-center justify-between">
-        <span className="text-[11px] text-(--text-subtle)">
+        <span className="text-xs text-(--text-subtle)">
           {hasStrokes ? "Auto-saved as you draw" : "Draw above on the line"}
         </span>
         {hasStrokes ? (

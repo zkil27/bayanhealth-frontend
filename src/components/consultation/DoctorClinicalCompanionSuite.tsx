@@ -66,10 +66,10 @@ export function DoctorClinicalCompanionSuite({
         className="flex min-h-0 flex-1 flex-col gap-0"
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-(--border-subtle) bg-(--surface-card) px-3 py-2">
-          <TabsList className="h-11 w-full min-w-0 flex-1 gap-1 rounded-xl bg-(--border-subtle)/35 p-1 lg:h-8.5">
+          <TabsList className="h-11 w-full min-w-0 flex-1 gap-1 rounded-lg bg-(--surface-sunken) p-1 lg:h-9">
             <TabsTrigger
               value="intake"
-              className="flex-1 gap-1.5 rounded-lg py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
+              className="flex-1 gap-1.5 rounded-md py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
             >
               <ClipboardList className="size-3.5 max-sm:hidden" aria-hidden />
               {/* Short labels on phones leave room for the Expand toggle beside the tabs. */}
@@ -78,7 +78,7 @@ export function DoctorClinicalCompanionSuite({
             </TabsTrigger>
             <TabsTrigger
               value="history"
-              className="flex-1 gap-1.5 rounded-lg py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
+              className="flex-1 gap-1.5 rounded-md py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
             >
               <History className="size-3.5 max-sm:hidden" aria-hidden />
               <span className="sm:hidden">History</span>
@@ -88,7 +88,7 @@ export function DoctorClinicalCompanionSuite({
             {notes ? (
               <TabsTrigger
                 value="notes"
-                className="flex-1 gap-1.5 rounded-lg py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
+                className="flex-1 gap-1.5 rounded-md py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
               >
                 <NotebookPen className="size-3.5 max-sm:hidden" aria-hidden />
                 Notes
@@ -103,7 +103,7 @@ export function DoctorClinicalCompanionSuite({
             ) : null}
             <TabsTrigger
               value="chat"
-              className="flex-1 gap-1.5 rounded-lg py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
+              className="flex-1 gap-1.5 rounded-md py-1 text-sm font-semibold lg:text-xs text-(--text-muted) hover:text-(--text-body) data-active:bg-(--surface-card) data-active:text-(--surface-nav) data-active:shadow-2xs transition-all"
             >
               <MessagesSquare className="size-3.5 max-sm:hidden" aria-hidden />
               <span className="sm:hidden">Chat</span>
@@ -116,7 +116,7 @@ export function DoctorClinicalCompanionSuite({
               type="button"
               onClick={onToggleExpanded}
               aria-expanded={expanded}
-              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl border border-(--border-default) bg-(--surface-card) px-3 text-xs max-sm:px-0 font-semibold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:hidden"
+              className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-(--border-default) bg-(--surface-card) px-3 text-xs max-sm:px-0 font-semibold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:hidden"
             >
               {expanded ? (
                 <>

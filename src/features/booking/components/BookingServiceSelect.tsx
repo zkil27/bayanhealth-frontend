@@ -52,7 +52,7 @@ type BookingServiceSelectProps = {
 };
 
 const TRIGGER_CLASS =
-  "h-auto min-h-14 gap-3 rounded-[14px] border-(--border-default) bg-(--surface-card) px-3.5 py-2.5 hover:bg-(--surface-card) [&>span]:line-clamp-none";
+  "h-auto min-h-14 gap-3 rounded-(--radius-control-lg) border-(--border-default) bg-(--surface-card) px-3.5 py-2.5 hover:bg-(--surface-card) [&>span]:line-clamp-none";
 
 export function BookingServiceSelect({
   value,
@@ -95,17 +95,17 @@ export function BookingServiceSelect({
             <selectedService.icon className="shrink-0 text-(--teal-800)" />
           )}
           <span className="flex min-w-0 flex-col items-start">
-            <span className="text-[15px] font-semibold text-(--text-heading)">
+            <span className="text-[16px] font-semibold text-(--text-heading)">
               {selectedService.label}
             </span>
             {selectedService.description && (
-              <span className="line-clamp-2 text-xs whitespace-normal text-(--text-muted)">
+              <span className="line-clamp-2 text-[14px] whitespace-normal text-(--text-muted)">
                 {selectedService.description}
               </span>
             )}
           </span>
           {showFee && selectedService.fee && (
-            <span className="text-xs text-(--text-muted)">
+            <span className="text-[14px] tabular-nums text-(--text-muted)">
               {formatFee(selectedService.fee)}
             </span>
           )}
@@ -140,13 +140,13 @@ export function BookingServiceSelect({
           {service.label}
         </span>
         {service.description && (
-          <span className="text-xs leading-snug whitespace-normal text-(--text-muted)">
+          <span className="text-[14px] leading-snug whitespace-normal text-(--text-muted)">
             {service.description}
           </span>
         )}
       </span>
       {showFee && service.fee && (
-        <span className="shrink-0 text-xs text-(--text-muted)">
+        <span className="shrink-0 text-[14px] tabular-nums text-(--text-muted)">
           {formatFee(service.fee)}
         </span>
       )}
@@ -162,7 +162,7 @@ export function BookingServiceSelect({
           value={service.value ?? ""}
           className={cn(
             "items-start py-2.5 pr-8 pl-2 [&_span]:whitespace-normal focus:bg-(--action-secondary-hover-surface)",
-            service.value === value && "bg-(--teal-100)",
+            service.value === value && "bg-(--surface-accent-soft)",
           )}
         >
           {OptionRow(service)}
@@ -175,7 +175,7 @@ export function BookingServiceSelect({
     <SelectContent
       side="bottom"
       alignItemWithTrigger={false}
-      className="max-h-[min(70vh,420px)] rounded-[14px] border-(--border-subtle) p-1"
+      className="max-h-[min(70vh,420px)] rounded-(--radius-card) border-(--border-subtle) p-1"
     >
       {OptionList(variant === "simple" ? label : "Service")}
     </SelectContent>
@@ -208,9 +208,9 @@ export function BookingServiceSelect({
                   key={service.value}
                   onClick={() => handleValueChange(service.value)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-lg p-4 text-left transition-all duration-200",
+                    "flex min-h-14 w-full items-center justify-between rounded-(--radius-widget) p-4 text-left transition-colors duration-200",
                     isSelected
-                      ? "bg-(--teal-100) ring-1 ring-(--action-primary)"
+                      ? "bg-(--surface-accent-soft) ring-1 ring-(--action-primary)"
                       : "hover:bg-(--action-secondary-hover-surface)",
                   )}
                 >
@@ -229,14 +229,14 @@ export function BookingServiceSelect({
                     <div className="flex flex-1 flex-col">
                       <span
                         className={cn(
-                          "font-medium",
-                          isSelected && "text-(--teal-800)",
+                          "text-[16px] font-semibold text-(--text-heading)",
+                          isSelected && "text-(--status-available-fg)",
                         )}
                       >
                         {service.label}
                       </span>
                       {service.description && (
-                        <span className="text-xs text-(--text-muted)">
+                        <span className="text-[14px] text-(--text-muted)">
                           {service.description}
                         </span>
                       )}

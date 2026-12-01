@@ -56,7 +56,7 @@ export function BookingRequestContent({
       <div className="flex flex-col justify-center gap-4 px-4 md:flex-row">
         <Card className="w-full md:w-auto">
           <CardHeader>
-            <CardTitle className="rounded-2xl bg-muted px-3 py-1.5 text-muted-foreground">
+            <CardTitle className="text-sm font-semibold text-(--text-heading)">
               Booking request
             </CardTitle>
           </CardHeader>
@@ -81,7 +81,7 @@ export function BookingRequestContent({
 
         <Card className="w-full md:w-auto">
           <CardHeader>
-            <CardTitle className="rounded-2xl bg-muted px-3 py-1.5 text-muted-foreground">
+            <CardTitle className="text-sm font-semibold text-(--text-heading)">
               Patient intake
             </CardTitle>
           </CardHeader>

@@ -62,7 +62,7 @@ export function statusPill(status: KycVerificationStatus): {
       return {
         label: "Pending review",
         icon: <Clock className="size-3.5" />,
-        className: "bg-(--status-soon-bg) text-(--status-soon-fg)",
+        className: "bg-(--attention-bg) text-(--attention-fg)",
       };
     case "rejected":
       return {
@@ -94,11 +94,19 @@ function formatFileSize(bytes: number): string {
   return `${value.toFixed(1)} ${units[unitIndex]}`;
 }
 
+/**
+ * Level 1 card on the doctor canvas (DESIGN.md "Cards"): 12px corners, 1px
+ * border, neutral card shadow, 16px padding.
+ */
 export const cardClass =
-  "flex flex-col gap-3 rounded-[18px] border border-(--border-subtle) bg-(--surface-card) p-5 shadow-xs";
+  "flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)";
 
-export const pillButtonClass =
-  "rounded-full bg-(--action-primary) text-white shadow-[inset_0_-3.2px_0_0_rgba(0,0,0,0.2)] hover:bg-(--action-primary-hover)";
+/**
+ * Sizing for the section's primary action. The fill, radius and hover come
+ * from the default `Button` (flat Action Teal, 8px); this only sets the 48px
+ * phone / 36px desktop height. The old pill shape with an inset edge is retired.
+ */
+export const pillButtonClass = "h-12 w-full sm:h-9 sm:w-auto";
 
 /**
  * Backend-wired doctor KYC submission view (D1/D2-consistent "Verification"
@@ -133,7 +141,10 @@ export function DoctorKycView() {
   return (
     <AsyncView<DoctorKycBundle> fetcher={fetcher} deps={[idToken, refreshNonce]}>
       {(bundle) => (
-        <DoctorCredentialsSection idToken={idToken ?? ""} bundle={bundle} onChanged={reload} />
+        // The section is flat content; standalone it gets its one card here.
+        <section className={cardClass}>
+          <DoctorCredentialsSection idToken={idToken ?? ""} bundle={bundle} onChanged={reload} />
+        </section>
       )}
     </AsyncView>
   );
@@ -188,8 +199,8 @@ export function DoctorCredentialsSection({
     <div data-slot="doctor-kyc" className="flex w-full flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-2xl flex-col gap-1">
-          <h2 className="text-lg font-bold text-(--text-heading)">Credentials</h2>
-          <p className="text-[15px] text-(--text-muted)">
+          <h2 className="text-base font-semibold text-(--text-heading)">Credentials</h2>
+          <p className="text-[13px] text-(--text-muted)">
             Upload your professional license and submit your profile for review.
             You can practice on-demand consultations once an admin approves your
             credentials.
@@ -198,7 +209,7 @@ export function DoctorCredentialsSection({
         <Badge
           data-slot="kyc-status"
           className={cn(
-            "gap-1.5 rounded-full border-0 px-3.5 py-1.5 text-sm font-bold",
+            "h-7 gap-1.5 rounded-full border-0 px-3 text-[13px] font-semibold",
             pill.className,
           )}
         >
@@ -210,7 +221,7 @@ export function DoctorCredentialsSection({
       {profile.verificationStatus === "pending" ? (
         <div
           data-slot="kyc-under-review"
-          className="flex justify-center rounded-[14px] bg-(--surface-warm-soft) py-4"
+          className="flex justify-center py-2"
         >
           <Illustration name="doctor/kyc-under-review" size="md" />
         </div>
@@ -220,7 +231,7 @@ export function DoctorCredentialsSection({
         <p
           role="alert"
           data-slot="kyc-rejection-reason"
-          className="flex items-start gap-2 rounded-[14px] border border-(--danger-border)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
+          className="flex items-start gap-2 rounded-(--radius-widget) border border-(--danger-border)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
         >
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
           <span>
@@ -230,7 +241,8 @@ export function DoctorCredentialsSection({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Two upload slots side by side, split by spacing, not by two more cards. */}
+      <div className="grid grid-cols-1 gap-5 border-t border-(--border-subtle) pt-4 md:grid-cols-2">
         <KycDocumentUpload
           idToken={idToken}
           documentType="professional_license"
@@ -251,15 +263,15 @@ export function DoctorCredentialsSection({
         />
       </div>
 
-      <section className={cardClass}>
+      <section className="flex flex-col gap-3 border-t border-(--border-subtle) pt-4">
         <UploadedDocumentsList documents={documents} />
 
         <div className="flex flex-col gap-3 border-t border-(--border-subtle) pt-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-[15px] font-bold text-(--text-heading)">
+            <h2 className="text-sm font-semibold text-(--text-heading)">
               Submit for review
             </h2>
-            <p className="text-[15px] text-(--text-muted)">
+            <p className="text-[13px] text-(--text-muted)">
               {profile.verificationStatus === "pending"
                 ? "Your profile is awaiting admin review."
                 : profile.verificationStatus === "approved"
@@ -273,7 +285,7 @@ export function DoctorCredentialsSection({
             type="button"
             onClick={onSubmitForReview}
             disabled={!submitEnabled}
-            className={cn(pillButtonClass, "shrink-0 self-start md:self-center")}
+            className={cn(pillButtonClass, "shrink-0 md:self-center")}
           >
             {submitting ? (
               <>
@@ -368,44 +380,57 @@ function KycDocumentUpload({
     <section
       data-slot="kyc-document-upload"
       data-document-type={documentType}
-      className={cardClass}
+      className="flex min-w-0 flex-col gap-3"
     >
       <div className="flex items-center gap-2">
-        <FileText className="size-5 text-(--text-heading)" />
-        <span className="text-[15px] font-bold text-(--text-heading)">{title}</span>
+        <FileText className="size-4 text-(--text-subtle)" aria-hidden />
+        <span className="text-sm font-semibold text-(--text-heading)">{title}</span>
         {optional ? (
-          <span className="text-sm font-medium text-(--text-subtle)">(optional)</span>
+          <span className="text-[13px] text-(--text-subtle)">(optional)</span>
         ) : null}
       </div>
-      <p className="text-[15px] text-(--text-muted)">{description}</p>
+      <p className="text-[13px] text-(--text-muted)">{description}</p>
 
       <label
         className={cn(
-          "flex flex-col items-center gap-2 rounded-[14px] border border-dashed p-4.5 text-center transition-colors",
+          "flex min-h-24 flex-col items-center justify-center gap-2 rounded-(--radius-widget) border border-dashed p-4 text-center transition-colors",
           selected
-            ? "border-(--teal-300) bg-(--surface-accent-soft)"
-            : "border-(--border-strong) bg-(--surface-warm-soft) hover:bg-(--surface-warm)",
-          disabled || uploading ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+            ? "border-(--status-available-fg)/40 bg-(--surface-accent-soft)"
+            : disabled || uploading
+              ? "border-(--disabled-border) bg-(--disabled-bg)"
+              : "border-(--border-strong) bg-(--surface-sunken) hover:border-(--status-available-fg)/50",
+          disabled || uploading ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
         {selected ? (
           <div className="flex w-full items-center gap-3 text-left">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-card)">
-              <FileText className="size-5.5 text-(--status-available-fg)" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-md) bg-(--surface-card)">
+              <FileText className="size-5 text-(--status-available-fg)" aria-hidden />
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-[15px] font-bold text-(--text-heading)">
+              <span className="truncate text-sm font-semibold text-(--text-heading)">
                 {selected.name}
               </span>
-              <span className="text-sm text-(--text-muted)">
+              <span className="text-[13px] text-(--text-muted) tabular-nums">
                 {formatFileSize(selected.size)} · ready to upload
               </span>
             </div>
           </div>
         ) : (
           <>
-            <UploadCloud className="size-6 text-(--text-muted)" />
-            <span className="text-[15px] text-(--text-muted)">
+            <UploadCloud
+              className={cn(
+                "size-6",
+                disabled || uploading ? "text-(--disabled-fg)" : "text-(--text-muted)",
+              )}
+              aria-hidden
+            />
+            <span
+              className={cn(
+                "text-[13px]",
+                disabled || uploading ? "text-(--disabled-fg)" : "text-(--text-muted)",
+              )}
+            >
               JPEG, PNG, WebP, or PDF · click to choose
             </span>
           </>
@@ -432,6 +457,7 @@ function KycDocumentUpload({
           onClick={onUpload}
           disabled={disabled || uploading}
           className={cn(pillButtonClass, "self-start")}
+          variant="outline"
         >
           {uploading ? (
             <>
@@ -457,7 +483,7 @@ function KycDocumentUpload({
 function UploadedDocumentsList({ documents }: { documents: DoctorKycDocument[] }) {
   return (
     <div data-slot="kyc-documents" className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-bold text-(--text-heading)">Uploaded documents</h2>
+      <h2 className="text-sm font-semibold text-(--text-heading)">Uploaded documents</h2>
       {documents.length === 0 ? (
         <div
           data-slot="kyc-documents-empty"
@@ -467,20 +493,20 @@ function UploadedDocumentsList({ documents }: { documents: DoctorKycDocument[] }
           <p>No documents uploaded yet.</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col divide-y divide-(--border-subtle) border-y border-(--border-subtle)">
           {documents.map((doc) => (
             <li
               key={doc.documentId}
               data-slot="kyc-document"
-              className="flex items-center justify-between gap-4 rounded-[14px] border border-(--border-subtle) px-3.5 py-3"
+              className="flex min-h-11 items-center justify-between gap-4 py-2"
             >
               <span className="flex min-w-0 items-center gap-2">
-                <FileText className="size-4 shrink-0 text-(--text-muted)" />
-                <span className="truncate font-semibold text-(--text-heading)">
+                <FileText className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
+                <span className="truncate text-sm font-semibold text-(--text-heading)">
                   {formatDocumentType(doc.documentType)}
                 </span>
               </span>
-              <span className="shrink-0 text-xs text-(--text-subtle)">
+              <span className="shrink-0 text-xs text-(--text-muted) tabular-nums">
                 {formatUploadedAt(doc.uploadedAt)}
               </span>
             </li>

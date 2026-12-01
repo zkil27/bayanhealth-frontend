@@ -105,7 +105,7 @@ export function FindingStep({ booking, finding, isReview }: FindingStepProps) {
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
             <AlertTitle>We lost track of your booking</AlertTitle>
-            <AlertDescription className="text-xs">
+            <AlertDescription className="text-[15px]">
               {finding.message} Your booking is safe — this only affects the
               progress shown here.
             </AlertDescription>
@@ -260,7 +260,7 @@ function FindingStage({
 function StepHeading({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="mb-2 flex items-center gap-2.5">
-      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[12px] bg-(--teal-100) text-(--teal-800)">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-widget) bg-(--surface-accent-soft) text-(--status-available-fg)">
         {icon ?? <UserSearch className="size-5" />}
       </span>
       <span className="text-[17px] font-bold text-(--text-heading)">
@@ -400,7 +400,7 @@ function OnDemandWaitPanel({ booking }: { booking: Booking }) {
         data-slot="on-demand-wait-cancel"
         disabled={isCancelling}
         onClick={() => setConfirmOpen(true)}
-        className="h-12 min-h-12 w-full shrink-0 rounded-full border-(--border-strong) px-6 text-base font-semibold text-(--text-body) hover:bg-(--surface-canvas) sm:w-auto"
+        className="h-12 min-h-12 w-full shrink-0 rounded-(--radius-control-lg) px-6 text-base font-semibold sm:w-auto"
       >
         {isCancelling ? (
           <>
@@ -434,7 +434,6 @@ function OnDemandWaitPanel({ booking }: { booking: Booking }) {
             <Button
               type="button"
               variant="primary"
-              shape="pill"
               size="lg"
               data-slot="on-demand-wait-cancel-confirm"
               onClick={() => {
@@ -444,7 +443,7 @@ function OnDemandWaitPanel({ booking }: { booking: Booking }) {
             >
               Yes, cancel &amp; refund my hold
             </Button>
-            <Button type="button" variant="outline" shape="pill" size="lg" onClick={() => setConfirmOpen(false)}>
+            <Button type="button" variant="outline" size="lg" onClick={() => setConfirmOpen(false)}>
               Keep waiting
             </Button>
           </>
@@ -457,7 +456,7 @@ function OnDemandWaitPanel({ booking }: { booking: Booking }) {
 /** Preferences the patient supplied, shown only where matching honours them. */
 function MatchPreferences({ booking }: { booking: Booking }) {
   const chip =
-    "flex items-center gap-1.5 rounded-full bg-(--surface-warm) px-3 py-1.5 text-[15px] font-medium text-(--text-body) border border-(--border-subtle)";
+    "flex items-center gap-1.5 rounded-full bg-(--surface-card) px-3 py-1.5 text-[15px] font-medium text-(--text-body) border border-(--border-default)";
   return (
     <div className="flex flex-wrap gap-2">
       <span className={chip}>
@@ -498,8 +497,8 @@ function DoctorReviewCard({ booking }: { booking: Booking }) {
   const specialty = booking.doctorSpecialty.trim();
 
   return (
-    <Card className="relative mx-auto flex w-full flex-col overflow-hidden pt-0 shadow-lg">
-      <div className="relative aspect-video w-full overflow-hidden bg-(--surface-warm-soft)">
+    <Card className="relative mx-auto flex w-full flex-col overflow-hidden pt-0 shadow-none">
+      <div className="relative aspect-video w-full overflow-hidden bg-muted">
         <Image
           src="/illustrations/patient/doctor-matched.webp"
           alt=""
@@ -515,12 +514,12 @@ function DoctorReviewCard({ booking }: { booking: Booking }) {
         <CardTitle>{doctorLabel}</CardTitle>
         <CardDescription>
           {specialty ? (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Stethoscope className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex items-center gap-1.5 text-[15px] text-muted-foreground">
+              <Stethoscope className="size-4 shrink-0" aria-hidden />
               {specialty}
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               Specialty not listed
             </span>
           )}
@@ -531,7 +530,7 @@ function DoctorReviewCard({ booking }: { booking: Booking }) {
         <CardContent className="flex justify-end pt-0 pb-4">
           <Link
             href={`/patient/booking/doctor/${booking.doctorId}`}
-            className="flex items-center gap-1 bg-transparent text-xs font-medium text-(--text-link) underline transition-colors hover:text-(--text-link-hover)"
+            className="inline-flex min-h-11 items-center gap-1.5 bg-transparent text-[15px] font-semibold text-(--text-link) underline underline-offset-4 transition-colors hover:text-(--text-link-hover)"
           >
             <LinkIcon className="size-3.5" strokeWidth={1.5} />
             View Doctor

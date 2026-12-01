@@ -31,7 +31,7 @@ export function DoctorAvailability({
         {doctorStatus !== "unavailable" ? (
           <FieldLabel
             htmlFor="doctor-booking-plan"
-            className="group transition-all duration-300 has-data-checked:translate-y-1 has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:shadow-lg"
+            className="group transition-colors duration-200 has-data-checked:bg-primary has-data-checked:text-primary-foreground"
           >
             <Field orientation="horizontal">
               <FieldContent>
@@ -55,7 +55,7 @@ export function DoctorAvailability({
             </Field>
           </FieldLabel>
         ) : (
-          <div className="opacity-50">
+          <div aria-disabled="true" className="text-(--disabled-fg)">
             <div className="flex items-center justify-between p-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 font-medium">
@@ -73,7 +73,7 @@ export function DoctorAvailability({
         )}
         <FieldLabel
           htmlFor="scheduled-plan"
-          className="group transition-all duration-300 has-data-checked:translate-y-1 has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:shadow-lg"
+          className="group transition-colors duration-200 has-data-checked:bg-primary has-data-checked:text-primary-foreground"
         >
           <Field orientation="horizontal">
             <FieldContent>

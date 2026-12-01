@@ -107,13 +107,21 @@
      the brand's public surface (landing, marketing) and stays put, while the
      patient app runs on a cool near-white so white cards read as lifted rather
      than as a slightly different yellow. Scoped to the patient shell. */
-  --surface-canvas: #f8faf9;
-  --surface-card: var(--offwhite);
+  /* Overhaul 2026-11-28 (DESIGN.md "Two Surfaces Rule"): a cool mineral
+     ground, so pure-white cards separate from it by luminance rather than by a
+     shadow. Was #f8faf9, too close to the white card to read as two levels. */
+  --surface-canvas: #f5f7f8;
+  /* Pure white (was --offwhite #fefdfb). Cards are Level 1 on every surface;
+     the cream warmth belongs to the public page, not the card. */
+  --surface-card: var(--white);
   --surface-raised: var(--white);
-  --surface-sunken: var(--cream-100);
+  /* Recessed wells inside a card (code blocks, empty slots). Cool on the
+     portal canvas; public pages still read --surface-warm-soft for cream. */
+  --surface-sunken: var(--ink-050);
   --surface-warm: var(--cream-200);
   --surface-warm-soft: var(--cream-100);
-  --surface-inverse: var(--teal-700);
+  /* AA-safe: white on --teal-750 is 4.61:1 (on --teal-700 it was 3.09:1). */
+  --surface-inverse: var(--teal-750);
   /* Detached navigation island (patient + doctor shells). A very dark teal that
      stays dark in both themes — the rail is a constant anchor, not a themed
      surface — so it is defined here and not overridden under [data-theme=dark].
@@ -276,7 +284,7 @@
   /* Surfaces */
   --surface-page: #0b1117;
   --surface-canvas: #0b1117;
-  --surface-card: #161d26;
+  --surface-card: #151d26;
   --surface-raised: #1c2530;
   --surface-sunken: #0e151c;
   --surface-warm: #171d18;
@@ -520,46 +528,58 @@
 
 /* ============================================================
    BayanHealth — Radius, shadow, border & motion tokens
-   Pill buttons; cards 16–20px radius; soft shadows.
+   8px controls, 12px cards, 16px canvases; pills only for chips/badges and
+   Landing CTAs; neutral shadows. See DESIGN.md "Shapes" and "Elevation".
    ============================================================ */
 
 /*
-   ⚠️  `--radius-xs|sm|md|lg|xl` and `--shadow-xs|sm|md|lg` below are ALSO the
-   names behind Tailwind's built-in `rounded-*` / `shadow-*` utilities. This
-   file is imported unlayered (globals.css:7) while Tailwind's `@theme` emits
-   into `@layer theme`, and unlayered wins — so these values silently override
-   the framework defaults for the whole app, shadcn components and the doctor
-   portal included. Editing one of them moves every `rounded-lg` in the
-   codebase. Brand-only names (`--radius-card`, `--radius-canvas`,
-   `--radius-widget`, `--radius-pill`, `--shadow-card`, `--shadow-float`) are
-   the safe place to tune surface shape.
+   ⚠️  `--radius-xs|sm|md|lg|xl` and `--shadow-xs|sm|md|lg` share names with
+   Tailwind theme variables. This file is imported unlayered (globals.css), so
+   it wins over `@layer theme`. In practice (verified in the compiled CSS,
+   2026-11-28): `rounded-sm|md|lg|xl` compile to `var(--radius)` math through
+   globals.css `@theme inline` and are NOT affected; `rounded-xs` and every
+   direct `rounded-(--radius-*)` reference ARE. The xs..xl values below are
+   kept equal to the Tailwind steps so both spellings agree. Brand names
+   (`--radius-card`, `--radius-canvas`, `--radius-widget`, `--radius-control`,
+   `--radius-pill`, `--shadow-card`, `--shadow-float`) tune surface shape.
 */
 :root {
-  /* Radius */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-widget: 18px;    /* tiles nested inside a card */
-  --radius-card: 26px;      /* cards (Figma: 22, softened for the dashboards) */
-  --radius-lg: 24px;
-  --radius-canvas: 28px;    /* outer page slabs and hero cards */
-  --radius-xl: 32px;
-  --radius-pill: 999px;     /* buttons, chips, badges */
+  /* Radius — overhaul 2026-11-28 (DESIGN.md "Shapes"). One concentric scale,
+     R_inner = max(4px, R_outer - padding). The xs..xl names now equal the
+     Tailwind/shadcn steps (`rounded-sm` 4, `-md` 6, `-lg` 8, `-xl` 12), so a
+     direct `rounded-(--radius-md)` and a `rounded-md` utility agree. Was
+     6 / 10 / 14 / 24 / 32px, which turned 44px icon badges and nested tiles
+     into 14–32px bubbles inside 12px cards. */
+  --radius-xs: 4px;         /* floor: nothing smaller than 4px */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-control: 8px;    /* buttons, inputs, selects */
+  --radius-control-lg: 10px;/* 44px+ patient controls */
+  --radius-widget: 8px;     /* tiles and rows nested inside a card (was 18px) */
+  --radius-card: 12px;      /* cards, sheets, dialogs (was 26px) */
+  --radius-canvas: 16px;    /* page slabs, hero cards, bottom-sheet tops (was 28px) */
+  --radius-pill: 999px;     /* chips, badges, avatars, switches, Landing CTAs only */
 
   /* Borders */
   --bh-border-width: 1px;
   --bh-border-width-strong: 1.5px;
 
-  /* Soft shadow system — light mode shadows are warm cream-tinted (Figma
-     rgba(219,210,168,0.25)); buttons carry an inset bottom press shadow. */
-  --shadow-xs: 0 1px 2px rgba(219, 210, 168, 0.35);
-  --shadow-sm: 0 2px 4px rgba(219, 210, 168, 0.3), 0 1px 2px rgba(120, 110, 80, 0.06);
-  --shadow-card: 0 6px 16px rgba(219, 210, 168, 0.25), 0 1px 3px rgba(120, 110, 80, 0.06);
-  --shadow-md: 0 10px 26px rgba(120, 110, 80, 0.14), 0 2px 6px rgba(120, 110, 80, 0.06);
-  --shadow-lg: 0 18px 42px rgba(120, 110, 80, 0.18), 0 4px 10px rgba(120, 110, 80, 0.07);
-  /* Diffuse, near-borderless lift for cards that float on the page ground
-     rather than sitting inside another card. Warm-tinted like the rest. */
-  --shadow-float: 0 8px 28px rgba(120, 110, 80, 0.10), 0 2px 8px rgba(120, 110, 80, 0.05);
+  /* Shadow system — overhaul 2026-11-28: neutral slate, never cream-tinted.
+     A cream shadow on a cream page had no luminance and read as a smudge.
+     Level 1 cards pair --shadow-card with a 1px border; overlays use
+     --shadow-lg. Note: globals.css re-declares --shadow-xs/sm/md/lg on :root
+     after this file, so in light mode those four resolve from globals.css;
+     --shadow-card and --shadow-float resolve from here. */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  /* Sticky bars and the docked mobile nav — the only things that sit above
+     scrolling content without being an overlay. */
+  --shadow-float: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
   --shadow-focus: 0 0 0 3px rgba(24, 165, 140, 0.35);
   --shadow-btn-inset: inset 0 -3.2px 0 0 rgba(0, 0, 0, 0.2);   /* pill CTA press edge (Figma) */
 

@@ -426,7 +426,7 @@ function SafetyScreen({ screen }: { screen?: IntakeSafetyScreen }) {
       data-slot="intake-safety-screen"
     >
       <h2 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-        <AlertTriangle className="size-3.5 shrink-0 text-amber-600" />
+        <AlertTriangle className="size-3.5 shrink-0 text-(--attention-fg)" aria-hidden />
         Red-flag screening
       </h2>
 

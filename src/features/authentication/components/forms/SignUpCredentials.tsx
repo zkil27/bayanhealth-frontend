@@ -4,29 +4,24 @@ import { useFormContext, Controller } from "react-hook-form";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { AnimatedFieldError } from "@/components/blocks/AnimatedFieldErrorWrapper";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Check, Circle, Mail } from "lucide-react";
 import { PasswordInput } from "@/components/primitives/PasswordInputToggle";
 import { cn } from "@/lib/utils";
+import { PASSWORD_RULES } from "../../lib/passwordReset";
 
 interface SignUpCredentialsProps {
   isSubmitting: boolean;
 }
 
+/** 48px, 16px text, 10px corners: the same field as sign-in and reset. */
+const fieldClass = "h-12 rounded-(--radius-control-lg) text-base md:text-base";
+
 export function SignUpCredentials({ isSubmitting }: SignUpCredentialsProps) {
   const { control, watch } = useFormContext();
-  const password = watch("password") || "";
-
-  // Check if password passes the standard: Min 10 characters with uppercase, lowercase & numbers
-  const isPasswordPassing = Boolean(
-    password &&
-      password.length >= 10 &&
-      /[A-Z]/.test(password) &&
-      /[a-z]/.test(password) &&
-      /[0-9]/.test(password)
-  );
+  const password: string = watch("password") || "";
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-4.5 py-1">
+    <div className="flex flex-col gap-4 py-1">
       <Controller
         name="email"
         control={control}
@@ -34,22 +29,23 @@ export function SignUpCredentials({ isSubmitting }: SignUpCredentialsProps) {
           <Field data-invalid={fieldState.invalid} className="gap-2">
             <FieldLabel
               htmlFor={field.name}
-              className="text-sm font-semibold text-foreground"
+              className="text-sm font-semibold text-(--text-heading)"
             >
               Email
             </FieldLabel>
             <div className="relative flex items-center">
-              <Mail className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
+              <Mail aria-hidden className="pointer-events-none absolute left-3.5 size-4 text-(--text-subtle)" />
               <Input
                 {...field}
                 id={field.name}
                 type="email"
                 inputMode="email"
+                autoComplete="email"
                 disabled={isSubmitting}
                 aria-invalid={fieldState.invalid}
                 value={field.value ?? ""}
                 placeholder="name@example.com"
-                className="h-11 sm:h-12 pl-10 text-[16px] sm:text-sm rounded-xl"
+                className={cn(fieldClass, "pl-10")}
               />
             </div>
             {fieldState.invalid && (
@@ -66,39 +62,51 @@ export function SignUpCredentials({ isSubmitting }: SignUpCredentialsProps) {
           <Field data-invalid={fieldState.invalid} className="gap-2">
             <FieldLabel
               htmlFor={field.name}
-              className="text-sm font-semibold text-foreground"
+              className="text-sm font-semibold text-(--text-heading)"
             >
               Password
             </FieldLabel>
             <PasswordInput
               {...field}
               id={field.name}
+              autoComplete="new-password"
               disabled={isSubmitting}
               aria-invalid={fieldState.invalid}
-              className="h-11 sm:h-12 text-[16px] sm:text-sm placeholder:text-muted-foreground/60 rounded-xl"
+              aria-describedby="signup-password-rules"
+              className={fieldClass}
               value={field.value ?? ""}
               placeholder="••••••••"
             />
-            {!isPasswordPassing && (
-              <div
-                className={cn(
-                  "flex items-center gap-1.5 text-[11px] pt-0.5 transition-all duration-200",
-                  password.length > 0
-                    ? "text-amber-600 dark:text-amber-400 font-medium"
-                    : "text-muted-foreground",
-                )}
-              >
-                <ShieldCheck
-                  className={cn(
-                    "size-3.5 shrink-0",
-                    password.length > 0
-                      ? "text-amber-600 dark:text-amber-400"
-                      : "text-primary",
-                  )}
-                />
-                <span>Min 10 characters with uppercase, lowercase &amp; numbers</span>
-              </div>
-            )}
+            {/*
+              The same checklist as Forgot Password, from the same rules the
+              schema enforces. The old one-line hint left out the symbol rule.
+            */}
+            <ul
+              id="signup-password-rules"
+              aria-label="Password rules"
+              className="grid gap-1 pt-0.5 text-sm sm:grid-cols-2"
+            >
+              {PASSWORD_RULES.map((rule) => {
+                const met = rule.test(password);
+                return (
+                  <li
+                    key={rule.id}
+                    className={cn(
+                      "flex items-center gap-2",
+                      met ? "text-(--safe-fg)" : "text-(--text-muted)",
+                    )}
+                  >
+                    {met ? (
+                      <Check aria-hidden className="size-4 shrink-0" />
+                    ) : (
+                      <Circle aria-hidden className="size-3.5 shrink-0" />
+                    )}
+                    {rule.label}
+                    <span className="sr-only">{met ? "(done)" : "(not yet)"}</span>
+                  </li>
+                );
+              })}
+            </ul>
             {fieldState.invalid && (
               <AnimatedFieldError error={fieldState.error} />
             )}
@@ -113,17 +121,18 @@ export function SignUpCredentials({ isSubmitting }: SignUpCredentialsProps) {
           <Field data-invalid={fieldState.invalid} className="gap-2">
             <FieldLabel
               htmlFor={field.name}
-              className="text-sm font-semibold text-foreground"
+              className="text-sm font-semibold text-(--text-heading)"
             >
               Confirm Password
             </FieldLabel>
             <PasswordInput
               {...field}
               id={field.name}
+              autoComplete="new-password"
               disabled={isSubmitting}
               aria-invalid={fieldState.invalid}
               value={field.value ?? ""}
-              className="h-11 sm:h-12 text-[16px] sm:text-sm placeholder:text-muted-foreground/60 rounded-xl"
+              className={fieldClass}
               placeholder="••••••••"
             />
             {fieldState.invalid && (

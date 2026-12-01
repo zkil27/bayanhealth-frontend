@@ -111,14 +111,14 @@ export function ReadOnlyDoctorPreferencesSection({
           key={item.label}
           className="flex flex-col gap-1 rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-card) p-3"
         >
-          <p className="text-[10px] tracking-wider text-(--text-subtle) uppercase">
+          <p className="text-[13px] font-semibold text-(--text-muted)">
             {item.label}
           </p>
           <p
             className={
               item.value
-                ? "text-xs font-medium text-(--text-body) capitalize"
-                : "text-xs text-(--text-subtle) italic"
+                ? "text-[15px] font-medium text-(--text-body) capitalize"
+                : "text-[15px] text-(--text-subtle)"
             }
           >
             {item.value ?? `No ${item.label.toLowerCase()} set`}

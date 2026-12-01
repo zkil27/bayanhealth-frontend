@@ -1,52 +1,55 @@
 import Link from "next/link";
 import { AppLogo } from "@/components/primitives/Logo/AppLogo";
+import { ConfirmEmailForm } from "./forms/ConfirmEmailForm";
 import { ForgotPasswordForm } from "./forms/ForgotPasswordForm";
 import { SignInForm } from "./forms/SignInForm";
 import { SignUpFlow } from "./SignUpFlow";
-import { cn } from "@/lib/utils";
 
 interface AuthBoxProps {
-  type: "sign up" | "sign in" | "forgot password";
+  type: "sign up" | "sign in" | "forgot password" | "confirm";
 }
 
+/**
+ * The one auth card. Height follows its content and the page scrolls
+ * naturally: the old fixed `h-[660px] overflow-hidden` card clipped fields
+ * when the phone keyboard opened or text zoom was 125%+.
+ */
 export function AuthBox({ type }: AuthBoxProps) {
   const isSignIn = type === "sign in";
   const isReset = type === "forgot password";
+  const isConfirm = type === "confirm";
 
   return (
-    <div className="mx-auto flex w-full max-w-md sm:max-w-lg flex-1 flex-col justify-center min-h-0 py-1 sm:py-2 px-3 sm:px-0">
+    <div className="mx-auto flex w-full max-w-md flex-col sm:max-w-lg">
       {/* Centered Brand Logo above the card on the warm satin background */}
-      <div className="flex justify-center pb-2 sm:pb-3 shrink-0">
-        <Link href="/" className="transition-opacity hover:opacity-80">
+      <div className="flex shrink-0 justify-center pb-3 sm:pb-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-(--radius-control) transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        >
           <AppLogo type="withText" width={150} height={30} />
         </Link>
       </div>
 
-      {/* Main Card: Consistent container size with solid surface and crisp border */}
+      {/* Main Card: solid surface, crisp border, content-driven height */}
       <div
-        className={cn(
-          "w-full rounded-2xl border border-(--border-subtle) bg-(--surface-card) px-5 py-4.5 sm:px-6 sm:py-5 shadow-(--shadow-card) flex flex-col justify-between overflow-hidden",
-          isSignIn || isReset
-            ? "min-h-[480px] sm:min-h-[520px] max-h-[calc(100dvh-4rem)]"
-            : "h-[660px] sm:h-[685px] max-h-[calc(100dvh-2.5rem)]",
-        )}
+        data-slot="auth-card"
+        className="flex w-full flex-col rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) px-5 py-6 shadow-(--shadow-card) sm:px-8 sm:py-8"
       >
         {isReset ? (
-          <div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
-            <ForgotPasswordForm />
-          </div>
+          <ForgotPasswordForm />
+        ) : isConfirm ? (
+          <ConfirmEmailForm />
         ) : isSignIn ? (
           <>
-            <div className="flex-1 flex flex-col justify-center min-h-0 overflow-y-auto">
-              <SignInForm />
-            </div>
+            <SignInForm />
 
-            <div className="mt-3 shrink-0 flex flex-col gap-1 border-t border-(--border-subtle) pt-2.5 text-center">
+            <div className="mt-6 flex flex-col gap-1.5 border-t border-(--border-subtle) pt-4 text-center">
               <p className="text-center text-sm text-(--text-muted)">
                 New to BayanHealth?{" "}
                 <Link
-                  href="signUp"
-                  className="font-semibold text-(--text-heading) hover:text-(--text-link-hover) hover:underline"
+                  href="/signUp"
+                  className="inline-flex min-h-11 items-center font-semibold text-(--text-heading) hover:text-(--text-link-hover) hover:underline"
                 >
                   Create an account
                 </Link>

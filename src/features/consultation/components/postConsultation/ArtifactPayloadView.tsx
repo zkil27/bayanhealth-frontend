@@ -51,7 +51,7 @@ export function ArtifactPayloadView({
           This draft did not match its expected format, so it is shown exactly as
           the server returned it. Do not sign it — draft it again.
         </p>
-        <pre className="max-h-48 overflow-auto rounded-[10px] bg-(--surface-sunken) p-3 text-xs whitespace-pre-wrap text-(--text-body)">
+        <pre className="max-h-48 overflow-auto rounded-lg bg-(--surface-sunken) p-3 text-xs whitespace-pre-wrap text-(--text-body)">
           {JSON.stringify(payload, null, 2)}
         </pre>
       </div>
@@ -95,55 +95,59 @@ function renderPayload(
 
 /* ── Documents ─────────────────────────────────────────────────────────────── */
 
+/**
+ * The plan as one document with ruled sections. It was a summary box and three
+ * bordered sub-cards inside the tinted document well (a card in a card in a
+ * card); the rules carry the same grouping without the extra boxes.
+ */
 function PlanView({ payload }: { payload: CdsPlanPayload }) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-3 text-xs font-semibold leading-relaxed text-(--text-heading) shadow-2xs">
-        {payload.summary}
+    <div data-slot="plan-view" className="flex flex-col divide-y divide-(--border-subtle)">
+      <p className="pb-3 text-sm leading-relaxed font-semibold text-(--text-heading)">{payload.summary}</p>
+
+      <div className="grid gap-x-6 gap-y-3 py-3 sm:grid-cols-2">
+        <section>
+          <PlanHeading icon={Target}>Clinical goals</PlanHeading>
+          <Bullets items={payload.goals} className="mt-1.5" />
+        </section>
+        <section>
+          <PlanHeading icon={Activity}>Interventions</PlanHeading>
+          <Bullets items={payload.interventions} className="mt-1.5" />
+        </section>
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
-            <Target className="size-3.5 text-(--teal-700)" />
-            Clinical goals
-          </p>
-          <div className="mt-1.5">
-            <Bullets items={payload.goals} />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
-            <Activity className="size-3.5 text-(--teal-700)" />
-            Interventions
-          </p>
-          <div className="mt-1.5">
-            <Bullets items={payload.interventions} />
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
-          <Clock className="size-3.5 text-(--teal-700)" />
-          Follow-up &amp; red flags
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-(--text-body)">{payload.followUp}</p>
-      </div>
+      <section className="pt-3">
+        <PlanHeading icon={Clock}>Follow-up &amp; red flags</PlanHeading>
+        <p className="mt-1 text-sm leading-relaxed text-(--text-body)">{payload.followUp}</p>
+      </section>
     </div>
+  );
+}
+
+function PlanHeading({
+  icon: Icon,
+  children,
+}: {
+  icon: typeof Target;
+  children: React.ReactNode;
+}) {
+  return (
+    <h4 className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
+      <Icon className="size-3.5 text-(--teal-700)" aria-hidden />
+      {children}
+    </h4>
   );
 }
 
 function PrescriptionView({ payload }: { payload: CdsPrescriptionPayload }) {
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col divide-y divide-(--border-subtle)">
         {payload.medications.map((med, index) => (
           <li
             key={`${med.genericName}-${index}`}
             data-slot="prescription-medication"
-            className="rounded-[10px] border border-(--border-subtle) bg-(--surface-warm-soft) p-3"
+            className="py-3 first:pt-0 last:pb-0"
           >
             <p className="font-bold text-(--text-heading)">{med.genericName}</p>
             {/*
@@ -173,7 +177,7 @@ function PrescriptionView({ payload }: { payload: CdsPrescriptionPayload }) {
 function FinalIcdView({ payload }: { payload: CdsFinalIcdPayload }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="rounded-[8px] bg-(--surface-warm-soft) px-2.5 py-1 font-mono text-[15px] font-bold text-(--text-heading)">
+      <span className="rounded-md bg-(--surface-card) px-2.5 py-1 font-mono text-[15px] font-bold text-(--text-heading)">
         {payload.code}
       </span>
       <span className="text-(--text-body)">{payload.description}</span>
@@ -205,11 +209,11 @@ function MedicalCertificateView({ payload }: { payload: CdsMedicalCertificatePay
 function DiagnosticRequestView({ payload }: { payload: CdsDiagnosticRequestPayload }) {
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col divide-y divide-(--border-subtle)">
         {payload.items.map((item, index) => (
           <li
             key={`${diagnosticTestValue(item, payload.modality)}-${index}`}
-            className="rounded-[10px] border border-(--border-subtle) p-3"
+            className="py-3 first:pt-0 last:pb-0"
           >
             <p className="flex flex-wrap items-center gap-2 font-bold text-(--text-heading)">
               {diagnosticTestValue(item, payload.modality)}
@@ -274,7 +278,7 @@ function PatientEducationView({ payload }: { payload: CdsPatientEducationPayload
         that sends a patient back to care, and it is the part the reviewing
         physician is most accountable for.
       */}
-      <div className="rounded-[10px] border border-(--danger-border) bg-(--danger-bg) p-3">
+      <div className="rounded-lg border border-(--danger-border) bg-(--danger-bg) p-3">
         <p className="text-xs font-bold tracking-wide text-(--danger-fg) uppercase">
           Warning signs — return to care
         </p>
@@ -335,7 +339,7 @@ function Prose({ children }: { children: string }) {
 
 function Bullets({ items, className }: { items: string[]; className?: string }) {
   return (
-    <ul className={`space-y-1.5 text-xs text-(--text-body) ${className ?? ""}`}>
+    <ul className={`space-y-1.5 text-sm text-(--text-body) ${className ?? ""}`}>
       {items.map((item, index) => (
         <li key={`${item}-${index}`} className="flex items-start gap-2">
           <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-(--teal-700)" aria-hidden />
@@ -361,7 +365,7 @@ function PriorityChip({ priority }: { priority: "routine" | "urgent" | "emergenc
       data-priority={priority}
       className={
         priority === "emergency"
-          ? "rounded-full bg-(--danger-fg) px-2 py-0.5 text-xs font-bold text-white"
+          ? "rounded-full bg-(--red-600) px-2 py-0.5 text-xs font-bold text-(--white)"
           : priority === "urgent"
             ? "rounded-full bg-(--danger-bg) px-2 py-0.5 text-xs font-bold text-(--danger-fg)"
             : "rounded-full bg-(--gray-bg) px-2 py-0.5 text-xs font-bold text-(--gray-fg)"

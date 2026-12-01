@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { CalendarClock } from "lucide-react";
 
 import { NONE_OPTION } from "@/features/booking/constants/bookingConstants";
 import { useAuthStore, useUserId } from "@/stores/useAuthStore";
@@ -11,7 +12,7 @@ import {
   MetricStat,
   SectionHeading,
   SeeAllLink,
-} from "@/features/patient/components/redesign/primitives";
+} from "@/components/ui/brand";
 import { fetchBookingPage } from "@/features/booking/lib/api/bookingList";
 import {
   fetchMyMedications,
@@ -160,7 +161,7 @@ function HealthIdentityCard({
             <MetricStat label="Weight" value={weight} unit={weight !== undefined ? "kg" : undefined} />
           </div>
           {hasNoKnownAllergies ? (
-            <p className="mt-3 text-[13px] font-medium text-(--status-available-fg)">
+            <p className="mt-3 text-[15px] font-medium text-(--status-available-fg)">
               No known allergies
             </p>
           ) : namedAllergens.length > 0 ? (
@@ -189,13 +190,15 @@ function NextFollowUpCard({ followUps }: { followUps?: FollowUpRecommendation[] 
   return (
     <Card data-slot="patient-health-next-followup" className="p-4 sm:p-5">
       <SectionHeading tone="accent">Next follow-up</SectionHeading>
-      <div className="mt-3 flex items-start gap-3 rounded-(--radius-widget) border border-(--status-soon-bg) bg-(--status-soon-bg)/40 px-3.5 py-3">
+      {/* Flat: the date and reason sit in the card itself, no inner tinted box. */}
+      <div className="mt-2 flex items-start gap-3">
+        <CalendarClock className="mt-0.5 size-5 shrink-0 text-(--status-soon-fg)" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-bold text-(--text-heading) break-words">
+          <p className="text-[16px] font-semibold tabular-nums text-(--text-heading) break-words">
             {formatTargetDate(next.targetDate)}
           </p>
           {next.reason ? (
-            <p className="mt-0.5 text-[13px] leading-[1.4] text-(--text-muted) break-words">{next.reason}</p>
+            <p className="mt-0.5 text-[15px] leading-snug text-(--text-muted) break-words">{next.reason}</p>
           ) : null}
         </div>
       </div>
@@ -239,21 +242,21 @@ function MedicinesSummaryCard({
           ))}
         </div>
       ) : top.length === 0 ? (
-        <p className="mt-3 text-[13px] text-(--text-muted)">
+        <p className="mt-3 text-[15px] leading-snug text-(--text-muted)">
           Nothing on record yet — this fills in once a doctor prescribes something.
         </p>
       ) : (
-        <ul className="mt-3 flex animate-in flex-col gap-2 duration-150 ease-(--ease-out) fade-in">
+        <ul className="mt-1 flex animate-in flex-col divide-y divide-(--border-subtle) duration-150 ease-(--ease-out) fade-in">
           {top.map((line, index) => (
             <li
               key={`${line.consultationId}-${line.genericName}-${index}`}
-              className="min-w-0 rounded-(--radius-widget) border border-(--border-subtle) bg-(--surface-card) px-3 py-2.5"
+              className="min-w-0 py-3 last:pb-0"
             >
-              <p className="truncate text-[13.5px] font-bold text-(--text-heading)">
+              <p className="truncate text-[16px] font-semibold text-(--text-heading)">
                 {line.genericName}
                 {line.dose ? ` — ${line.dose}` : ""}
               </p>
-              <p className="mt-0.5 truncate text-[12px] text-(--text-muted)">
+              <p className="mt-0.5 truncate text-[14px] tabular-nums text-(--text-muted)">
                 {[line.frequency, formatConsultationDateTime(line.releasedAt)]
                   .filter(Boolean)
                   .join(" · ")}

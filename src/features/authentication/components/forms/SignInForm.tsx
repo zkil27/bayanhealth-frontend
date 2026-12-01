@@ -15,7 +15,7 @@ import {
   MailCheck,
 } from "lucide-react";
 
-import { brandButtonClass } from "@/features/patient/components/redesign/primitives";
+import { brandButtonClass } from "@/components/ui/brand";
 import { signIn, resendCode, CognitoError } from "@/lib/cognito";
 import { storeRefreshToken } from "@/lib/session-restore";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -59,7 +59,7 @@ type SignInErrorState =
   | null;
 
 const inputClass =
-  "w-full h-12 rounded-xl border border-(--border-default) bg-(--surface-card) pr-4 pl-10 text-base sm:text-sm text-(--text-heading) outline-none transition-colors placeholder:text-(--text-subtle) focus:border-(--action-primary) focus:ring-2 focus:ring-(--focus-ring)/30";
+  "w-full h-12 rounded-(--radius-control-lg) border border-(--border-default) bg-(--surface-card) pr-4 pl-10 text-base text-(--text-heading) outline-none transition-colors placeholder:text-(--text-subtle) focus:border-(--action-primary) focus:ring-3 focus:ring-(--focus-ring)/30";
 
 export function SignInForm() {
   const router = useRouter();
@@ -160,14 +160,14 @@ export function SignInForm() {
       </div>
 
       {searchParams.get("reset") === "1" && !errorState ? (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-(--safe-bg) px-4 py-3 text-sm font-medium text-(--safe-fg)">
+        <p role="status" className="flex items-center gap-2 rounded-(--radius-control-lg) bg-(--safe-bg) px-4 py-3 text-sm font-medium text-(--safe-fg)">
           <CheckCircle2 aria-hidden className="size-4 shrink-0" />
           Your password was changed. Sign in with your new password.
         </p>
       ) : null}
 
       {errorState?.kind === "not-authorized" && (
-        <div className="space-y-1 rounded-2xl border border-(--danger-border) bg-(--danger-bg) p-4 text-xs text-(--danger-fg)">
+        <div className="space-y-1 rounded-(--radius-control-lg) border border-(--danger-border) bg-(--danger-bg) p-4 text-sm text-(--danger-fg)">
           <div className="flex items-center gap-1.5 font-bold">
             <AlertTriangle className="size-4 shrink-0" />
             <span>Incorrect email or password</span>
@@ -183,7 +183,7 @@ export function SignInForm() {
       )}
 
       {errorState?.kind === "rate-limited" && (
-        <div className="space-y-1 rounded-2xl border border-(--status-soon-fg)/30 bg-(--status-soon-bg) p-4 text-xs text-(--status-soon-fg)">
+        <div className="space-y-1 rounded-(--radius-control-lg) border border-(--status-soon-fg)/30 bg-(--status-soon-bg) p-4 text-sm text-(--status-soon-fg)">
           <div className="flex items-center gap-1.5 font-bold">
             <Clock className="size-4 shrink-0" />
             <span>Too many login attempts</span>
@@ -196,7 +196,7 @@ export function SignInForm() {
       )}
 
       {errorState?.kind === "unconfirmed" && (
-        <div className="space-y-2 rounded-2xl border border-(--status-soon-fg)/30 bg-(--status-soon-bg) p-4 text-xs text-(--status-soon-fg)">
+        <div className="space-y-2 rounded-(--radius-control-lg) border border-(--status-soon-fg)/30 bg-(--status-soon-bg) p-4 text-sm text-(--status-soon-fg)">
           <div className="flex items-center gap-1.5 font-bold">
             <MailCheck className="size-4 shrink-0" />
             <span>Email address not yet verified</span>
@@ -240,7 +240,7 @@ export function SignInForm() {
       )}
 
       {errorState?.kind === "generic" && (
-        <p className="rounded-2xl bg-(--danger-bg) px-3 py-2 text-sm text-(--danger-fg)">
+        <p className="rounded-(--radius-control-lg) bg-(--danger-bg) px-3 py-2 text-sm text-(--danger-fg)">
           {errorState.message}
         </p>
       )}
@@ -283,7 +283,7 @@ export function SignInForm() {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-1 flex size-10 items-center justify-center rounded-xl text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            className="absolute right-1 flex size-10 items-center justify-center rounded-(--radius-control) text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? (

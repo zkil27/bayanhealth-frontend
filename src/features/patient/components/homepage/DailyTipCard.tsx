@@ -58,21 +58,21 @@ export function DailyTipBody({ headingId }: { headingId?: string }) {
     <>
       <p
         id={headingId}
-        className="flex items-center gap-1.5 text-[12px] font-bold tracking-(--tracking-overline) text-(--status-available-fg) uppercase"
+        className="flex items-center gap-2 text-[16px] font-bold tracking-[-0.01em] text-(--text-heading)"
       >
-        <Lightbulb className="size-3.5 shrink-0" />
+        <Lightbulb className="size-[18px] shrink-0 text-(--status-available-fg)" aria-hidden />
         Daily health tip
       </p>
 
-      <p className="text-[15px] leading-[1.55] text-(--text-body)">{tip}</p>
+      <p className="text-[16px] leading-relaxed text-(--text-body)">{tip}</p>
 
       <div className="mt-auto flex items-center gap-2.5 border-t border-(--border-subtle) pt-3">
         <DoctorAvatar name={doctor.name} imageSrc={doctor.imageSrc} />
         <div className="min-w-0">
-          <p className="truncate text-[13.5px] font-bold text-(--text-heading)">
+          <p className="truncate text-[15px] font-semibold text-(--text-heading)">
             {doctor.name}
           </p>
-          <p className="truncate text-[12px] text-(--text-muted)">
+          <p className="text-[14px] leading-snug text-(--text-muted)">
             {doctor.credential} · shared by the BayanHealth medical team
           </p>
         </div>
@@ -87,7 +87,7 @@ export function DailyTipCard() {
     <section
       data-slot="patient-home-tip"
       aria-labelledby="daily-tip-heading"
-      className="flex h-full flex-col gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)"
+      className="flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card) sm:p-5"
     >
       <DailyTipBody headingId="daily-tip-heading" />
     </section>
@@ -112,7 +112,7 @@ function DoctorAvatar({
     return (
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-pill) bg-(--surface-brand) text-[13px] font-bold text-(--text-on-brand)"
+        className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-pill) bg-(--surface-brand) text-[14px] font-bold text-(--text-on-brand)"
       >
         {initialsOf(name, "BH")}
       </span>

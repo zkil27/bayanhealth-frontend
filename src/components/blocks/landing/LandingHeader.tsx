@@ -3,8 +3,8 @@ import { ArrowRight } from "lucide-react";
 
 import { AppLogoInHeader } from "@/components/primitives/Logo/AppLogo";
 
-import { NAV_LINKS, WAITLIST_CTA } from "./content";
-import { LandingButton } from "./LandingButton";
+import { NAV_LINKS, SIGN_IN_CTA, WAITLIST_CTA } from "./content";
+import { LandingButton, LandingOutlineLink } from "./LandingButton";
 import { LandingMobileMenu } from "./LandingMobileMenu";
 
 const focusRing =
@@ -17,9 +17,11 @@ export function LandingHeader() {
   // — a blurred, semi-transparent bar picks up the cream scrolling under it and
   // the separation disappears.
   //
-  // One action: the waitlist button. On phones it moves into the menu sheet
-  // and the bottom bar (LandingStickyCta), so the 360px header holds only the
-  // logo and the menu trigger without crowding.
+  // One solid action: the waitlist button, with "Sign in" beside it as an
+  // outline button for returning patients and doctors (there was no way to
+  // sign in from `/` before). On phones both move into the menu sheet, and the
+  // waitlist also sits in the bottom bar (LandingStickyCta), so the 360px
+  // header holds only the logo and the menu trigger without crowding.
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-(--border-default) bg-(--surface-card)">
       <nav
@@ -34,7 +36,10 @@ export function LandingHeader() {
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <div className="hidden sm:flex sm:items-center sm:gap-1">
+          {/* Text links from `md`: between 640 and 768px the bar holds the
+              logo, both buttons and the menu trigger, and the links live in the
+              menu sheet. */}
+          <div className="hidden md:flex md:items-center md:gap-1">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href + link.label}
@@ -47,6 +52,14 @@ export function LandingHeader() {
               </Link>
             ))}
           </div>
+
+          <LandingOutlineLink
+            href={SIGN_IN_CTA.href}
+            data-slot="landing-sign-in"
+            className="hidden sm:inline-flex"
+          >
+            {SIGN_IN_CTA.label}
+          </LandingOutlineLink>
 
           <LandingButton
             href={WAITLIST_CTA.href}

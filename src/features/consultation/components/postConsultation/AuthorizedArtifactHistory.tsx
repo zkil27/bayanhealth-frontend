@@ -74,7 +74,6 @@ export function AuthorizedArtifactHistory({
                   <Button
                     type="button"
                     variant="outline"
-                    shape="pill"
                     className="shrink-0 border-(--border-default) max-lg:h-11"
                     onClick={() => onInspectArtifact(artifact)}
                   >
@@ -91,7 +90,6 @@ export function AuthorizedArtifactHistory({
         <Button
           type="button"
           variant="outline"
-          shape="pill"
           className="self-center border-(--border-default)"
           disabled={busy}
           onClick={onLoadMore}

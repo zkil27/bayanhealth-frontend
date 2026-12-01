@@ -93,7 +93,7 @@ export function PatientBreadcrumb({
       className={cn(
         "hidden w-full lg:block",
         isHeader
-          ? "text-[12px] text-white/80"
+          ? "text-[13px] text-(--text-muted)"
           : "px-4 pt-3 pb-2 text-[13px] text-(--text-muted)",
       )}
     >
@@ -103,7 +103,7 @@ export function PatientBreadcrumb({
             href="/patient"
             className={cn(
               "transition-colors",
-              isHeader ? "hover:text-white" : "hover:text-(--text-link-hover)",
+              "hover:text-(--text-link-hover)",
             )}
           >
             Home
@@ -114,7 +114,7 @@ export function PatientBreadcrumb({
             <ChevronRight
               className={cn(
                 "h-3 w-3",
-                isHeader ? "text-white/60" : "text-(--text-subtle)",
+                "text-(--text-subtle)",
               )}
             />
             {crumb.href ? (
@@ -122,9 +122,7 @@ export function PatientBreadcrumb({
                 href={crumb.href}
                 className={cn(
                   "transition-colors",
-                  isHeader
-                    ? "hover:text-white"
-                    : "hover:text-(--text-link-hover)",
+                  "hover:text-(--text-link-hover)",
                 )}
               >
                 {crumb.label}
@@ -134,9 +132,7 @@ export function PatientBreadcrumb({
                 aria-current={crumb.isLast ? "page" : undefined}
                 className={
                   crumb.isLast
-                    ? isHeader
-                      ? "font-medium text-white"
-                      : "font-semibold text-(--text-heading)"
+                    ? "font-semibold text-(--text-heading)"
                     : undefined
                 }
               >

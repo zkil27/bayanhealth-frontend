@@ -19,9 +19,9 @@ export function SickLeave({ readOnly = false }: { readOnly?: boolean }) {
       title="Sick Leave Certification"
       description="Medical certificate for illness-related absence"
       styles={{
-        border: "border-red-200",
-        bg: "bg-red-50",
-        text: "text-red-600",
+        border: "border-(--border-subtle)",
+        bg: "bg-(--surface-accent-soft)",
+        text: "text-(--status-available-fg)",
       }}
     >
       <div className="space-y-4">
@@ -29,7 +29,7 @@ export function SickLeave({ readOnly = false }: { readOnly?: boolean }) {
           <FieldLabel className="flex items-center gap-2">
             <Calendar className="size-4 text-muted-foreground" />
             <span>Start Date</span>
-            <span className="text-xs text-red-500">*</span>
+            <span className="text-(--danger-fg)">*</span>
           </FieldLabel>
           <FieldContent>
             <Controller
@@ -71,7 +71,7 @@ export function SickLeave({ readOnly = false }: { readOnly?: boolean }) {
           <FieldLabel className="flex items-center gap-2">
             <Building2 className="size-4 text-muted-foreground" />
             <span>Company / School Name</span>
-            <span className="text-xs text-red-500">*</span>
+            <span className="text-(--danger-fg)">*</span>
           </FieldLabel>
           <FieldContent>
             <Controller
@@ -124,7 +124,7 @@ export function SickLeave({ readOnly = false }: { readOnly?: boolean }) {
             />
             <FieldLabel className="mb-0">
               I confirm that my condition prevents me from working/studying
-              <span className="text-xs text-red-500">*</span>
+              <span className="text-(--danger-fg)">*</span>
             </FieldLabel>
           </FieldContent>
         </Field>
