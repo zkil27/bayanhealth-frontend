@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Illustration } from "@/components/primitives/Illustration";
 import Link from "next/link";
@@ -29,7 +29,6 @@ import { patientPageClass } from "@/features/patient/components/PatientPage";
 import {
   Avatar,
   BrandLinkButton,
-  Card,
   Chip,
   IconBadge,
 } from "@/features/patient/components/redesign/primitives";
@@ -95,7 +94,7 @@ export function PatientChatList() {
         ) : conversations.length === 0 ? (
           <ChatListEmpty />
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card)">
             {conversations.map((entry) => (
               <ConversationRow key={entry.booking.bookingId} entry={entry} />
             ))}
@@ -116,9 +115,9 @@ function ConversationRow({ entry }: { entry: ConversationEntry }) {
     <li data-slot="patient-chat-conversation">
       <Link
         href={`/patient/chat/${encodeURIComponent(booking.bookingId)}`}
-        className="block rounded-(--radius-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        className="flex min-h-(--m-row-2line) items-center gap-4 px-4 py-3 m-press hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) dark:hover:bg-(--surface-raised)"
       >
-        <Card className="flex items-center gap-3 p-4 hover:border-(--border-strong)">
+        <>
           {doctor?.fullName ? (
             <Avatar>{initialsOf(doctor.fullName)}</Avatar>
           ) : (
@@ -127,7 +126,7 @@ function ConversationRow({ entry }: { entry: ConversationEntry }) {
             </IconBadge>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-bold text-(--text-heading)">
+            <p className="truncate m-label-md text-(--text-heading)">
               {doctorLabel}
             </p>
             {/*
@@ -137,11 +136,11 @@ function ConversationRow({ entry }: { entry: ConversationEntry }) {
               already holds to.
             */}
             {entry.lastMessage ? (
-              <p className="mt-0.5 truncate text-[14px] text-(--text-muted)">
+              <p className="mt-0.5 truncate m-body-sm text-(--text-muted)">
                 {entry.lastMessage.preview}
               </p>
             ) : (
-              <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-(--text-muted)">
+              <p className="mt-0.5 flex items-center gap-1.5 m-body-sm text-(--text-muted)">
                 <CalendarClock className="size-3.5 shrink-0" />
                 <span className="truncate">
                   {formatConsultationDateTime(booking.scheduledAt)}
@@ -163,8 +162,8 @@ function ConversationRow({ entry }: { entry: ConversationEntry }) {
               History
             </Chip>
           ) : null}
-          <ChevronRight className="size-[18px] shrink-0 text-(--text-subtle)" />
-        </Card>
+          <ChevronRight className="size-5 shrink-0 text-(--text-subtle)" aria-hidden />
+        </>
       </Link>
     </li>
   );
@@ -173,7 +172,7 @@ function ConversationRow({ entry }: { entry: ConversationEntry }) {
 function ChatListLoading() {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-2.5">
-      <span className="flex items-center gap-2 text-[14px] text-(--text-muted)">
+      <span className="flex items-center gap-2 m-body-sm text-(--text-muted)">
         <Spinner className="size-4" />
         Loading your conversations…
       </span>

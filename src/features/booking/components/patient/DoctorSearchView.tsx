@@ -5,6 +5,7 @@ import { useEffect, useMemo } from "react";
 
 
 import { AsyncView } from "@/components/async-view";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Empty,
   EmptyDescription,
@@ -75,6 +76,7 @@ export function DoctorSearchView({
     <AsyncView<SearchDoctor[]>
       fetcher={() => fetchDoctorSearch(idToken ?? "", { maxDoctors })}
       deps={[idToken, maxDoctors]}
+      loading={<DoctorListLoading />}
       empty={<DoctorSearchEmpty />}
     >
       {(doctors) =>
@@ -187,6 +189,30 @@ function FilteredDoctorList({
   }
 
   return <DoctorList doctors={visible} />;
+}
+
+/** Loading shape for the doctor list: three rows shaped like the real ones. */
+export function DoctorListLoading() {
+  return (
+    <div role="status" aria-label="Loading doctors" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex flex-col gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4">
+          <div className="flex items-center gap-3">
+            <Skeleton variant="shimmer" className="size-12 shrink-0 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton variant="shimmer" className="h-5 w-3/5" />
+              <Skeleton variant="shimmer" className="h-4 w-2/5" />
+            </div>
+          </div>
+          <Skeleton variant="shimmer" className="h-4 w-1/2" />
+          <div className="flex gap-1.5">
+            <Skeleton variant="shimmer" className="h-6 w-24" />
+            <Skeleton variant="shimmer" className="h-6 w-24" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function DoctorSearchEmpty() {

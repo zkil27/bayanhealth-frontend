@@ -50,7 +50,8 @@ const SEGMENTS: Record<string, { label: string; href?: string }> = {
 export function PatientBreadcrumb({
   variant = "default",
 }: {
-  variant?: "default" | "header";
+  /** `inline` sits above the Base large title: no padding of its own. */
+  variant?: "default" | "header" | "inline";
 } = {}) {
   const pathname = usePathname();
 
@@ -94,7 +95,9 @@ export function PatientBreadcrumb({
         "hidden w-full lg:block",
         isHeader
           ? "text-[12px] text-white/80"
-          : "px-4 pt-3 pb-2 text-[13px] text-(--text-muted)",
+          : variant === "inline"
+            ? "pb-1 m-body-sm text-(--text-muted)"
+            : "px-4 pt-3 pb-2 text-[13px] text-(--text-muted)",
       )}
     >
       <ol className="flex items-center gap-1">

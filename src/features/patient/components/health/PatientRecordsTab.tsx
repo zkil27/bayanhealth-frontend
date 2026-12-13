@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Illustration } from "@/components/primitives/Illustration";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -246,16 +246,16 @@ export function PatientRecordsTab({
 
   return (
     <div data-slot="patient-health-records" className="flex flex-col gap-4">
-      <div role="group" aria-label="Filter records" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter records" className="-mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {RECORD_FILTERS.map(({ id, label }) => (
           <button
             key={id}
             type="button"
             aria-pressed={filter === id}
             onClick={() => onFilterChange(id)}
-            className={`rounded-(--radius-pill) border px-3 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+            className={`min-h-12 shrink-0 snap-start rounded-(--radius-pill) border px-4 m-label-sm transition-all duration-(--dur-fast) active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
               filter === id
-                ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--status-available-fg)"
+                ? "border-(--action-primary) bg-(--surface-accent-soft) text-(--status-available-fg) animate-choice-pop"
                 : "border-(--border-default) bg-(--surface-card) text-(--text-heading) hover:bg-(--action-secondary-hover-surface)"
             }`}
           >
@@ -399,12 +399,12 @@ function ConsultationRow({
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="truncate text-[14px] font-bold text-(--text-heading) sm:text-[15px]">{doctorLabel}</p>
-                <Chip tone={chipTone} icon={StatusIcon ? <StatusIcon /> : undefined} className="inline-flex shrink-0 text-[11px] py-0 px-2 sm:hidden">
+                <p className="truncate m-label-md text-(--text-heading)">{doctorLabel}</p>
+                <Chip tone={chipTone} icon={StatusIcon ? <StatusIcon /> : undefined} className="inline-flex shrink-0 m-caption py-0 px-2 sm:hidden">
                   {status.label}
                 </Chip>
               </div>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-(--text-muted) sm:text-[14px]">
+              <p className="mt-0.5 flex items-center gap-1.5 m-body-sm text-(--text-muted)">
                 <CalendarClock className="size-3.5 shrink-0" />
                 <span className="truncate">
                   {formatServiceType(booking.serviceType)} · {formatConsultationDateTime(booking.scheduledAt)}
@@ -436,7 +436,7 @@ function ConsultationRow({
             id={panelId}
             role="region"
             aria-labelledby={buttonId}
-            className="flex flex-col gap-2.5 border-t border-(--border-subtle) bg-(--surface-sunken) p-4"
+            className="flex flex-col gap-2.5 border-t border-(--border-subtle) bg-(--surface-sunken) p-4 animate-in fade-in duration-(--dur-base) ease-(--ease-out)"
           >
             {node.entries.length > 0 ? (
               <ol className="flex flex-col gap-2">
@@ -445,7 +445,7 @@ function ConsultationRow({
                 ))}
               </ol>
             ) : (
-              <p className="text-[13px] text-(--text-muted)">No events recorded for this visit.</p>
+              <p className="m-body-sm text-(--text-muted)">No events recorded for this visit.</p>
             )}
 
             {canPreviewRecord ? (
@@ -504,7 +504,7 @@ function DrawerLinkButton({ onClick, children }: { onClick: () => void; children
     <button
       type="button"
       onClick={onClick}
-      className="rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-3 py-1.5 text-[12.5px] font-semibold text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+      className="inline-flex min-h-12 items-center rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-4 m-label-sm text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
       {children}
     </button>
@@ -540,16 +540,16 @@ function ChartEventRow({ entry, compact = false }: { entry: PatientChartEntry; c
       </IconBadge>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
+          <span className="m-caption font-bold text-(--text-subtle)">
             {meta.label}
           </span>
           {entry.status ? <Chip tone="neutral">{titleCase(entry.status)}</Chip> : null}
         </div>
-        <p className="text-[14px] font-bold text-(--text-heading)">{entry.title}</p>
+        <p className="m-label-md text-(--text-heading)">{entry.title}</p>
         {entry.summary ? (
-          <p className="text-[13px] leading-[1.4] text-(--text-muted)">{entry.summary}</p>
+          <p className="m-body-sm text-(--text-muted)">{entry.summary}</p>
         ) : null}
-        <p className="text-[12.5px] text-(--text-subtle)">
+        <p className="m-caption text-(--text-subtle)">
           <time dateTime={entry.occurredAt}>{formatOccurredAt(entry.occurredAt)}</time>
         </p>
       </div>

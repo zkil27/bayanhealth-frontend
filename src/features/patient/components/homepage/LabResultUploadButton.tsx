@@ -6,6 +6,7 @@ import { Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/useAuthStore";
+import { MedicalFileHandoffOverlay } from "@/components/primitives/MotionMoments";
 import {
   isLabResultContentType,
   uploadLabResult,
@@ -37,6 +38,10 @@ export function LabResultUploadButton({
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [handoff, setHandoff] = useState<{
+    mode: "sending" | "delivered";
+    fileName: string;
+  } | null>(null);
 
   const upload = useMutation({
     mutationFn: (file: File) => {
@@ -46,10 +51,12 @@ export function LabResultUploadButton({
       if (file.size > MAX_BYTES) {
         throw new Error("File must be 10 MB or smaller.");
       }
+      setHandoff({ mode: "sending", fileName: file.name });
       return uploadLabResult(idToken ?? "", order.labOrderId, file, file.type);
     },
-    onSuccess: () => {
+    onSuccess: (_data, file) => {
       setError(null);
+      setHandoff({ mode: "delivered", fileName: file.name });
       // The upload is a real POST with a real outcome — silently invalidating
       // the query and letting the step re-render on its own next paint is not
       // visible feedback. A brief, explicit confirmation is what tells the
@@ -60,6 +67,7 @@ export function LabResultUploadButton({
       void queryClient.invalidateQueries({ queryKey: ["patient-lab-orders"] });
     },
     onError: (e) => {
+      setHandoff(null);
       const message = e instanceof Error ? e.message : "Upload failed.";
       setError(message);
       toast.error(message);
@@ -98,6 +106,12 @@ export function LabResultUploadButton({
       {error ? (
         <p className="mt-1 text-[12px] text-(--danger-fg)">{error}</p>
       ) : null}
+      <MedicalFileHandoffOverlay
+        open={handoff !== null}
+        mode={handoff?.mode ?? "sending"}
+        fileName={handoff?.fileName}
+        onClose={() => setHandoff(null)}
+      />
     </div>
   );
 }

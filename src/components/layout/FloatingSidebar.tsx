@@ -9,6 +9,7 @@ import { LogOut, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { AppLogo } from "@/components/primitives/Logo/AppLogo";
+import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
 import { DOCTOR_NAV, PATIENT_NAV, isNavItemActive } from "@/components/layout/nav-items";
 import {
   AlertDialog,
@@ -54,13 +55,16 @@ export function SidebarContent() {
   return (
     <>
       {/* -------------------------------------------------- top: brand -- */}
-      <div className="flex px-1 pt-1">
-        <AppLogo
-          type="withText"
-          width={164}
-          height={33}
-        />
-        <span className="sr-only">BayanHealth</span>
+      <div className="flex flex-col gap-3 px-1 pt-0.5">
+        <FolkMosaicBand variant="trim" />
+        <div className="flex items-center">
+          <AppLogo
+            type="withText"
+            width={164}
+            height={33}
+          />
+          <span className="sr-only">BayanHealth</span>
+        </div>
       </div>
 
       {/* --------------------------------------- middle: nav (centred) -- */}
@@ -92,13 +96,13 @@ export function SidebarContent() {
               prefetch
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors",
+                "group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-all duration-(--dur-fast) ease-(--ease-out) active:scale-[0.98] motion-reduce:active:scale-100",
                 active
                   ? "bg-(--action-primary) font-semibold text-(--action-primary-text) shadow-sm"
                   : "text-(--text-muted) hover:bg-(--surface-accent-soft) hover:text-(--text-heading)",
               )}
             >
-              <Icon className="size-5 shrink-0" />
+              <Icon className="size-5 shrink-0 transition-transform duration-(--dur-fast) group-hover:scale-105 motion-reduce:group-hover:scale-100" />
               <span>{item.title}</span>
             </Link>
           );

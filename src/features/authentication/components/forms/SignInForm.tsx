@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -283,7 +283,7 @@ export function SignInForm() {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-1 flex size-10 items-center justify-center rounded-xl text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            className="absolute right-0 flex size-12 items-center justify-center rounded-xl text-(--text-subtle) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? (

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BookingWrapper } from "@/features/booking/components/BookingWrapper";
 import { OnDemandBooking } from "@/features/booking/components/patient/OnDemandBooking";
+import { BookingFormLoading } from "@/features/booking/components/BookingFormLoading";
 
 interface PageProps {
   searchParams?: Promise<{ serviceRequested?: string; mode?: string }>;
@@ -26,7 +27,7 @@ export default async function PatientBookingRoute({ searchParams }: PageProps) {
   const serviceRequested = params?.serviceRequested;
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<BookingFormLoading />}>
       <BookingWrapper>
         <OnDemandBooking defaultServiceType={serviceRequested} />
       </BookingWrapper>

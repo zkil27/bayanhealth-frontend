@@ -12,6 +12,8 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SuccessMark } from "@/components/ui/success-mark";
+import { MedicalFileHandoffScene } from "@/components/primitives/MotionMoments";
+import { SponsoredPartnerCard } from "@/features/patient/components/partner";
 
 import { buildRebookingUrl } from "../../lib/rebookingUrl";
 import { Booking } from "../../types/booking.types";
@@ -173,6 +175,14 @@ export function CompletedStep({ booking }: { booking: Booking }) {
         doctor is writing up their findings.
       </p>
 
+      <div className="mt-3.5">
+        <MedicalFileHandoffScene
+          mode="delivered"
+          compact
+          title="Care kit & prescriptions appear below once released"
+        />
+      </div>
+
       <p className="mt-3 flex items-start gap-2.5 text-[15px] leading-relaxed text-(--text-muted)">
         <FileText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-(--teal-800)" />
         <span>
@@ -193,6 +203,8 @@ export function CompletedStep({ booking }: { booking: Booking }) {
       </div>
 
       <EmergencyNote className="mt-4" />
+
+      <SponsoredPartnerCard slot="post-consult" className="mt-4" />
     </div>
   );
 }

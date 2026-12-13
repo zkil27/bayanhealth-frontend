@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Check, ChevronDown, Search, Cake, Smile, Stethoscope, Calendar as CalendarIcon } from "lucide-react";
@@ -60,7 +60,7 @@ export function PronounBottomPicker({
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
+          "flex h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
           "focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--focus-ring)/30 outline-none",
           disabled && "opacity-50 cursor-not-allowed",
         )}
@@ -163,7 +163,7 @@ export function SpecializationBottomPicker({
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
+          "flex h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
           "focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--focus-ring)/30 outline-none",
           hasError && "border-destructive focus-visible:ring-destructive/30",
           disabled && "opacity-50 cursor-not-allowed",
@@ -198,7 +198,7 @@ export function SpecializationBottomPicker({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search specialization..."
-              className="h-11 w-full rounded-xl border border-(--border-default) bg-(--surface-card) pl-10 pr-4 text-[16px] text-foreground outline-none focus:border-(--action-primary) focus:ring-1 focus:ring-(--action-primary)"
+              className="h-12 w-full rounded-xl border border-(--border-default) bg-(--surface-card) pl-10 pr-4 text-base text-foreground outline-none focus:border-(--action-primary) focus:ring-1 focus:ring-(--action-primary)"
             />
           </div>
 
@@ -217,7 +217,7 @@ export function SpecializationBottomPicker({
                     type="button"
                     onClick={() => handleSelect(spec)}
                     className={cn(
-                      "flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors cursor-pointer select-none",
+                      "flex min-h-12 w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-base font-medium transition-colors cursor-pointer select-none",
                       isSelected
                         ? "bg-(--teal-100) ring-1 ring-(--action-primary) text-(--teal-800) font-semibold"
                         : "text-foreground hover:bg-(--action-secondary-hover-surface)",
@@ -388,7 +388,7 @@ export function DateOfBirthBottomPicker({
         disabled={disabled}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3.5 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
+          "flex h-12 w-full items-center justify-between rounded-xl border border-(--border-default) bg-(--surface-card) px-3.5 text-left transition-colors cursor-pointer select-none active:scale-[0.99]",
           "focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--focus-ring)/30 outline-none",
           hasError && "border-destructive focus-visible:ring-destructive/30",
           disabled && "opacity-50 cursor-not-allowed",
@@ -452,7 +452,7 @@ export function DateOfBirthBottomPicker({
                       data-value={m.num}
                       onClick={() => setMonth(m.num)}
                       className={cn(
-                        "w-full h-9 rounded-lg text-xs font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
+                        "w-full h-12 rounded-lg text-sm font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
                         isSelected
                           ? "bg-primary text-primary-foreground shadow-xs font-bold ring-1 ring-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80",
@@ -483,7 +483,7 @@ export function DateOfBirthBottomPicker({
                       data-value={d}
                       onClick={() => setDay(d)}
                       className={cn(
-                        "w-full h-9 rounded-lg text-xs font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
+                        "w-full h-12 rounded-lg text-sm font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
                         isSelected
                           ? "bg-primary text-primary-foreground shadow-xs font-bold ring-1 ring-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80",
@@ -514,7 +514,7 @@ export function DateOfBirthBottomPicker({
                       data-value={y}
                       onClick={() => setYear(y)}
                       className={cn(
-                        "w-full h-9 rounded-lg text-xs font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
+                        "w-full h-12 rounded-lg text-sm font-semibold transition-all flex items-center justify-center cursor-pointer select-none active:scale-[0.97]",
                         isSelected
                           ? "bg-primary text-primary-foreground shadow-xs font-bold ring-1 ring-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted/80",

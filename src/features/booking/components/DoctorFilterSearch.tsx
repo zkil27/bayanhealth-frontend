@@ -63,13 +63,13 @@ export function DoctorFilterSearch({
   } = filter;
 
   return (
-    <div className="flex items-center gap-1 px-4">
+    <div className="flex items-center gap-2">
       <Field orientation="horizontal" className="flex-1">
         <Input
           type="search"
           aria-label="Search doctors by name"
           placeholder="Search doctors by name..."
-          className="min-h-11 rounded-(--radius-pill) border-(--border-default) bg-(--surface-card) text-[14px] text-(--text-body) placeholder:text-(--text-subtle)"
+          className="h-12 rounded-(--radius-pill) border-(--border-default) bg-(--surface-card) px-4 m-body-md text-(--text-body) placeholder:text-(--text-subtle) md:text-base"
           value={doctorName}
           onChange={(event) => setDoctorName(event.target.value)}
         />
@@ -79,7 +79,7 @@ export function DoctorFilterSearch({
       <Drawer>
         <DrawerTrigger
           render={
-            <AppButton variant="business" className="gap-2">
+            <AppButton variant="business" className="h-12 gap-2 rounded-(--radius-pill) px-5 text-base">
               <Filter className="size-4" />
               Filter
               {activeFilterCount > 0 && (

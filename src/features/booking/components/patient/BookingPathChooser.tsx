@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Illustration } from "@/components/primitives/Illustration";
 import { useMemo } from "react";
@@ -93,12 +93,12 @@ export function BookingPathChooser() {
     >
       <PatientPageHeader title="Book a consultation" />
 
-      <div className={patientPageClass("wide", "gap-3 sm:gap-5 pt-3 sm:pt-4 pb-6 sm:pb-12")}>
+      <div className={patientPageClass("wide", "gap-4 sm:gap-5 pt-1 sm:pt-2")}>
         {/* Educational comparison strip from Figma O12 */}
-        <div className="flex items-center gap-2 rounded-(--radius-md) border border-(--status-available-fg)/20 bg-(--surface-accent-soft) p-3 text-[15px] leading-snug text-(--status-available-fg)">
+        <div className="flex items-center gap-2.5 rounded-(--m-radius-md) bg-(--surface-accent-soft) px-3 py-2.5 m-body-md text-(--status-available-fg) dark:bg-(--folk-teal-bg)">
           <Zap className="size-4 shrink-0" aria-hidden />
           <span>
-            <strong>Same quality of doctor either way.</strong> The only difference is speed.
+            <strong className="font-semibold">Same quality of doctor either way.</strong> The only difference is speed.
           </span>
         </div>
 
@@ -138,20 +138,20 @@ export function BookingPathChooser() {
 
         {/* Clinical context and trust — Mobile Accordion vs Desktop 3-column cockpit.
             Eliminates ~300px of mobile scroll bloat while maintaining instant accessibility. */}
-        <div className="md:hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-3 sm:p-4 shadow-(--shadow-card)">
+        <div className="md:hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) px-4">
           <Accordion defaultValue={["included"]} className="flex w-full flex-col">
-            <AccordionItem value="included" className="border-b border-(--border-subtle) py-0.5">
-              <AccordionTrigger className="items-center py-2.5 text-[14px] font-bold text-(--text-heading) hover:no-underline [&_svg]:text-(--status-available-fg)">
+            <AccordionItem value="included" className="border-b border-(--border-subtle)">
+              <AccordionTrigger className="min-h-(--m-row) items-center py-3 m-label-md text-(--text-heading) hover:no-underline [&_svg]:text-(--status-available-fg)">
                 <span className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 shrink-0 text-(--status-available-fg)" />
                   Basic package inclusions
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="pb-2.5 pt-0.5 text-[15px] text-(--text-muted)">
+              <AccordionContent className="pt-0 pb-4 m-body-md text-(--text-muted)">
                 <ul className="flex flex-col gap-1.5 pl-6">
                   {INCLUDED_POINTS.map((point) => (
                     <li key={point} className="flex items-start gap-2">
-                      <CircleCheck className="mt-0.5 size-3 shrink-0 text-(--status-available-fg)" />
+                      <CircleCheck className="mt-1 size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
                       <span>{point}</span>
                     </li>
                   ))}
@@ -159,18 +159,18 @@ export function BookingPathChooser() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="scope" className="border-none py-0.5">
-              <AccordionTrigger className="items-center py-2.5 text-[14px] font-bold text-(--text-heading) hover:no-underline [&_svg]:text-(--status-available-fg)">
+            <AccordionItem value="scope" className="border-none">
+              <AccordionTrigger className="min-h-(--m-row) items-center py-3 m-label-md text-(--text-heading) hover:no-underline [&_svg]:text-(--status-available-fg)">
                 <span className="flex items-center gap-2">
                   <ShieldAlert className="size-4 shrink-0 text-(--status-available-fg)" />
                   Triage & clinical scope
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="pb-2.5 pt-0.5 text-[15px] text-(--text-muted)">
+              <AccordionContent className="pt-0 pb-4 m-body-md text-(--text-muted)">
                 <ul className="flex flex-col gap-1.5 pl-6">
                   {SCOPE_POINTS.map((point) => (
                     <li key={point} className="flex items-start gap-2">
-                      <CircleCheck className="mt-0.5 size-3 shrink-0 text-(--status-available-fg)" />
+                      <CircleCheck className="mt-1 size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
                       <span>{point}</span>
                     </li>
                   ))}
@@ -196,7 +196,7 @@ export function BookingPathChooser() {
 
         <div
           data-slot="emergency-note"
-          className="flex flex-col gap-2 rounded-(--radius-md) border border-(--danger-border) bg-(--danger-bg) p-3 text-sm text-(--danger-fg) sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-(--m-radius-md) bg-(--danger-bg) p-3 m-body-sm text-(--danger-fg) sm:flex-row sm:items-center sm:justify-between"
         >
           <span className="flex items-start gap-2">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -204,9 +204,9 @@ export function BookingPathChooser() {
           </span>
           <a
             href="tel:911"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius-pill) border border-(--danger-border) bg-(--surface-card) px-3.5 py-2 text-[13px] font-bold text-(--danger-fg) transition-colors hover:bg-(--danger-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) min-h-12"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-(--radius-pill) bg-(--surface-card) px-5 m-label-sm text-(--danger-fg) m-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) dark:bg-(--surface-raised)"
           >
-            <Phone className="size-3.5" aria-hidden />
+            <Phone className="size-4" aria-hidden />
             Call 911
           </a>
         </div>
@@ -225,8 +225,8 @@ function ContextCard({
   points: string[];
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)">
-      <p className="flex items-center gap-2 text-[14px] font-bold text-(--text-heading) [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-(--status-available-fg)">
+    <div className="flex flex-col gap-2 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4">
+      <p className="flex items-center gap-2 m-label-md text-(--text-heading) [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-(--status-available-fg)">
         {icon}
         {title}
       </p>
@@ -234,9 +234,9 @@ function ContextCard({
         {points.map((point) => (
           <li
             key={point}
-            className="flex items-start gap-2 text-[15px] leading-snug text-(--text-muted)"
+            className="flex items-start gap-2 m-body-md text-(--text-muted)"
           >
-            <CircleCheck className="mt-0.5 size-3 shrink-0 text-(--status-available-fg)" />
+            <CircleCheck className="mt-1 size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
             {point}
           </li>
         ))}
@@ -270,20 +270,20 @@ function PathCard({
     <Link
       href={href}
       className={cn(
-        "group relative flex flex-col justify-between rounded-(--radius-card) border bg-(--surface-card) p-3.5 sm:p-4 md:p-5 shadow-(--shadow-card) transition-all",
+        "group relative flex flex-col justify-between rounded-(--m-radius-lg) border p-4 md:p-5 transition-[border-color,scale] duration-(--m-dur-press) active:scale-[0.99] motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
         emphasis
           ? "border-(--action-primary) hover:bg-(--surface-accent-soft)/50"
           : "border-(--border-subtle) hover:border-(--border-strong)",
       )}
     >
-      <div className="flex flex-col gap-2.5 md:gap-3">
+      <div className="flex flex-col gap-3">
         {/* Header row: Left has icon + eyebrow + badge (mobile) + title, Right has compact mobile illustration thumbnail */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
             <span
               className={cn(
-                "flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-(--radius-md) [&_svg]:size-5 sm:[&_svg]:size-[22px]",
+                "flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) [&_svg]:size-5",
                 emphasis
                   ? "bg-(--action-primary) text-(--action-primary-text)"
                   : "bg-(--surface-accent-soft) text-(--status-available-fg)",
@@ -292,37 +292,37 @@ function PathCard({
               {icon}
             </span>
             <div className="min-w-0 flex-1 self-center">
-              <p className="font-display text-[18px] sm:text-[20px] leading-tight font-bold text-(--text-heading)">
+              <p className="m-heading-sm text-(--text-heading)">
                 {title}
               </p>
             </div>
           </div>
 
           {/* Compact illustration thumbnail on mobile (prevents 160px vertical bloat on phones) */}
-          <div className="flex md:hidden size-14 shrink-0 items-center justify-center rounded-(--radius-md) bg-(--surface-warm-soft) p-1">
+          <div className="flex md:hidden size-14 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--surface-warm-soft) p-1 dark:bg-(--surface-raised)">
             <Illustration name={illustration} size="xs" />
           </div>
         </div>
 
         {/* Desktop illustration plate: spacious presentation for desktop clinical density */}
-        <div className="hidden md:flex justify-center rounded-(--radius-md) bg-(--surface-warm-soft) py-3">
+        <div className="hidden md:flex justify-center rounded-(--m-radius-md) bg-(--surface-warm-soft) py-3 dark:bg-(--surface-raised)">
           <Illustration name={illustration} size="md" />
         </div>
 
-        <p className="text-[15px] leading-normal text-(--text-body)">
+        <p className="m-body-md text-(--text-body)">
           {blurb}
         </p>
 
-        <ul className="flex flex-col gap-1 sm:gap-1.5">
+        <ul className="flex flex-col gap-1.5">
           {points.map((point) => (
             <li
               key={point}
-              className="flex items-start gap-1.5 sm:gap-2 text-[15px] leading-snug text-(--text-muted)"
+              className="flex items-start gap-2 m-body-sm text-(--text-muted)"
             >
               {loading && point.endsWith("…") ? (
-                <Spinner className="mt-0.5 size-3 sm:size-3.5 shrink-0" />
+                <Spinner className="mt-0.5 size-4 shrink-0" />
               ) : (
-                <CircleCheck className="mt-0.5 size-3 sm:size-3.5 shrink-0 text-(--status-available-fg)" />
+                <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
               )}
               <span>{point}</span>
             </li>
@@ -332,7 +332,7 @@ function PathCard({
 
       <span
         className={cn(
-          "mt-3 sm:mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 text-[14.5px] sm:text-[15px] font-bold transition-colors",
+          "mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 m-label-md font-bold transition-colors",
           emphasis
             ? "bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) group-hover:bg-(--action-primary-hover)"
             : "border border-(--action-primary) text-(--status-available-fg) group-hover:bg-(--surface-accent-soft)",
@@ -362,20 +362,20 @@ export function OtherPathNote({
   return (
     <Link
       href={href}
-      className="mx-4 flex items-center gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-3.5 shadow-(--shadow-card) transition-colors hover:border-(--action-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) md:mx-2"
+      className="flex min-h-(--m-row-2line) items-center gap-4 rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) px-4 py-3 m-press hover:border-(--border-strong) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-md) bg-(--surface-accent-soft) text-(--status-available-fg)">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--folk-teal-bg) text-(--folk-teal-fg)">
         <Stethoscope className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-(--text-heading)">
+        <span className="block m-label-md text-(--text-heading)">
           {label}
         </span>
-        <span className="block text-[13.5px] text-(--text-muted)">
+        <span className="block m-body-sm text-(--text-muted)">
           {detail}
         </span>
       </span>
-      <ArrowRight className="hidden size-4 shrink-0 text-(--text-subtle) sm:block" />
+      <ArrowRight className="size-5 shrink-0 text-(--text-subtle)" aria-hidden />
     </Link>
   );
 }

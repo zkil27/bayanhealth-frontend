@@ -1,0 +1,31 @@
+<svg width="320" height="280" viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration">
+<g id="teal-conversation">
+<path id="Vector" d="M73 55H187C207.667 55 218 65.3333 218 86V144C218 164.667 207.667 175 187 175H99L62 204L67 175C49 173 40 162.667 40 144V88C40 66 51 55 73 55Z" fill="#18A58C"/>
+<g id="Clip path group">
+<mask id="mask0_0_1" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="40" y="55" width="178" height="149">
+<g id="teal-bubble-clip">
+<path id="Vector_2" d="M73 55H187C207.667 55 218 65.3333 218 86V144C218 164.667 207.667 175 187 175H99L62 204L67 175C49 173 40 162.667 40 144V88C40 66 51 55 73 55Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask0_0_1)">
+<g id="cream-wave-stripes">
+<path id="Vector_3" d="M32 108C50 92 66 92 84 108C102 124 118 124 136 108C154 92 170 92 188 108C206 124 222 124 240 108" stroke-width="7" stroke="#F9F4DD"/>
+<path id="Vector_4" d="M32 128C50 112 66 112 84 128C102 144 118 144 136 128C154 112 170 112 188 128C206 144 222 144 240 128" stroke-width="7" stroke="#F9F4DD"/>
+<path id="Vector_5" d="M32 148C50 132 66 132 84 148C102 164 118 164 136 148C154 132 170 132 188 148C206 164 222 164 240 148" stroke-width="7" stroke="#F9F4DD"/>
+</g>
+</g>
+</g>
+</g>
+<g id="coral-conversation">
+<path id="Vector_6" d="M157 119H248C269.333 119 280 129.667 280 151V186C280 206.667 269.667 217 249 217L252 242L219 217H157C136.333 217 126 206.667 126 186V150C126 129.333 136.333 119 157 119Z" fill="#E87A48"/>
+<path id="Vector_7" d="M241 168C249.284 168 256 161.284 256 153C256 144.716 249.284 138 241 138C232.716 138 226 144.716 226 153C226 161.284 232.716 168 241 168Z" fill="#E6B332"/>
+</g>
+<g id="lagoon-sparkles">
+<path id="Vector_8" d="M245 65L252 76L245 87L238 76L245 65Z" fill="#2186B5"/>
+<path id="Vector_9" d="M279 94L284 101L279 108L274 101L279 94Z" fill="#2186B5"/>
+<path id="Vector_10" d="M93 220L100 230L93 240L86 230L93 220Z" fill="#2186B5"/>
+<path id="Vector_11" d="M28 176L33 183L28 190L23 183L28 176Z" fill="#2186B5"/>
+</g>
+</g>
+</svg>

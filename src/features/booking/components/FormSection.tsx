@@ -14,7 +14,7 @@ export function FormSection({ icon, title, className }: FormSectionProps) {
       <FieldSeparator>
         <div
           className={cn(
-            "flex items-center gap-1 font-bold text-primary",
+            "flex max-w-[85%] items-center gap-1.5 text-balance text-center font-bold text-primary [&>svg]:shrink-0",
             className,
           )}
         >

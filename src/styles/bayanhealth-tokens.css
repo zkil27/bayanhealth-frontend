@@ -53,7 +53,30 @@
   --gold-700: #c8971c;
   --gold-600: #e6b332;   /* Soon badges, highlights — never a primary CTA */
   --gold-400: #f0cd73;
+  --gold-200: #fae6a8;
   --gold-100: #fdf4dc;
+
+  /* Filipino folk-geometric secondary accents (balanced editorial warmth;
+     strictly separated from clinical --red-600 emergency and --violet-* AI). */
+  --coral-700: #a8421b;
+  --coral-600: #d96236;
+  --coral-500: #e87a48;
+  --coral-300: #f3ae8d;
+  --coral-200: #fbd9c8;
+  --coral-100: #fef2ec;
+
+  --lagoon-700: #14638c;
+  --lagoon-600: #1a76a3;
+  --lagoon-500: #2186b5;
+  --lagoon-300: #72bce0;
+  --lagoon-200: #c5e6f5;
+  --lagoon-100: #eaf6fc;
+
+  --berry-700: #8f1d54;
+  --berry-500: #b83272;
+  --berry-300: #de85b0;
+  --berry-200: #f3c8dc;
+  --berry-100: #fcf0f6;
 
   /* Amber — "needs your attention", and nothing else. A burnt amber kept well
      away from Gold ("Soon") and Red (emergency / blocked), so a document waiting
@@ -251,6 +274,40 @@
   --highlight: var(--gold-600);
   --highlight-soft: var(--gold-100);
 
+  /* Filipino folk-geometric semantic surfaces (service tiles, pattern stamps,
+     milestone choreography). Light mode keeps high AA contrast on crisp tints. */
+  --folk-coral-bg: var(--coral-100);
+  --folk-coral-fg: var(--coral-700);
+  --folk-coral-border: var(--coral-200);
+  --folk-coral-accent: var(--coral-500);
+
+  --folk-sun-bg: var(--gold-100);
+  --folk-sun-fg: #855e07;
+  --folk-sun-border: var(--gold-200);
+  --folk-sun-accent: var(--gold-600);
+  /* Always-dark ink for text/icons placed on bright Sun Gold fills in both themes. */
+  --folk-on-sun: #032a44;
+
+  --folk-lagoon-bg: var(--lagoon-100);
+  --folk-lagoon-fg: var(--lagoon-700);
+  --folk-lagoon-border: var(--lagoon-200);
+  --folk-lagoon-accent: var(--lagoon-500);
+
+  --folk-berry-bg: var(--berry-100);
+  --folk-berry-fg: var(--berry-700);
+  --folk-berry-border: var(--berry-200);
+  --folk-berry-accent: var(--berry-500);
+
+  --folk-teal-bg: var(--teal-100);
+  --folk-teal-fg: var(--teal-800);
+  --folk-teal-border: var(--teal-200);
+  --folk-teal-accent: var(--teal-700);
+
+  --folk-navy-bg: var(--navy-100);
+  --folk-navy-fg: var(--navy-700);
+  --folk-navy-border: var(--navy-200);
+  --folk-navy-accent: var(--navy-700);
+
   /* Brand gradient — deep blue through blue-green, left to right. Reused across
      marketing surfaces: headline accents, banners, bars. Adjust the stops here
      and everything that references --gradient-brand follows. */
@@ -397,6 +454,39 @@
   --highlight: var(--gold-400);
   --highlight-soft: #33290d;
 
+  /* Dark-mode folk-geometric semantic surfaces — deep jewel-tinted wells with
+     luminous readable foregrounds, zero neon halos. */
+  --folk-coral-bg: #2e1a12;
+  --folk-coral-fg: #f4a47e;
+  --folk-coral-border: #5a3122;
+  --folk-coral-accent: #e87a48;
+
+  --folk-sun-bg: #2e250e;
+  --folk-sun-fg: #f2cf72;
+  --folk-sun-border: #59471b;
+  --folk-sun-accent: #e6b332;
+  --folk-on-sun: #032a44;
+
+  --folk-lagoon-bg: #102536;
+  --folk-lagoon-fg: #7cc5e8;
+  --folk-lagoon-border: #204866;
+  --folk-lagoon-accent: #3899c7;
+
+  --folk-berry-bg: #2b1320;
+  --folk-berry-fg: #eb93be;
+  --folk-berry-border: #54263f;
+  --folk-berry-accent: #c94885;
+
+  --folk-teal-bg: #102a24;
+  --folk-teal-fg: #5ec7b3;
+  --folk-teal-border: #1d4d42;
+  --folk-teal-accent: #22b399;
+
+  --folk-navy-bg: #12283a;
+  --folk-navy-fg: #9cc6e0;
+  --folk-navy-border: #234763;
+  --folk-navy-accent: #3a85b3;
+
   /* Widget accents — the same three families, sunk to card-depth fills so the
      tint reads without glowing against the dark page. */
   --widget-profile-bg: #102a24;
@@ -494,7 +584,11 @@
   --text-h4: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
   --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
   --text-body-lg: 1.125rem;   /* 18 */
-  --text-body: 1rem;          /* 16 — mobile body minimum */
+  /* Was `--text-body`, which shares its name with the body-text COLOR token
+     above. Both sit on :root, so this later 1rem won and every
+     `color: var(--text-body)` in light mode resolved to an invalid colour and
+     fell back to the inherited one. Renamed; nothing read it as a size. */
+  --fs-body: 1rem;            /* 16 — mobile body minimum */
   --text-body-sm: 0.9375rem;  /* 15 */
   --text-caption: 0.8125rem;  /* 13 */
   --text-overline: 0.75rem;   /* 12 */
@@ -569,11 +663,13 @@
   /* Motion — calm, no bounces */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-calm: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast: 120ms;    /* press feedback */
   --dur-select: 160ms;  /* selection: check draw, radio dot */
   --dur-base: 200ms;
   --dur-slow: 320ms;
+  --stagger-step: 40ms;
 }
 
 :root.dark,
@@ -585,4 +681,69 @@
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4);
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ============================================================
+   BayanHealth — Patient mobile layer (Base-structured)
+   Structure follows Uber's Base design system (4px sizing grid, a fixed
+   type ramp, elevation only on floating layers, a darkening press overlay,
+   decelerate-in / accelerate-out motion). The skin stays BayanHealth:
+   Navy, Teal, Cream and the existing surface tokens.
+
+   Every name here is NEW and prefixed `--m-`. None of them is a Tailwind
+   theme name, so nothing below can restyle `rounded-*` / `shadow-*` in the
+   doctor portal. `src/styles/mobile-tokens.test.ts` guards both facts.
+   Type ramp utilities (`m-heading-*`, `m-label-*`, `m-body-*`) live in
+   globals.css as `@utility` blocks.
+   ============================================================ */
+:root {
+  /* Shape. Primary CTAs, chips and the nav stay on --radius-pill. */
+  --m-radius-sm: 8px;      /* tags, artwork plates */
+  --m-radius-md: 12px;     /* inputs, list groups, secondary buttons */
+  --m-radius-lg: 16px;     /* cards, tiles, floating docks */
+  --m-radius-sheet: 24px;  /* top corners of bottom sheets */
+
+  /* Elevation — only floating layers carry a shadow (Base "lighting").
+     Navy-tinted so they sit in the brand, never grey smudges. */
+  --m-elev-float: 0 2px 8px rgba(7, 73, 114, 0.10), 0 1px 2px rgba(7, 73, 114, 0.06);
+  --m-elev-above: 0 -4px 16px rgba(7, 73, 114, 0.10);
+  --m-elev-sheet: 0 -16px 48px rgba(7, 73, 114, 0.16);
+  /* Pressed rows and tiles: Base's inset darkening overlay. */
+  --m-press: inset 0 0 0 1000px rgba(7, 73, 114, 0.06);
+  --m-scrim: rgba(3, 42, 68, 0.48);
+
+  /* Sizing (Base scale1200 / scale1400 / scale1600). */
+  --m-target: 48px;
+  --m-target-lg: 56px;
+  --m-row: 56px;
+  --m-row-2line: 72px;
+  --m-topbar: 56px;
+  --m-nav: 64px;
+  --m-gutter: 16px;
+
+  /* Motion (Base easeDecelerate / easeAccelerate / easeInOutCurve). */
+  --m-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-exit: cubic-bezier(0.64, 0, 0.78, 0);
+  --m-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  --m-dur-press: 100ms;
+  --m-dur-quick: 200ms;
+  --m-dur-sheet: 300ms;
+  --m-dur-enter: 400ms;
+
+  /* Shimmer skeleton: a sunken bone with a soft travelling highlight. */
+  --m-skeleton-bone: var(--ink-100);
+  --m-skeleton-sheen: rgba(255, 255, 255, 0.65);
+}
+
+:root.dark,
+.dark,
+[data-theme="dark"] {
+  --m-elev-float: 0 2px 8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --m-elev-above: 0 -4px 16px rgba(0, 0, 0, 0.45);
+  --m-elev-sheet: 0 -16px 48px rgba(0, 0, 0, 0.6);
+  --m-press: inset 0 0 0 1000px rgba(255, 255, 255, 0.06);
+  --m-scrim: rgba(0, 0, 0, 0.6);
+  --m-skeleton-bone: rgba(255, 255, 255, 0.07);
+  --m-skeleton-sheen: rgba(255, 255, 255, 0.08);
 }

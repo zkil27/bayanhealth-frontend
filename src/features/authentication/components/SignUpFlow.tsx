@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { FormProvider } from "react-hook-form";
@@ -90,39 +90,40 @@ export function SignUpFlow() {
     <FormProvider {...methods}>
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="flex flex-1 flex-col justify-between min-h-0 h-full w-full"
+        className="flex w-full flex-1 flex-col justify-between"
       >
         {/* Step Progress & Header */}
         <div className="shrink-0 flex flex-col gap-1.5 pt-0.5 pb-1">
           <SignupProgress step={step} role={role} />
 
           <div className="text-center pt-1 pb-0.5">
-            <h2 className="text-xl sm:text-2xl font-bold text-(--text-heading) leading-tight tracking-tight">
+            <h2 className="m-heading-md text-(--text-heading)">
               {stepTitle}
             </h2>
             {stepDescription && (
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground leading-normal">
+              <p className="mt-1 m-body-sm text-(--text-muted)">
                 {stepDescription}
               </p>
             )}
           </div>
 
           {submissionError && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
+            <p role="alert" className="rounded-(--m-radius-md) border border-(--danger-border)/40 bg-(--danger-bg) px-3 py-2 m-body-sm text-(--danger-fg)">
               {submissionError}
             </p>
           )}
         </div>
 
-        {/* Content Area: Centered, flexible, strictly non-scrollable */}
-        <div className="flex-1 flex flex-col justify-center min-h-0 overflow-hidden px-0.5 py-1">
+        {/* Content grows with the step; the page scrolls instead of clipping it. */}
+        <div className="flex flex-1 flex-col justify-center px-0.5 py-2">
           <AnimatedSwitcher direction={direction} key={step}>
             <div className="w-full my-auto">{renderStep()}</div>
           </AnimatedSwitcher>
         </div>
 
         {/* Ergonomic Thumb Zone Action Bar & Sign-In Link */}
-        <div className="shrink-0 pt-3 sm:pt-3.5 border-t border-(--border-subtle) mt-auto">
+        {/* Base button dock: sticky to the bottom of the screen while the step scrolls. */}
+        <div className="sticky bottom-0 z-10 -mx-5 mt-auto shrink-0 bg-(--surface-card) px-5 pt-3 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] shadow-(--m-elev-above) sm:static sm:mx-0 sm:px-0 sm:pb-0 sm:shadow-none sm:border-t sm:border-(--border-subtle) dark:border-t dark:border-(--border-subtle)">
           <div
             className={cn(
               "flex items-center gap-3 w-full",
@@ -138,7 +139,7 @@ export function SignUpFlow() {
                   variant: "ghost",
                   size: "sm",
                   className:
-                    "h-12 px-5 text-sm font-semibold select-none active:scale-[0.98] border border-(--border-subtle)",
+                    "h-(--m-target-lg) px-5 text-base font-semibold select-none active:scale-[0.98] border border-(--border-subtle)",
                 })}
               >
                 <ArrowLeft className="mr-1.5 size-4" />
@@ -153,7 +154,7 @@ export function SignUpFlow() {
               className={brandButtonClass({
                 size: "sm",
                 className: cn(
-                  "h-12 text-sm font-bold select-none active:scale-[0.98] shadow-sm",
+                  "h-(--m-target-lg) text-base font-bold select-none active:scale-[0.98] shadow-sm",
                   isFirstStep ? "w-full" : "flex-1 sm:flex-initial px-8",
                 ),
               })}

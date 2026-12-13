@@ -22,6 +22,7 @@ import {
 import { groupByMonth, occurredAtMs } from "@/features/patient/lib/health/recordsModel";
 import { HealthDrawer } from "./HealthDrawer";
 import { PrescriptionDrawerContent } from "./HealthDrawerContent";
+import { SponsoredPartnerCard } from "@/features/patient/components/partner";
 import { LoadError, LoadingRows, NoMatches } from "./healthStates";
 
 /**
@@ -105,6 +106,8 @@ export function PatientMedicinesTab({ query }: { query: string }) {
           ))}
         </div>
       ))}
+
+      <SponsoredPartnerCard slot="post-consult" className="mt-2" />
 
       <HealthDrawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Your prescription">
         {drawerConsultationId ? (

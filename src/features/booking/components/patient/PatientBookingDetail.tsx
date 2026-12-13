@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 import Link from "next/link";
@@ -585,9 +585,9 @@ export function BookingContextBar({ bookingId, context }: { bookingId: string; c
   return (
     <header
       data-slot="booking-context-bar"
-      className="flex w-full shrink-0 items-center justify-between gap-2.5 border-b border-(--border-subtle) py-1 sm:py-2"
+      className="sticky top-0 z-30 flex min-h-(--m-topbar) w-full shrink-0 items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--surface-page) py-1 pt-[max(0.25rem,env(safe-area-inset-top,0px))] sm:py-2"
     >
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-1">
         {/*
           Back returns to the page the patient came from (pilot feedback),
           falling back to Health when this page was opened directly. Intake
@@ -601,22 +601,22 @@ export function BookingContextBar({ bookingId, context }: { bookingId: string; c
             router.back();
           }}
           aria-label="Back"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) text-(--text-muted) shadow-sm transition-colors hover:bg-(--surface-canvas) hover:text-(--text-heading) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className="-ml-3 flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press hover:bg-(--surface-warm) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
-          <ArrowLeft aria-hidden className="size-4" />
+          <ArrowLeft aria-hidden className="size-6" />
         </Link>
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-base sm:text-lg font-bold text-(--text-heading)">{title}</h1>
+            <h1 className="truncate m-label-lg text-(--text-heading)">{title}</h1>
             {intake ? (
-              <span className="shrink-0 rounded-md bg-(--surface-accent-soft) px-2 py-0.5 text-[13px] font-semibold text-(--status-available-fg)">
+              <span className="shrink-0 rounded-(--m-radius-sm) bg-(--surface-accent-soft) px-2 py-0.5 m-caption text-(--status-available-fg)">
                 Draft
               </span>
             ) : status ? (
               <span
                 data-tone={status.tone}
                 className={cn(
-                  "shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold",
+                  "shrink-0 rounded-(--m-radius-sm) px-2 py-0.5 m-caption",
                   TONE_BADGE[status.tone] ?? "bg-(--status-pilot-bg) text-(--status-pilot-fg)",
                 )}
               >
@@ -625,13 +625,13 @@ export function BookingContextBar({ bookingId, context }: { bookingId: string; c
             ) : null}
           </div>
           {subtitle ? (
-            <p className="truncate text-sm text-(--text-muted)">{subtitle}</p>
+            <p className="truncate m-body-sm text-(--text-muted)">{subtitle}</p>
           ) : null}
         </div>
       </div>
 
       <div className="hidden shrink-0 text-right sm:block">
-        <span className="block text-[13px] font-medium text-(--text-muted)">
+        <span className="block m-caption text-(--text-muted)">
           Booking reference
         </span>
         <span className="font-mono text-sm font-semibold text-(--text-body)">{bookingId}</span>

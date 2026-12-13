@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Illustration } from "@/components/primitives/Illustration";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -587,7 +587,7 @@ export function ConsultationVideo({
             onClick={toggleMic}
             aria-label={micOn ? "Mute microphone" : "Unmute microphone"}
             className={cn(
-              "h-9 px-3 rounded-lg text-xs font-bold transition-colors shadow-2xs",
+              "h-12 px-3.5 rounded-lg text-sm font-bold transition-colors shadow-2xs lg:h-9 lg:px-3 lg:text-xs",
               micOn ? "bg-slate-800 text-slate-200 border border-white/10" : "bg-rose-600 text-white hover:bg-rose-700",
             )}
           >
@@ -601,7 +601,7 @@ export function ConsultationVideo({
               variant="outline"
               onClick={onExpand}
               aria-label="Expand video stage"
-              className="h-9 px-2.5 rounded-lg border-white/20 bg-slate-900 text-slate-200 hover:bg-slate-800 shadow-2xs"
+              className="h-12 min-w-12 px-2.5 rounded-lg border-white/20 lg:h-9 lg:min-w-0 bg-slate-900 text-slate-200 hover:bg-slate-800 shadow-2xs"
             >
               <Maximize2 className="size-3.5" />
             </Button>
@@ -831,11 +831,11 @@ function PreJoinPanel({
       data-slot="consultation-video-pre-join"
       className="flex flex-col gap-4 rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-4 sm:p-5 shadow-xs"
     >
-      <div className="flex items-start gap-3 rounded-xl border border-teal-200/70 bg-teal-50/80 p-3.5 text-slate-800">
+      <div className="flex items-start gap-3 rounded-xl border border-(--folk-teal-border) bg-(--folk-teal-bg) p-3.5 text-(--text-body)">
         <ShieldCheck className="size-5 shrink-0 text-(--teal-700)" aria-hidden="true" />
         <div>
-          <p className="text-sm font-bold text-slate-900">Confidential &amp; Encrypted Call</p>
-          <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">
+          <p className="text-sm font-bold text-(--text-heading)">Confidential &amp; Encrypted Call</p>
+          <p className="mt-0.5 text-xs text-(--text-muted) leading-relaxed">
             Your consultation connection is private, secure, and compliant with health privacy standards.
           </p>
         </div>
@@ -848,7 +848,7 @@ function PreJoinPanel({
           onClick={onDirectJoin}
           disabled={joining}
           aria-label="Connect with Doctor"
-          className="h-12 flex-1 rounded-xl bg-(--action-primary) text-base font-bold text-(--action-primary-text) hover:bg-(--action-primary-hover) shadow-xs transition-colors"
+          className="h-12 shrink-0 rounded-xl bg-(--action-primary) text-base font-bold sm:flex-1 text-(--action-primary-text) hover:bg-(--action-primary-hover) shadow-xs transition-colors"
         >
           {joining ? (
             <>
@@ -869,7 +869,7 @@ function PreJoinPanel({
           variant="outline"
           onClick={onOpenDeviceTest}
           aria-label="Test your camera and microphone"
-          className="h-12 rounded-xl border-(--border-default) font-semibold text-slate-700 hover:bg-(--surface-warm)"
+          className="h-12 shrink-0 rounded-xl border-(--border-default) font-semibold text-(--text-heading) hover:bg-(--surface-warm)"
         >
           <Settings2 className="size-4 mr-1.5" />
           Test camera &amp; mic

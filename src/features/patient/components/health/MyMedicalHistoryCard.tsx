@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -7,6 +7,8 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { Illustration } from "@/components/primitives/Illustration";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, SectionHeading } from "@/features/patient/components/redesign/primitives";
 import { fetchMyPatientHistory } from "@/features/consultation/lib/patientHistory/api";
 import { PATIENT_SECTION_LABELS } from "@/features/consultation/lib/patientHistory/labels";
@@ -41,26 +43,29 @@ export function MyMedicalHistoryCard() {
     : [];
 
   return (
-    <Card data-slot="patient-medical-history" className="p-4 sm:p-5">
-      <SectionHeading tone="accent">My medical history</SectionHeading>
+    <Card data-slot="patient-medical-history" className="relative overflow-hidden rounded-(--m-radius-lg) p-4 shadow-none sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <SectionHeading tone="accent">My medical history</SectionHeading>
+        <Illustration name="patient/medical-history" size="xs" className="w-12 shrink-0" />
+      </div>
 
       {query.isPending && (!!idToken || !!preview) ? (
         <div className="mt-3 flex flex-col gap-2" aria-hidden>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-12 animate-pulse rounded-(--radius-widget) bg-(--gray-bg)" />
+            <Skeleton key={i} variant="shimmer" className="h-12 rounded-(--m-radius-md)" />
           ))}
         </div>
       ) : !latest || sections.length === 0 ? (
-        <p className="mt-3 text-base leading-relaxed text-(--text-body)">
+        <p className="mt-3 m-body-md text-(--text-body)">
           Your doctor fills this in with you during a consultation. Once it is saved, you can read it here.
         </p>
       ) : (
         <>
-          <p className="mt-1.5 text-sm text-(--text-muted)">
+          <p className="mt-1.5 m-body-sm text-(--text-muted)">
             Updated {new Date(latest.savedAt).toLocaleDateString("en-PH", { day: "numeric", month: "long", year: "numeric" })} by{" "}
             {latest.savedBy}
           </p>
-          <ul className="mt-3 divide-y divide-(--border-subtle) rounded-(--radius-widget) border border-(--border-subtle)">
+          <ul className="mt-3 divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle)">
             {sections.map(({ id, rows }) => {
               const expanded = open === id;
               const panelId = `my-history-${id}`;
@@ -71,20 +76,23 @@ export function MyMedicalHistoryCard() {
                     aria-expanded={expanded}
                     aria-controls={panelId}
                     onClick={() => setOpen(expanded ? null : id)}
-                    className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-base font-semibold text-(--text-heading) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
+                    className="flex min-h-(--m-row) w-full items-center justify-between gap-3 px-4 py-3 text-left m-label-md text-(--text-heading) m-press transition-colors hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
                   >
                     {PATIENT_SECTION_LABELS[id]}
                     <ChevronDown
-                      className={cn("size-5 shrink-0 text-(--text-muted) transition-transform motion-reduce:transition-none", expanded && "rotate-180")}
+                      className={cn("size-5 shrink-0 text-(--text-muted) transition-transform duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none", expanded && "rotate-180")}
                       aria-hidden
                     />
                   </button>
                   {expanded ? (
-                    <dl id={panelId} className="grid gap-2.5 px-3.5 pb-3.5">
+                    <dl
+                      id={panelId}
+                      className="grid gap-2.5 px-3.5 pb-3.5 animate-in fade-in duration-(--dur-base) ease-(--ease-out)"
+                    >
                       {rows.map((row) => (
                         <div key={row.key}>
                           <dt className="text-sm text-(--text-muted)">{row.label}</dt>
-                          <dd className="text-base text-(--text-body)">{row.value}</dd>
+                          <dd className="m-body-md text-(--text-body)">{row.value}</dd>
                         </div>
                       ))}
                     </dl>

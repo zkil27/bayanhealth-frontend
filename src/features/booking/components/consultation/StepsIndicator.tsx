@@ -1,4 +1,4 @@
-// features/booking/components/consultation/StepsIndicator.tsx
+﻿// features/booking/components/consultation/StepsIndicator.tsx
 "use client";
 
 import { Check } from "lucide-react";
@@ -64,7 +64,7 @@ export function StepsIndicator({
         />
         <span
           aria-hidden
-          className="absolute top-[20px] left-[calc(100%/(var(--stops)*2))] h-1 w-[calc((100%-100%/var(--stops))*var(--fill))] rounded-full bg-(--action-primary) transition-[width] duration-700 ease-out motion-reduce:transition-none lg:hidden"
+          className="absolute top-[20px] left-[calc(100%/(var(--stops)*2))] h-1 w-[calc(100%-100%/var(--stops))] origin-left scale-x-(--fill) rounded-full bg-(--action-primary) transition-[scale] duration-(--m-dur-enter) ease-(--m-ease-enter) motion-reduce:transition-none lg:hidden"
         />
         {/* Road — vertical from `lg`, through the stop column's centre. */}
         <span
@@ -73,7 +73,7 @@ export function StepsIndicator({
         />
         <span
           aria-hidden
-          className="absolute top-[calc(100%/(var(--stops)*2))] left-[34px] hidden h-[calc((100%-100%/var(--stops))*var(--fill))] w-1 rounded-full bg-(--action-primary) transition-[height] duration-700 ease-out motion-reduce:transition-none lg:block"
+          className="absolute top-[calc(100%/(var(--stops)*2))] left-[34px] hidden h-[calc(100%-100%/var(--stops))] w-1 origin-top scale-y-(--fill) rounded-full bg-(--action-primary) transition-[scale] duration-(--m-dur-enter) ease-(--m-ease-enter) motion-reduce:transition-none lg:block"
         />
 
         <ol className="relative z-10 grid grid-cols-(--route-cols) lg:grid-cols-1 lg:grid-rows-(--route-rows)">
@@ -123,7 +123,7 @@ export function StepsIndicator({
                   </span>
                   <span
                     className={cn(
-                      "text-center text-[13px] leading-tight lg:text-left lg:text-[15px]",
+                      "text-center m-label-sm lg:text-left lg:m-label-md",
                       isCurrent || isReviewing
                         ? "font-bold text-(--text-heading)"
                         : isCompleted

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -79,25 +79,27 @@ export function PatientProfileSettings() {
       <PatientPageHeader title="Profile" />
       <section
         data-slot="patient-profile"
-        className={patientPageClass("narrow", "gap-3.5 pt-4")}
+        className={patientPageClass("narrow", "gap-6 pt-1")}
       >
-        <div className="flex flex-col items-center pt-4 pb-2">
-          <Avatar size={84}>{initialsOf(displayName)}</Avatar>
+        <div className="flex items-center gap-4">
+          <Avatar size={64}>{initialsOf(displayName)}</Avatar>
+          <div className="flex min-w-0 flex-col">
           {isLoading ? (
-            <span className="mt-3 flex items-center gap-2 text-[15px] text-(--text-muted)">
+            <span className="flex items-center gap-2 m-body-md text-(--text-muted)">
               <Spinner className="size-4" />
               Loading your profile…
             </span>
           ) : (
             <>
-              <p className="mt-3 text-[20px] font-bold tracking-[-0.01em] text-(--text-heading)">
+              <p className="truncate m-heading-sm text-(--text-heading)">
                 {displayName || "Your profile"}
               </p>
               {email ? (
-                <p className="mt-0.5 text-[16px] text-(--text-muted)">{email}</p>
+                <p className="truncate m-body-md text-(--text-muted)">{email}</p>
               ) : null}
             </>
           )}
+          </div>
         </div>
 
         <SettingsCard label="Your details">
@@ -123,7 +125,7 @@ export function PatientProfileSettings() {
                   ) : null}
                 </span>
               ) : (
-                <span className="text-[14px] text-(--text-subtle)">Not set</span>
+                <span className="m-body-sm text-(--text-subtle)">Not set</span>
               )
             }
           />
@@ -203,11 +205,11 @@ function SettingsCard({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <h2 className="px-1 text-[13px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
+    <div className="flex flex-col gap-2">
+      <h2 className="px-1 m-label-sm text-(--text-muted)">
         {label}
       </h2>
-      <div className="divide-y divide-(--border-subtle) overflow-hidden rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-sm)">
+      <div className="divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card)">
         {children}
       </div>
     </div>
@@ -242,41 +244,41 @@ function Row({
     <>
       <span
         className={cn(
-          "shrink-0 [&_svg]:size-[19px]",
+          "flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) [&_svg]:size-5",
           danger
-            ? "text-(--danger-fg)"
+            ? "bg-(--danger-bg) text-(--danger-fg)"
             : soon
-              ? "text-(--text-subtle)/60"
-              : "text-(--status-available-fg)",
+              ? "bg-(--surface-sunken) text-(--text-subtle) dark:bg-(--surface-raised)"
+              : "bg-(--folk-teal-bg) text-(--folk-teal-fg)",
         )}
       >
         {icon}
       </span>
       <span
         className={cn(
-          "flex-1 text-left text-[15px] font-semibold",
+          "flex-1 text-left m-label-md",
           danger
             ? "text-(--danger-fg)"
             : soon
               ? "text-(--text-subtle)"
-              : "text-(--text-body)",
+              : "text-(--text-heading)",
         )}
       >
         {label}
       </span>
       {trailing}
       {soon ? (
-        <span className="shrink-0 rounded-(--radius-pill) bg-(--status-soon-bg) px-1.5 py-0.5 text-[11px] font-bold text-(--status-soon-fg)">
+        <span className="shrink-0 rounded-(--m-radius-sm) bg-(--status-soon-bg) px-2 py-0.5 m-caption font-bold text-(--status-soon-fg)">
           Soon
         </span>
       ) : href ? (
-        <ChevronRight className="size-[17px] shrink-0 text-(--text-subtle)" />
+        <ChevronRight className="size-5 shrink-0 text-(--text-subtle)" aria-hidden />
       ) : null}
     </>
   );
 
   const shell =
-    "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors";
+    "flex min-h-(--m-row) w-full items-center gap-4 px-4 py-2 text-left transition-colors";
 
   if (soon) {
     return (
@@ -296,7 +298,7 @@ function Row({
         href={href}
         className={cn(
           shell,
-          "hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)",
+          "m-press hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)",
         )}
       >
         {body}
@@ -312,7 +314,7 @@ function Row({
         disabled={disabled}
         className={cn(
           shell,
-          "hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed disabled:opacity-60",
+          "m-press hover:bg-(--action-secondary-hover-surface) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed disabled:opacity-60",
         )}
       >
         {body}

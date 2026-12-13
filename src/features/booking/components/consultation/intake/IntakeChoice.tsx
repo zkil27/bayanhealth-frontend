@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { CSSProperties, ComponentProps, ReactNode } from "react";
 
@@ -42,6 +42,7 @@ export function ChipButton({
         selected
           ? "border-(--surface-nav-accent) bg-(--safe-bg) font-semibold text-(--safe-fg) ring-1 ring-(--surface-nav-accent)"
           : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--border-strong) hover:bg-(--surface-canvas)",
+        selected && changed && "animate-choice-pop",
         className,
       )}
       {...props}
@@ -88,6 +89,7 @@ export function ConditionTile({
         selected
           ? "border-(--surface-nav-accent) bg-(--safe-bg) font-semibold text-(--safe-fg) ring-1 ring-(--surface-nav-accent)"
           : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--border-strong) hover:bg-(--surface-canvas)",
+        selected && changed && "animate-choice-pop",
         className,
       )}
     >
@@ -105,7 +107,7 @@ export function ConditionTile({
       <span className="min-w-0 flex-1 leading-snug">
         {children}
         {description ? (
-          <span className="mt-0.5 block text-[15px] font-normal text-(--text-muted)">{description}</span>
+          <span className="mt-0.5 block m-body-md text-(--text-muted)">{description}</span>
         ) : null}
       </span>
     </button>
@@ -148,6 +150,7 @@ export function ChoiceCard({
         selected
           ? "border-(--surface-nav-accent) bg-(--safe-bg) text-(--text-heading) ring-1 ring-(--surface-nav-accent)"
           : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--border-strong) hover:bg-(--surface-canvas)",
+        selected && changed && "animate-choice-pop",
         className,
       )}
     >
@@ -163,7 +166,7 @@ export function ChoiceCard({
         {selected ? (
           <span
             className={cn(
-              "size-2.5 rounded-full bg-white",
+              "size-2.5 rounded-full bg-(--text-on-brand)",
               changed && "animate-in fade-in zoom-in-40 duration-(--dur-select) ease-(--ease-out)",
             )}
           />
@@ -179,7 +182,7 @@ export function ChoiceCard({
           {title}
         </span>
         {description ? (
-          <span className="mt-0.5 block text-[15px] leading-snug text-(--text-muted)">
+          <span className="mt-0.5 block m-body-md text-(--text-muted)">
             {description}
           </span>
         ) : null}
@@ -288,7 +291,7 @@ export function BlockLabel({
     <Tag
       id={id}
       htmlFor={htmlFor}
-      className="block text-[17px] leading-snug font-semibold text-(--text-heading) sm:text-lg"
+      className="block m-label-lg text-(--text-heading)"
     >
       {children}
       {optional ? (
@@ -310,7 +313,7 @@ export function FieldHint({
   className?: string;
 }) {
   return (
-    <p id={id} className={cn("mt-1 text-[15px] leading-snug text-(--text-muted)", className)}>
+    <p id={id} className={cn("mt-1 m-body-md text-(--text-muted)", className)}>
       {children}
     </p>
   );
@@ -320,7 +323,7 @@ export function FieldHint({
 export function FieldError({ children, id }: { children?: ReactNode; id?: string }) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-[15px] leading-snug font-medium text-(--danger-fg)">
+    <p id={id} role="alert" className="mt-1.5 m-body-md font-medium text-(--danger-fg)">
       {children}
     </p>
   );

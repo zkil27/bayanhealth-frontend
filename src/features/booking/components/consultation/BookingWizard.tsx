@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { StepsIndicator } from "./StepsIndicator";
 import { FindingStep } from "./FindingStep";
@@ -128,14 +128,14 @@ export function BookingWizard({ booking }: BookingWizardProps) {
       >
         <aside
           className={cn(
-            "flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-[18px] lg:border lg:border-(--border-subtle) lg:bg-(--surface-card) lg:p-5 lg:shadow-(--shadow-card)",
+            "flex flex-col gap-4 lg:sticky lg:top-6 lg:rounded-(--m-radius-lg) lg:border lg:border-(--border-subtle) lg:bg-(--surface-card) lg:p-5",
             isActivelyFillingIntake ? "hidden lg:flex" : "",
           )}
         >
           {/* The service name is already the page title in the context bar above;
               the pill that repeated it here is gone. Desktop keeps it as a small
               rail heading, where the title bar is out of the eye-line. */}
-          <p className="hidden text-[15px] font-semibold text-(--text-heading) lg:block">{serviceLabel}</p>
+          <p className="hidden m-label-md text-(--text-heading) lg:block">{serviceLabel}</p>
 
           <StepsIndicator
             steps={STEPS}
@@ -148,12 +148,12 @@ export function BookingWizard({ booking }: BookingWizardProps) {
 
         <section
           className={cn(
-            "w-full border border-(--border-subtle) bg-(--surface-card) shadow-(--shadow-card)",
+            "w-full border border-(--border-subtle) bg-(--surface-card)",
             // The editable intake is its own fixed-height sheet with pinned
             // header and footer, so it supplies its own padding.
             isActivelyFillingIntake
-              ? "flex-1 min-h-0 flex flex-col overflow-hidden rounded-(--radius-xl)"
-              : "rounded-[18px] p-4 lg:p-6",
+              ? "flex-1 min-h-0 flex flex-col overflow-hidden rounded-(--m-radius-lg)"
+              : "rounded-(--m-radius-lg) p-4 lg:p-6",
           )}
         >
           {/*
@@ -164,15 +164,15 @@ export function BookingWizard({ booking }: BookingWizardProps) {
           {isReview && (
             <div
               data-slot="wizard-review-banner"
-              className="mb-4 flex animate-in flex-col gap-3 rounded-[14px] border-2 border-(--action-primary) bg-(--surface-brand-soft) p-3.5 duration-300 fade-in sm:flex-row sm:items-center sm:justify-between"
+              className="mb-4 flex animate-m-fade flex-col gap-3 rounded-(--m-radius-md) border border-(--action-primary) bg-(--surface-brand-soft) p-3.5 sm:flex-row sm:items-center sm:justify-between dark:bg-(--folk-navy-bg)"
             >
-              <p className="text-[14px] font-bold text-(--text-heading)">
+              <p className="m-label-md text-(--text-heading)">
                 You&apos;re looking back at a finished step.
               </p>
               <button
                 type="button"
                 onClick={handleCloseReview}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-(--action-primary) px-4 text-[14px] font-bold text-white hover:bg-(--action-primary-hover)"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-(--radius-pill) bg-(--action-primary) px-5 m-label-sm text-(--action-primary-text) m-press hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
               >
                 <Undo2 className="size-4" aria-hidden />
                 Back to current step: {STEPS[currentStepIndex]?.label}
@@ -183,8 +183,8 @@ export function BookingWizard({ booking }: BookingWizardProps) {
           <div className={cn("relative w-full", isActivelyFillingIntake && "flex-1 min-h-0 flex flex-col overflow-hidden")}>
             <div
               className={cn(
-                "transition-all duration-500 ease-in-out",
-                "animate-in fade-in slide-in-from-right-4",
+                // One calm Base entrance per step change (decelerate in).
+                "animate-m-rise",
                 isActivelyFillingIntake && "flex-1 min-h-0 flex flex-col overflow-hidden",
               )}
               key={activeIdx}

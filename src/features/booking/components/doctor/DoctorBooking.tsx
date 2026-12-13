@@ -23,7 +23,8 @@ import { DateTimePicker } from "../DateTimePicker";
 import { useDoctorBookingForm } from "../../hooks/useDoctorBookingForm";
 import type { DoctorBookingFormValues } from "../../schemas/bookingSchema";
 import { useCreateBooking } from "../../hooks/useCreateBooking";
-import AppButton from "@/components/primitives/AppButton";
+import { ButtonDock } from "@/components/ui/button-dock";
+import { BrandCtaButton } from "../BrandUI";
 import { AnimatedFieldError } from "@/components/blocks/AnimatedFieldErrorWrapper";
 import { DOCTOR_STATUS_MAP } from "../../constants/bookingConstants";
 import { Badge } from "@/components/ui/badge";
@@ -137,10 +138,10 @@ export function DoctorBookingPage({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mx-auto flex w-full max-w-2xl flex-col gap-y-1 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 md:px-8 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-none lg:pb-8"
+          className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-1 sm:px-6 md:px-8 lg:mx-0 lg:max-w-none lg:pr-8 lg:pb-8 lg:pl-[18rem]"
         >
 
-        <div className="flex w-full flex-col items-center justify-center gap-4 p-4">
+        <div className="flex w-full flex-1 flex-col gap-4 pt-2">
           <FieldGroup>
             <FormSection
               icon={<Ticket className="h-4 w-4" />}
@@ -240,15 +241,16 @@ export function DoctorBookingPage({
             <BookingSummary />
           </FieldGroup>
 
-          <div className="mt-2 w-full">
-            <AppButton
+          {/* Base button dock: the brand pill, in the thumb zone on phones. */}
+          <ButtonDock aria-label="Confirm booking" className="mt-auto">
+            <BrandCtaButton
               type="submit"
+              size="lg"
               disabled={!isValid || isCreating}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Ticket className="h-4 w-4" />
+              <Ticket className="size-4" aria-hidden />
               {isCreating ? "Creating Booking..." : "Book Appointment"}
-            </AppButton>
+            </BrandCtaButton>
             {error && (
               <span
                 role="alert"
@@ -257,7 +259,7 @@ export function DoctorBookingPage({
                 {error.message}
               </span>
             )}
-          </div>
+          </ButtonDock>
         </div>
       </form>
       </div>

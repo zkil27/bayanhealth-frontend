@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -302,7 +302,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
   return (
     <div
       data-slot="consultation-room"
-      className="bg-satin flex h-dvh max-h-dvh w-full flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-[max(0.5rem,env(safe-area-inset-left))] text-(--text-body) antialiased sm:p-2.5 md:gap-3 md:p-3.5 lg:gap-3 lg:p-4"
+      className="bg-satin flex h-dvh max-h-dvh w-full flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] text-(--text-body) antialiased sm:p-2.5 md:gap-3 md:p-3.5 lg:gap-3 lg:p-4"
     >
       <header className="min-h-12 shrink-0 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-3 py-2 shadow-2xs md:min-h-14 md:rounded-2xl md:border md:px-5 md:py-2.5">
         {session ? (
@@ -350,7 +350,7 @@ export function ConsultationRoom({ bookingId }: { bookingId: string }) {
       <main className="flex flex-col lg:flex-row min-h-0 flex-1 h-full w-full gap-2.5 md:gap-3.5 lg:gap-4 overflow-hidden">
         <div
           className={cn(
-            "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--ink-900) shadow-sm md:rounded-3xl lg:h-full lg:flex-[7] min-w-0 shrink-0 lg:shrink transition-all duration-300",
+            "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--ink-900) shadow-sm md:rounded-3xl dark:bg-(--surface-page) lg:h-full lg:flex-[7] min-w-0 shrink-0 lg:shrink transition-all duration-300",
             isChatFocused ? "h-[74px] shrink-0" : "h-[38dvh] sm:h-[42dvh]",
           )}
         >
@@ -617,7 +617,7 @@ function InProgressHeader({
           </Button>
         ) : (
           <Link href={`/patient/booking/getBooking/${encodeURIComponent(bookingId)}`}>
-            <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
+            <Button size="sm" variant="outline" className="h-12 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
               <span className="sm:hidden">Leave</span>
               <span className="hidden sm:inline">Leave call</span>
             </Button>
@@ -703,7 +703,7 @@ function PreConsultHeader({
           </Button>
         ) : (
           <Link href={`/patient/booking/getBooking/${encodeURIComponent(bookingId)}`}>
-            <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
+            <Button size="sm" variant="outline" className="h-12 rounded-xl px-4 text-base font-semibold sm:h-9 sm:text-sm">
               <span className="sm:hidden">Leave</span>
               <span className="hidden sm:inline">Leave room</span>
             </Button>

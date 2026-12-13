@@ -1,17 +1,15 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
 
 import { NONE_OPTION } from "@/features/booking/constants/bookingConstants";
 import { useAuthStore, useUserId } from "@/stores/useAuthStore";
 import { useProfile } from "@/hooks/useProfile";
-import {
-  Card,
-  Chip,
-  MetricStat,
-  SectionHeading,
-  SeeAllLink,
-} from "@/features/patient/components/redesign/primitives";
+import { CalendarClock, Pill } from "lucide-react";
+
+import { Chip } from "@/features/patient/components/redesign/primitives";
+import { ListGroup, ListItem, SectionHeader } from "@/components/ui/list-item";
+import { ListItemSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { fetchBookingPage } from "@/features/booking/lib/api/bookingList";
 import {
   fetchMyMedications,
@@ -81,17 +79,18 @@ export function HealthOverviewTab() {
   return (
     <div
       data-slot="patient-health-overview"
-      className="grid w-full min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
+      className="grid w-full min-w-0 content-start gap-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
     >
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-8 [&>*]:flex-none">
         <HealthIdentityCard profile={profile} isLoading={profileLoading} />
         <MyMedicalHistoryCard />
         <NextFollowUpCard followUps={followUpsQuery.data} />
-        <CarePlanPanel booking={latestCompleted} />
+        {/* Wrapped: the panel is `h-full` for Home's equal-height grid; here it sizes to its content. */}
+        <div><CarePlanPanel booking={latestCompleted} /></div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-8 [&>*]:flex-none">
         <MedicinesSummaryCard medications={medicationsQuery.data} isLoading={medicationsQuery.isPending} />
-        <DailyTipCard />
+        <div><DailyTipCard /></div>
       </div>
     </div>
   );
@@ -118,6 +117,12 @@ function ageFromDateOfBirth(dateOfBirth: string | undefined): number | undefined
   return age >= 0 ? age : undefined;
 }
 
+/**
+ * Patient mobile layer (Base): the Overview is sections on the page, not a
+ * stack of same-weight cards. Health identity is a flat stat strip; follow-up
+ * and medicines are list rows under section headers. Only the daily tip and
+ * the medical-history card keep a card surface.
+ */
 function HealthIdentityCard({
   profile,
   isLoading,
@@ -142,29 +147,47 @@ function HealthIdentityCard({
         ...(profile?.otherAllergens?.trim() ? [profile.otherAllergens.trim()] : []),
       ];
 
+  const stats: { label: string; value?: string | number; unit?: string }[] = [
+    { label: "Age", value: age, unit: age !== undefined ? "yrs" : undefined },
+    { label: "Blood type", value: bloodType },
+    { label: "Height", value: height, unit: height !== undefined ? "cm" : undefined },
+    { label: "Weight", value: weight, unit: weight !== undefined ? "kg" : undefined },
+  ];
+
   return (
-    <Card data-slot="patient-health-identity" className="p-4 sm:p-5">
-      <SectionHeading tone="accent">Health identity</SectionHeading>
+    <section data-slot="patient-health-identity" aria-labelledby="health-identity-title" className="flex flex-col gap-3">
+      <SectionHeader id="health-identity-title" title="Health identity" className="min-h-0" />
       {isLoading ? (
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 md:grid-cols-2 xl:grid-cols-4" aria-hidden>
+        <div className="grid grid-cols-4 gap-px overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle)" aria-hidden>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-(--radius-sm) bg-(--gray-bg)" />
+            <Skeleton key={i} variant="shimmer" className="h-18 rounded-none" />
           ))}
         </div>
       ) : (
         <>
-          <div className="mt-3 grid animate-in grid-cols-2 gap-3 duration-150 ease-(--ease-out) fade-in sm:grid-cols-4 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <MetricStat label="Age" value={age} unit={age !== undefined ? "yrs" : undefined} />
-            <MetricStat label="Blood type" value={bloodType} />
-            <MetricStat label="Height" value={height} unit={height !== undefined ? "cm" : undefined} />
-            <MetricStat label="Weight" value={weight} unit={weight !== undefined ? "kg" : undefined} />
-          </div>
+          {/* One strip, four cells, hairline dividers. Unset reads "Not set". */}
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--border-subtle) min-[380px]:grid-cols-4 md:grid-cols-2 xl:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 bg-(--surface-card) px-3 py-3">
+                <dt className="m-caption text-(--text-muted)">{stat.label}</dt>
+                <dd className="truncate tabular-nums">
+                  {stat.value !== undefined ? (
+                    <>
+                      <span className="m-label-lg text-(--text-heading)">{stat.value}</span>
+                      {stat.unit ? <span className="ml-0.5 m-body-sm text-(--text-muted)">{stat.unit}</span> : null}
+                    </>
+                  ) : (
+                    <span className="m-body-sm text-(--text-subtle)">Not set</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
           {hasNoKnownAllergies ? (
-            <p className="mt-3 text-[13px] font-medium text-(--status-available-fg)">
-              No known allergies
-            </p>
+            <p className="m-label-sm text-(--status-available-fg)">No known allergies</p>
           ) : namedAllergens.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="m-label-sm text-(--text-heading)">Allergies:</span>
               {namedAllergens.map((allergen) => (
                 <Chip key={allergen} tone="neutral">
                   {allergen}
@@ -174,7 +197,7 @@ function HealthIdentityCard({
           ) : null}
         </>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -187,19 +210,17 @@ function NextFollowUpCard({ followUps }: { followUps?: FollowUpRecommendation[] 
   if (!next) return null;
 
   return (
-    <Card data-slot="patient-health-next-followup" className="p-4 sm:p-5">
-      <SectionHeading tone="accent">Next follow-up</SectionHeading>
-      <div className="mt-3 flex items-start gap-3 rounded-(--radius-widget) border border-(--status-soon-bg) bg-(--status-soon-bg)/40 px-3.5 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-bold text-(--text-heading) break-words">
-            {formatTargetDate(next.targetDate)}
-          </p>
-          {next.reason ? (
-            <p className="mt-0.5 text-[13px] leading-[1.4] text-(--text-muted) break-words">{next.reason}</p>
-          ) : null}
-        </div>
-      </div>
-    </Card>
+    <section data-slot="patient-health-next-followup" aria-labelledby="health-followup-title" className="flex flex-col gap-3">
+      <SectionHeader id="health-followup-title" title="Next follow-up" className="min-h-0" />
+      <ListGroup aria-labelledby="health-followup-title">
+        <ListItem
+          icon={CalendarClock}
+          iconTone="sun"
+          label={<span className="break-words">{formatTargetDate(next.targetDate)}</span>}
+          description={next.reason ? <span className="break-words">{next.reason}</span> : undefined}
+        />
+      </ListGroup>
+    </section>
   );
 }
 
@@ -224,44 +245,46 @@ function MedicinesSummaryCard({
     .slice(0, 3);
 
   return (
-    <Card data-slot="patient-health-medicines-summary" className="p-4 sm:p-5">
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <SectionHeading tone="accent" as="h3" className="truncate">
-          Prescribed
-        </SectionHeading>
-        <SeeAllLink href="/patient/health?tab=medicines" label="All medicines" />
-      </div>
+    <section data-slot="patient-health-medicines-summary" aria-labelledby="health-medicines-title" className="flex flex-col gap-3">
+      <SectionHeader
+        id="health-medicines-title"
+        as="h3"
+        title="Prescribed"
+        action={{ label: "All medicines", href: "/patient/health?tab=medicines" }}
+        className="min-h-0"
+      />
 
       {isLoading ? (
-        <div className="mt-3 flex flex-col gap-2" aria-hidden>
-          {[0, 1].map((i) => (
-            <div key={i} className="h-12 animate-pulse rounded-(--radius-widget) bg-(--gray-bg)" />
-          ))}
+        <div className="overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card)">
+          <ListItemSkeleton />
+          <ListItemSkeleton />
         </div>
       ) : top.length === 0 ? (
-        <p className="mt-3 text-[13px] text-(--text-muted)">
+        <p className="rounded-(--m-radius-md) bg-(--surface-sunken) p-4 m-body-sm text-(--text-muted) dark:bg-(--surface-raised)">
           Nothing on record yet — this fills in once a doctor prescribes something.
         </p>
       ) : (
-        <ul className="mt-3 flex animate-in flex-col gap-2 duration-150 ease-(--ease-out) fade-in">
+        <ListGroup aria-labelledby="health-medicines-title">
           {top.map((line, index) => (
-            <li
+            <ListItem
               key={`${line.consultationId}-${line.genericName}-${index}`}
-              className="min-w-0 rounded-(--radius-widget) border border-(--border-subtle) bg-(--surface-card) px-3 py-2.5"
-            >
-              <p className="truncate text-[13.5px] font-bold text-(--text-heading)">
-                {line.genericName}
-                {line.dose ? ` — ${line.dose}` : ""}
-              </p>
-              <p className="mt-0.5 truncate text-[12px] text-(--text-muted)">
-                {[line.frequency, formatConsultationDateTime(line.releasedAt)]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </li>
+              icon={Pill}
+              iconTone="lagoon"
+              label={
+                <span className="block truncate">
+                  {line.genericName}
+                  {line.dose ? ` — ${line.dose}` : ""}
+                </span>
+              }
+              description={
+                <span className="block truncate">
+                  {[line.frequency, formatConsultationDateTime(line.releasedAt)].filter(Boolean).join(" · ")}
+                </span>
+              }
+            />
           ))}
-        </ul>
+        </ListGroup>
       )}
-    </Card>
+    </section>
   );
 }

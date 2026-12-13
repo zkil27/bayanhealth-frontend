@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   ArrowRight,
@@ -13,6 +13,7 @@ import { BookingServiceSelect } from "../BookingServiceSelect";
 import { PatientPageHeader } from "@/features/patient/components/PatientPageHeader";
 import { BookingSummary } from "../BookingSummary";
 import { BrandCtaButton, EmergencyNote } from "../BrandUI";
+import { ButtonDock } from "@/components/ui/button-dock";
 import { DoctorPreferences } from "./DoctorPreferences";
 import {
   usePatientBookingForm,
@@ -32,10 +33,10 @@ interface OnDemandBookingProps {
 }
 
 const groupLabel =
-  "flex items-center gap-2 text-[17px] font-semibold text-(--text-heading)";
+  "flex items-center gap-2 m-label-lg text-(--text-heading)";
 
 const cardClass =
-  "rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-5 shadow-(--shadow-card)";
+  "rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 sm:p-5";
 
 /**
  * `/patient/booking/createBooking` — the on-demand intake form.
@@ -111,7 +112,7 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-6 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 md:px-8 lg:grid-cols-12 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-none lg:pb-8"
+          className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-1 sm:px-6 md:px-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-12 lg:items-start lg:pr-8 lg:pb-8 lg:pl-[18rem]"
         >
 
         {/* Left: clinical preferences. */}
@@ -147,7 +148,7 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
 
           {/* What "on-demand" actually means, stated where the patient reads it
               before committing — the doctor sees the intake first. */}
-          <div className="flex items-start gap-2.5 rounded-(--radius-md) border border-(--status-available-fg)/20 bg-(--surface-accent-soft) p-3 text-[15px] leading-normal text-(--status-available-fg)">
+          <div className="flex items-start gap-2.5 rounded-(--m-radius-md) bg-(--surface-accent-soft) p-3 m-body-md text-(--status-available-fg) dark:bg-(--folk-teal-bg)">
             <Zap className="size-4 shrink-0 mt-0.5 text-(--status-available-fg)" />
             {/* No wait estimate: there is no queue or acceptance data to base one on. */}
             <span>
@@ -156,27 +157,38 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
           </div>
         </div>
 
-        {/* Right: fee summary + action, kept in view as the left column scrolls. */}
-        <div className="space-y-4 lg:col-span-5 lg:sticky lg:top-6">
-          <div className="space-y-3">
+        {/*
+          Right: fee summary + action, kept in view as the left column scrolls
+          (lg). On phones this column dissolves (`max-lg:contents`) so the
+          button dock is the form's last child and sticks to the bottom of the
+          whole screen, in the thumb zone.
+        */}
+        <div className="flex flex-col gap-4 max-lg:contents lg:sticky lg:top-6 lg:col-span-5">
+          <div className="flex flex-col gap-3">
             <BookingSummary />
             {!idToken && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950 flex items-start gap-2.5">
-                <LogIn className="size-4 shrink-0 text-amber-700 mt-0.5" />
+              <div className="flex items-start gap-2.5 rounded-(--m-radius-md) border border-(--attention-border)/50 bg-(--attention-bg) p-3 m-body-sm text-(--attention-fg)">
+                <LogIn className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <div>
-                  <p className="font-semibold text-amber-900">Sign in required</p>
-                  <p className="mt-0.5 text-amber-800 leading-relaxed">
+                  <p className="font-semibold">Sign in required</p>
+                  <p className="mt-0.5">
                     You must be signed in to confirm and join the consult queue. Submitting will take you to sign in.
                   </p>
                 </div>
               </div>
             )}
+          </div>
+
+          <EmergencyNote className="lg:order-3" />
+
+          <ButtonDock aria-label="Confirm booking" className="max-lg:mt-auto lg:order-2">
             <BrandCtaButton
               type="submit"
+              size="lg"
               disabled={!isValid || isSubmitting || isLoading}
             >
               {isSubmitting ? "Joining the queue…" : "Confirm and join the queue"}
-              <ArrowRight className="size-4.5" />
+              <ArrowRight className="size-4.5" aria-hidden />
             </BrandCtaButton>
             {error && (
               <span
@@ -186,9 +198,7 @@ export function OnDemandBooking({ defaultServiceType }: OnDemandBookingProps) {
                 {error.message}
               </span>
             )}
-          </div>
-
-          <EmergencyNote />
+          </ButtonDock>
         </div>
       </form>
       </div>

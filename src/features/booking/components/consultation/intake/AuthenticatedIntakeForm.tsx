@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -15,9 +15,11 @@ import {
 
 import { PersonDataSection } from "@/components/blocks/profile/PersonDataSection";
 import AppButton from "@/components/primitives/AppButton";
+import { IntakeProcessingScene } from "@/components/primitives/MotionMoments";
 import { NONE_OPTION } from "@/features/booking/constants/bookingConstants";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { DrawnCheck } from "@/components/ui/success-mark";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/hooks/useProfile";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -147,6 +149,16 @@ export function AuthenticatedIntakeForm({
   const [uiState, setUiState] = useState<IntakeUiState>({});
   const [hydrated, setHydrated] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "device" | "server">("idle");
+  const [submissionStage, setSubmissionStage] = useState<"idle" | "processing" | "complete">("idle");
+  const completeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (completeTimerRef.current !== null) {
+        window.clearTimeout(completeTimerRef.current);
+      }
+    };
+  }, []);
   // UI-only: remembers which way the last page change went, so the new page
   // slides in from that side (CHANGELOG_UI_MI.md). Navigation is untouched.
   const [stepMotion, setStepMotion] = useState<{ step: IntakePage; direction: StepDirection }>({
@@ -443,11 +455,15 @@ export function AuthenticatedIntakeForm({
       await backSaveRef.current;
       const values = methods.getValues();
       if (currentKey === "review") {
+        setSubmissionStage("processing");
         await intake.submit.mutateAsync(values);
         await saveAllergiesToProfile(values);
         if (draftKey) clearIntakeDraft(draftStorage, draftKey);
+        setSubmissionStage("complete");
         toast.success("Intake submitted successfully.");
-        onComplete?.();
+        completeTimerRef.current = window.setTimeout(() => {
+          onComplete?.();
+        }, 900);
         return;
       }
       await saveStepFor(currentKey, values);
@@ -457,6 +473,7 @@ export function AuthenticatedIntakeForm({
       setCurrentStep(next);
       focusHeading();
     } catch (error) {
+      setSubmissionStage("idle");
       const msg = errorMessage(error);
       setSaveError(msg);
       toast.error(msg);
@@ -484,7 +501,16 @@ export function AuthenticatedIntakeForm({
   }
 
   if (intakeQuery.isLoading) {
-    return <p className="p-4 text-base text-muted-foreground">Loading your intake…</p>;
+    return (
+      <div role="status" aria-label="Loading your intake" className="flex flex-col gap-4 p-4 sm:p-8">
+        <Skeleton variant="shimmer" className="h-8 w-1/2" />
+        <Skeleton variant="shimmer" className="h-1.5 w-full rounded-full" />
+        <Skeleton variant="shimmer" className="mt-2 h-6 w-3/4" />
+        <Skeleton variant="shimmer" className="h-12 w-full rounded-(--m-radius-md)" />
+        <Skeleton variant="shimmer" className="h-12 w-full rounded-(--m-radius-md)" />
+        <Skeleton variant="shimmer" className="h-12 w-2/3 rounded-(--m-radius-md)" />
+      </div>
+    );
   }
 
   if (intakeQuery.isError) {
@@ -493,7 +519,7 @@ export function AuthenticatedIntakeForm({
         <AlertTitle>We could not load your intake</AlertTitle>
         <AlertDescription className="space-y-3">
           <p>Try again before entering or changing any answers.</p>
-          <AppButton type="button" variant="outline" onClick={() => void intakeQuery.refetch()}>
+          <AppButton type="button" variant="outline" size="touch" onClick={() => void intakeQuery.refetch()}>
             Try again
           </AppButton>
         </AlertDescription>
@@ -507,6 +533,17 @@ export function AuthenticatedIntakeForm({
         <IntakeReceipt bookingId={booking.id} className="px-4 pt-4" />
         <ReadOnlyAuthenticatedIntake values={reviewValues} />
       </>
+    );
+  }
+
+  if (submissionStage !== "idle") {
+    return (
+      <div className="flex min-h-[360px] flex-1 items-center justify-center p-4 sm:p-8">
+        <IntakeProcessingScene
+          status={submissionStage}
+          className="w-full max-w-md"
+        />
+      </div>
     );
   }
 
@@ -533,14 +570,14 @@ export function AuthenticatedIntakeForm({
          */}
         <header className="shrink-0 border-b border-(--border-subtle) px-4 pt-3 pb-3 sm:px-8 sm:pt-4">
           <div className="flex items-baseline justify-between gap-3">
-            <h1 ref={headingRef} tabIndex={-1} className="min-w-0 text-xl leading-tight font-bold text-(--text-heading) outline-none sm:text-2xl">
+            <h1 ref={headingRef} tabIndex={-1} className="min-w-0 m-heading-sm text-(--text-heading) outline-none sm:m-heading-md">
               {STEPS[currentStep].title}
             </h1>
-            <span className="shrink-0 text-[15px] font-medium text-(--text-muted) tabular-nums">
+            <span className="shrink-0 m-label-sm text-(--text-muted) tabular-nums">
               Step {currentStep + 1} of {STEPS.length}
             </span>
           </div>
-          <p aria-live="polite" className="mt-1 flex min-h-5 items-center gap-1.5 text-sm text-(--text-muted)">
+          <p aria-live="polite" className="mt-1 flex min-h-5 items-center gap-1.5 m-body-sm text-(--text-muted)">
             {statusText ? (
               // Keyed by the text so a change ("Saved on this device" → "Saved")
               // fades in and redraws its check instead of swapping in place.
@@ -554,7 +591,7 @@ export function AuthenticatedIntakeForm({
             ) : null}
           </p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-(--ink-100) xl:hidden" aria-hidden>
-            <div className="h-full rounded-full bg-(--action-primary) transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }} />
+            <div className="h-full origin-left rounded-full bg-(--action-primary) transition-[scale] duration-(--m-dur-enter) ease-(--m-ease-enter) motion-reduce:transition-none" style={{ scale: `${(currentStep + 1) / STEPS.length} 1` }} />
           </div>
         </header>
 
@@ -585,7 +622,7 @@ export function AuthenticatedIntakeForm({
                       <span
                         aria-hidden
                         className={cn(
-                          "flex size-6 shrink-0 items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums",
+                          "flex size-6 shrink-0 items-center justify-center rounded-full border m-caption tabular-nums",
                           complete
                             ? "border-transparent bg-(--action-primary) text-(--action-primary-text)"
                             : current
@@ -653,7 +690,7 @@ export function AuthenticatedIntakeForm({
              * which left sighted patients with no lasting explanation.
              */}
             {saveError ? (
-              <p role="alert" className="mb-2.5 flex items-start gap-2 text-[15px] leading-snug font-semibold text-(--danger-fg)">
+              <p role="alert" className="mb-2.5 flex items-start gap-2 m-label-md text-(--danger-fg)">
                 <TriangleAlert aria-hidden className="mt-0.5 size-4.5 shrink-0" />
                 {saveError}
               </p>

@@ -268,6 +268,11 @@
   }
   body {
     @apply bg-background text-foreground m-0 p-0;
+    caret-color: var(--action-primary);
+  }
+  ::selection {
+    background-color: var(--surface-accent-soft);
+    color: var(--text-heading);
   }
   html {
     @apply font-sans overflow-x-hidden;
@@ -376,6 +381,126 @@ body.bg-satin::before {
 }
 
 /*
+  Patient mobile type ramp (Base-structured, CHANGELOG_UI_V5 2026-12-13).
+  Sizes and line heights follow Uber Base's Paragraph / Label / Heading ramp,
+  set in Inter. Composite utilities rather than `--text-*` theme keys: that
+  prefix already carries colour tokens (`--text-body`, `--text-muted`).
+  Patient files migrated to this ramp use no arbitrary `text-[Npx]` sizes;
+  `patient-mobile-guard.test.ts` enforces that per file.
+*/
+@utility m-display {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+@utility m-heading-lg {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+@utility m-heading-md {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility m-heading-sm {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility m-label-lg {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+@utility m-label-md {
+  font-size: 1rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+@utility m-label-sm {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+@utility m-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+@utility m-body-md {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+@utility m-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+@utility m-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+/*
+  Patient shell bottom clearance. Computed from what is actually docked
+  instead of a fixed 10.5rem on every screen:
+  - flow screens (no tab bar): no clearance, so a page's own button dock sits
+    flush above the home indicator;
+  - tab roots: the 64px bar + its 12px lift + 16px breathing room;
+  - plus the live-consultation dock when it shows on a phone (72px + 8px gap).
+  Desktop has neither bar, so it keeps a plain 1.5rem.
+*/
+[data-slot="patient-shell-main"] {
+  padding-bottom: 0;
+}
+[data-slot="patient-shell"]:has(> [data-slot="patient-nav-pill"]) > [data-slot="patient-shell-main"] {
+  padding-bottom: calc(var(--m-nav) + 0.75rem + 1rem + env(safe-area-inset-bottom, 0px));
+}
+[data-slot="patient-shell"]:has(> [data-slot="patient-nav-pill"]):has(> [data-slot="active-consultation-banner"][data-mobile="true"]) > [data-slot="patient-shell-main"] {
+  padding-bottom: calc(var(--m-nav) + 0.75rem + 5rem + 1rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  [data-slot="patient-shell"] > [data-slot="patient-shell-main"],
+  [data-slot="patient-shell"]:has(> [data-slot="patient-nav-pill"]) > [data-slot="patient-shell-main"],
+  [data-slot="patient-shell"]:has(> [data-slot="patient-nav-pill"]):has(> [data-slot="active-consultation-banner"][data-mobile="true"]) > [data-slot="patient-shell-main"] {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Base press overlay for rows and tiles: a flat darkening, no movement. */
+@utility m-press {
+  transition: box-shadow var(--m-dur-press) var(--m-ease-move);
+  &:active {
+    box-shadow: var(--m-press);
+  }
+}
+
+/* Shimmer skeleton bone. The sheen is a pseudo-element moved by transform
+   only; reduced motion drops it and leaves the static bone. */
+@utility m-skeleton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--m-skeleton-bone);
+  border-radius: var(--m-radius-sm);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--m-skeleton-sheen), transparent);
+    animation: var(--animate-m-shimmer);
+  }
+}
+
+/*
   Micro-interaction motion (CHANGELOG_UI_MI.md). Timings come from the
   "Motion — calm, no bounces" tokens in bayanhealth-tokens.css.
 
@@ -395,6 +520,43 @@ body.bg-satin::before {
   --animate-success-check-sm: stroke-draw var(--dur-select) var(--ease-out) var(--dur-select) both;
   --animate-fill-down: fill-down 400ms var(--ease-out) both;
 
+  /* Filipino milestone & patient micro-interaction tokens (compositor-only) */
+  --animate-araw-bloom: araw-bloom 520ms var(--ease-spring-calm) both;
+  --animate-banderitas-settle: banderitas-settle 560ms var(--ease-spring-calm) both;
+  --animate-tile-weave: tile-weave 1.35s var(--ease-in-out) infinite;
+  --animate-seal-stamp: seal-stamp 420ms var(--ease-spring-calm) both;
+  --animate-file-glide: file-glide 900ms var(--ease-spring-calm) infinite;
+  --animate-folder-close: folder-close 380ms var(--ease-spring-calm) both;
+  --animate-patient-rise: patient-rise 280ms var(--ease-spring-calm) both;
+  --animate-nav-icon-settle: nav-icon-settle 240ms var(--ease-spring-calm) both;
+  --animate-choice-pop: choice-pop 180ms var(--ease-spring-calm) both;
+
+  /* Patient mobile layer (Base motion: decelerate in, accelerate out). */
+  --animate-m-shimmer: m-shimmer 1.4s var(--m-ease-move) infinite;
+  --animate-m-fill-x: m-fill-x var(--m-dur-enter) var(--m-ease-enter) both;
+  --animate-m-fade: m-fade var(--m-dur-quick) var(--m-ease-enter) both;
+  --animate-m-rise: m-rise var(--m-dur-enter) var(--m-ease-enter) both;
+
+  @keyframes m-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes m-fill-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes m-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes m-rise {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
   /* Opacity starts at 0 so a round line cap never shows as a dot while a
      delayed stroke waits its turn. */
   @keyframes stroke-draw {
@@ -406,6 +568,55 @@ body.bg-satin::before {
   @keyframes fill-down {
     from { transform: scaleY(0); }
     to { transform: scaleY(1); }
+  }
+
+  @keyframes araw-bloom {
+    0% { transform: scale(0.72) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes banderitas-settle {
+    0% { transform: translateY(10px) scale(0.75); opacity: 0; }
+    65% { transform: translateY(-2px) scale(1.03); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  @keyframes tile-weave {
+    0%, 100% { transform: scale(1) translateY(0); opacity: 0.92; }
+    50% { transform: scale(0.88) translateY(-2px); opacity: 0.52; }
+  }
+
+  @keyframes seal-stamp {
+    0% { transform: scale(1.22); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes file-glide {
+    0% { transform: translateY(14px) scale(0.92); opacity: 0; }
+    25% { opacity: 1; }
+    75% { transform: translateY(-6px) scale(1); opacity: 1; }
+    100% { transform: translateY(-10px) scale(0.95); opacity: 0; }
+  }
+
+  @keyframes folder-close {
+    0% { transform: scaleY(0.55); opacity: 0.6; }
+    100% { transform: scaleY(1); opacity: 1; }
+  }
+
+  @keyframes patient-rise {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes nav-icon-settle {
+    0% { transform: scale(0.88); }
+    65% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes choice-pop {
+    0% { transform: scale(0.97); }
+    100% { transform: scale(1); }
   }
 }
 
@@ -454,8 +665,31 @@ body.bg-satin::before {
   .animate-success-check,
   .animate-success-ring-sm,
   .animate-success-check-sm,
-  .animate-fill-down {
+  .animate-fill-down,
+  .animate-araw-bloom,
+  .animate-banderitas-settle,
+  .animate-tile-weave,
+  .animate-seal-stamp,
+  .animate-file-glide,
+  .animate-folder-close,
+  .animate-patient-rise,
+  .animate-nav-icon-settle,
+  .animate-choice-pop,
+  .animate-m-shimmer,
+  .animate-m-fill-x,
+  .animate-m-rise {
     animation: none !important;
+  }
+
+  /* Cross-fades are opacity only, so they stay; linear reads calmer. */
+  .animate-m-fade {
+    animation-timing-function: linear !important;
+  }
+
+  /* Skeletons stay as static bones. */
+  .m-skeleton::after {
+    animation: none !important;
+    opacity: 0;
   }
 
   .animate-slide-from-right,

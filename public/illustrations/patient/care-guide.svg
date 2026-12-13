@@ -1,0 +1,60 @@
+<svg width="320" height="280" viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Generated illustration">
+<g id="water-droplet">
+<path id="Vector" d="M83 16C75 32 49 57 49 77C49 96 64 109 83 109C102 109 117 96 117 77C117 57 91 32 83 16Z" fill="#18A58C"/>
+<path id="Vector_2" d="M83 16C91 32 117 57 117 77C117 96 102 109 83 109V16Z" fill="#2186B5"/>
+<path id="Vector_3" d="M73 49C65 59 59 67 59 77C59 85 64 91 71 93C66 85 67 77 70 70C73 63 76 56 73 49Z" fill="#F9F4DD"/>
+</g>
+<g id="lagoon-waves">
+<path id="Vector_4" d="M23 96C32.3333 84 41.6667 84 51 96C60.3333 108 69.6667 108 79 96C88.3333 84 97.6667 84 107 96C116.333 108 125.667 108 135 96V121C125.667 131.667 116.333 131.667 107 121C97.6667 110.333 88.3333 110.333 79 121C69.6667 131.667 60.3333 131.667 51 121C41.6667 110.333 32.3333 110.333 23 121V96Z" fill="#074972"/>
+<path id="Vector_5" d="M23 107C32.3333 95 41.6667 95 51 107C60.3333 119 69.6667 119 79 107C88.3333 95 97.6667 95 107 107C116.333 119 125.667 119 135 107V126C125.667 138 116.333 138 107 126C97.6667 114 88.3333 114 79 126C69.6667 138 60.3333 138 51 126C41.6667 114 32.3333 114 23 126V107Z" fill="#2186B5"/>
+<path id="Vector_6" d="M25 108C33.6667 98.6667 42.3333 99 51 109C60.3333 119.667 69.6667 119.667 79 109C88.3333 98.3333 97.6667 98.3333 107 109C115.667 119 124.333 119.667 133 111" stroke-width="3" stroke="#F9F4DD"/>
+</g>
+<g id="morning-sun">
+<g id="sun-rays">
+<path id="Vector_7" d="M227 15H239L236 34H230L227 15Z" fill="#E6B332"/>
+<path id="Vector_8" d="M265 23L275 30L261 44L256 40L265 23Z" fill="#E87A48"/>
+<path id="Vector_9" d="M288 49L292 61L272 64L270 58L288 49Z" fill="#E6B332"/>
+<path id="Vector_10" d="M292 83L288 95L270 86L272 80L292 83Z" fill="#E87A48"/>
+<path id="Vector_11" d="M275 114L265 121L256 104L261 100L275 114Z" fill="#E6B332"/>
+<path id="Vector_12" d="M239 129H227L230 110H236L239 129Z" fill="#E87A48"/>
+<path id="Vector_13" d="M201 121L191 114L205 100L210 104L201 121Z" fill="#E6B332"/>
+<path id="Vector_14" d="M178 95L174 83L194 80L196 86L178 95Z" fill="#E87A48"/>
+<path id="Vector_15" d="M174 61L178 49L196 58L194 64L174 61Z" fill="#E6B332"/>
+<path id="Vector_16" d="M191 30L201 23L210 40L205 44L191 30Z" fill="#E87A48"/>
+</g>
+<path id="Vector_17" d="M233 103C250.121 103 264 89.1208 264 72C264 54.8792 250.121 41 233 41C215.879 41 202 54.8792 202 72C202 89.1208 215.879 103 233 103Z" fill="#E6B332"/>
+<path id="Vector_18" d="M202 72C202 80.2217 205.266 88.1067 211.08 93.9203C216.893 99.7339 224.778 103 233 103C241.222 103 249.107 99.7339 254.92 93.9203C260.734 88.1067 264 80.2217 264 72H202Z" fill="#E87A48"/>
+<path id="Vector_19" d="M210 72C210 65.9 212.423 60.0499 216.737 55.7365C221.05 51.4232 226.9 49 233 49C239.1 49 244.95 51.4232 249.263 55.7365C253.577 60.0499 256 65.9 256 72H210Z" fill="#F9F4DD"/>
+<path id="Vector_20" d="M215 83H251L246 89H220L215 83Z" fill="#E6B332"/>
+</g>
+<g id="tropical-leaf">
+<path id="Vector_21" d="M52.0001 239C30.0001 219 25.0001 191 35.0001 173C58.0001 153 96.0001 147 137 149C137 184 124 218 99.0001 236C82.0001 248 65.0001 247 52.0001 239Z" fill="#074972"/>
+<path id="Vector_22" d="M52 235C36 220 30 196 39 177C61 157 96 152 137 149C125 164 109 179 94 195C79 210 65 223 52 235Z" fill="#18A58C"/>
+<path id="Vector_23" d="M57 237C78 244 94 232 107 217H83L116 204L123 190L102 195L130 177L137 149C113 174 80 211 57 237Z" fill="#18A58C"/>
+<path id="Vector_24" d="M53 234L119 168M65 222L49 201M81 206L64 180M98 189L88 165" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#F9F4DD"/>
+<path id="Vector_25" d="M53 235L35 258" stroke-width="6" stroke-linecap="round" stroke="#074972"/>
+<path id="Vector_26" d="M31 241C22 234 22 224 23 217C34 220 40 229 38 237L31 241Z" fill="#E6B332"/>
+</g>
+<g id="sampaguita">
+<g id="flower-petals">
+<path id="Vector_27" d="M230 204L213 175L220 150H240L247 175L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_28" d="M230 204L247 175L272 169L282 186L264 205L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_29" d="M230 204L264 205L282 224L272 241L247 235L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_30" d="M230 204L247 235L240 260H220L213 235L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_31" d="M230 204L213 235L188 241L178 224L196 205L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_32" d="M230 204L196 205L178 186L188 169L213 175L230 204Z" fill="white" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+</g>
+<g id="coral-petal-folds">
+<path id="Vector_33" d="M230 158L238 177L230 197L222 177L230 158Z" fill="#E87A48"/>
+<path id="Vector_34" d="M271 181L258 198L237 201L250 184L271 181Z" fill="#E87A48"/>
+<path id="Vector_35" d="M271 229L250 226L237 209L258 212L271 229Z" fill="#E87A48"/>
+<path id="Vector_36" d="M230 252L222 233L230 213L238 233L230 252Z" fill="#E87A48"/>
+<path id="Vector_37" d="M189 229L202 212L223 209L210 226L189 229Z" fill="#E87A48"/>
+<path id="Vector_38" d="M189 181L210 184L223 201L202 198L189 181Z" fill="#E87A48"/>
+</g>
+<path id="Vector_39" d="M230 192L241 198V211L230 218L219 211V198L230 192Z" fill="#E6B332" stroke-width="2" stroke-linejoin="round" stroke="#074972"/>
+<path id="Vector_40" d="M230 209C232.209 209 234 207.209 234 205C234 202.791 232.209 201 230 201C227.791 201 226 202.791 226 205C226 207.209 227.791 209 230 209Z" fill="#F9F4DD"/>
+</g>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ArrowLeft, ArrowRight, CircleAlert, Send } from "lucide-react";
 import { useId, useState } from "react";
@@ -74,9 +74,9 @@ export function IntakeNavFooter({
       data-slot="intake-nav-footer"
       className={cn(
         placement === "pinned"
-          ? "sticky bottom-0 z-30 shrink-0 border-t border-(--border-subtle) bg-(--surface-card) px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] shadow-sm sm:px-8 sm:py-3"
+          ? "sticky bottom-0 z-30 shrink-0 bg-(--surface-card) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-(--m-elev-above) dark:border-t dark:border-(--border-subtle) sm:px-8 sm:pb-3"
           : cn(
-              "fixed inset-x-0 bottom-0 z-30 border-t border-(--border-subtle) bg-(--surface-card) px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] shadow-(--shadow-md)",
+              "fixed inset-x-0 bottom-0 z-30 bg-(--surface-card) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-(--m-elev-above) dark:border-t dark:border-(--border-subtle)",
               "lg:sticky lg:bottom-0 lg:z-30 lg:mt-0 lg:px-6 lg:py-3",
             ),
         className,
@@ -89,7 +89,7 @@ export function IntakeNavFooter({
           id={reasonId}
           role="alert"
           // Settles in above Continue (150ms fade, 4px rise). Never a shake.
-          className="mb-2.5 flex animate-in items-start gap-2 text-[15px] leading-snug font-semibold text-(--danger-fg) duration-150 ease-(--ease-out) fade-in slide-in-from-bottom-1"
+          className="mb-2.5 flex animate-in items-start gap-2 m-label-md text-(--danger-fg) duration-150 ease-(--ease-out) fade-in slide-in-from-bottom-1"
         >
           <CircleAlert aria-hidden className="mt-0.5 size-4.5 shrink-0" />
           {blockedReason}
@@ -102,7 +102,7 @@ export function IntakeNavFooter({
             onClick={onBack}
             disabled={pending}
             className={cn(
-              "inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-(--border-default) bg-(--surface-card) px-4 sm:px-5 text-base font-semibold text-(--text-body)",
+              "inline-flex min-h-(--m-target-lg) min-w-12 items-center gap-2 rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-5 m-label-md text-(--text-heading)",
               "transition-[color,background-color,border-color,scale] duration-(--dur-fast) ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--action-secondary-hover-surface) enabled:active:scale-[0.98] motion-reduce:enabled:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
               "disabled:cursor-not-allowed disabled:opacity-50",
@@ -122,7 +122,8 @@ export function IntakeNavFooter({
           disabled={pending}
           aria-busy={pending || undefined}
           aria-describedby={showReason ? reasonId : undefined}
-          className="min-h-12 w-auto px-6 text-base font-bold"
+          size="lg"
+          className="w-auto flex-1 px-6 sm:flex-none"
         >
           {pending ? (
             <>

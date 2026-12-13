@@ -12,6 +12,7 @@ import {
 } from "../../lib/api/doctors";
 import { selectableSlots } from "../../lib/slotTime";
 import { DoctorBookingPage } from "./DoctorBooking";
+import { BookingFormLoading } from "../BookingFormLoading";
 
 /**
  * Resolve the real doctor and their real availability before rendering the form.
@@ -48,7 +49,12 @@ export function DoctorBookingLoader({
   );
 
   return (
-    <AsyncView<DoctorDetailData> fetcher={fetcher} deps={[doctorId, idToken]}>
+    <AsyncView<DoctorDetailData>
+      fetcher={fetcher}
+      deps={[doctorId, idToken]}
+      loading={<BookingFormLoading />}
+      className="flex min-h-full flex-1 flex-col"
+    >
       {(data) => {
         const resolvedStart = resolveSlotStart(data.slots, slotId);
         return (

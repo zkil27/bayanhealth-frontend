@@ -4,6 +4,7 @@ import { use, useCallback, useState } from "react";
 import { CheckCircle2, LinkIcon } from "lucide-react";
 
 import { AsyncView } from "@/components/async-view";
+import { MobileTopBar } from "@/components/ui/mobile-top-bar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { IntakeForm } from "@/features/booking/components/consultation/intake/IntakeForm";
 import {
@@ -81,11 +82,10 @@ function IntakeTokenView({ token }: { token: string }) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-y-4 p-4 pb-32">
-      <h1 className="px-1 text-2xl font-bold tracking-tight text-foreground">
-        Patient Intake
-      </h1>
-
+    <div className="bg-satin min-h-dvh w-full text-(--text-body)">
+      {/* Base large-title top bar; no back control on a public one-time link. */}
+      <MobileTopBar title="Patient Intake" shellOffset={false} className="mx-auto max-w-2xl" />
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-y-4 px-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:px-6">
       {submitted ? (
         <SubmittedState />
       ) : (
@@ -107,6 +107,7 @@ function IntakeTokenView({ token }: { token: string }) {
           }
         </AsyncView>
       )}
+      </div>
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   STEPS,
 } from "@/components/blocks/landing";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
 
 export default function Home() {
   // The authenticated view depends on the persisted client-side auth store.
@@ -66,6 +67,7 @@ export default function Home() {
           white so each section reads as its own ground instead of another
           white card on cream.
         */}
+        <FolkMosaicBand variant="divider" />
         <HowItWorksSection steps={STEPS} />
         <DoctorsSection doctors={DOCTORS} />
         <FeaturesSection features={AUDIENCES} tracks={CARE_TRACKS} />

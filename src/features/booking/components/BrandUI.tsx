@@ -30,7 +30,7 @@ export function TogglePill({
       aria-pressed={selected}
       data-selected={selected ? "" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-(--radius-pill) border px-4 py-1.5 text-[14px] transition-colors",
+        "inline-flex min-h-12 items-center justify-center gap-1.5 rounded-(--radius-pill) border px-4 py-1.5 text-sm transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
         selected
           ? "border-(--action-primary) bg-(--surface-accent-soft) font-bold text-(--status-available-fg)"
@@ -45,17 +45,22 @@ export function TogglePill({
   );
 }
 
-/** Primary teal pill CTA with the brand inset press edge. */
+/**
+ * Primary teal pill CTA with the brand inset press edge. `size="lg"` is the
+ * 56px Base dock button (`--m-target-lg`); the default stays at 50px.
+ */
 export function BrandCtaButton({
   className,
   children,
+  size = "md",
   ...props
-}: ComponentProps<"button">) {
+}: ComponentProps<"button"> & { size?: "md" | "lg" }) {
   return (
     <button
       className={cn(
-        "relative inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 py-2 text-center",
-        "bg-(--action-primary) text-[16px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset)",
+        "relative inline-flex w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 py-2 text-center",
+        size === "lg" ? "min-h-(--m-target-lg)" : "min-h-[50px]",
+        "bg-(--action-primary) text-base font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset)",
         "transition-[background-color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-out) hover:bg-(--action-primary-hover)",
         // Pressed: the inset key edge collapses and the pill sinks 2px into it.
         "enabled:active:translate-y-[2px] enabled:active:bg-(--action-primary-active) enabled:active:shadow-none motion-reduce:enabled:active:translate-y-0",
@@ -87,7 +92,7 @@ export function EmergencyNote({ className }: { className?: string }) {
     <p
       data-slot="emergency-note"
       className={cn(
-        "flex max-w-(--measure) items-start gap-2 rounded-(--radius-md) border border-(--danger-border) bg-(--danger-bg) p-3 text-sm text-(--danger-fg)",
+        "flex max-w-(--measure) items-start gap-2.5 rounded-(--m-radius-md) border border-(--danger-border)/50 bg-(--danger-bg) p-3 m-body-sm text-(--danger-fg)",
         className,
       )}
     >

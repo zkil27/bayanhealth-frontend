@@ -33,7 +33,7 @@ export function DoctorSearchPanel() {
   return (
     <>
       {filter.excludeDoctorId ? (
-        <div className="px-4">
+        <div>
           <Alert data-slot="rebooking-exclusion-notice">
             <UserRoundX className="size-4" />
             <AlertTitle>Finding you another doctor</AlertTitle>

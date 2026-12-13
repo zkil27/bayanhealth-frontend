@@ -15,6 +15,7 @@ import {
   safeguardSummary,
 } from "@/components/blocks/landing";
 import { cardHoverClass } from "@/features/patient/components/redesign/primitives";
+import { SponsoredPartnerCard } from "@/features/patient/components/partner";
 
 const BASE_HREF = "/patient/health?tab=medhub";
 
@@ -75,6 +76,7 @@ export function PatientMedHub() {
         <div className="[&>article]:mx-0 [&>article]:max-w-none [&>article]:px-0 [&>article]:py-4 lg:[&>article]:px-0">
           <ProtocolArticle protocol={protocol} backHref={BASE_HREF} />
         </div>
+        <SponsoredPartnerCard slot="medhub-footer" className="mt-4" />
       </div>
     );
   }

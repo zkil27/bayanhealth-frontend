@@ -458,7 +458,8 @@ export function SegmentedTabs<Id extends string>({
   tabs: ReadonlyArray<SegmentedTab<Id>>;
   active: Id;
   onChange: (id: Id) => void;
-  size?: "sm" | "md";
+  /** `touch` (patient mobile layer): 48px tabs, 14px labels, scroll-snap. */
+  size?: "sm" | "md" | "touch";
   ariaLabel: string;
   className?: string;
 }) {
@@ -468,7 +469,7 @@ export function SegmentedTabs<Id extends string>({
       aria-label={ariaLabel}
       className={cn(
         "flex w-full min-w-0 gap-1 overflow-x-auto rounded-(--radius-pill) bg-(--surface-warm) sm:gap-1.5",
-        size === "sm" ? "p-1" : "p-1 sm:p-1.5",
+        size === "sm" ? "p-1" : size === "touch" ? "snap-x p-1 dark:bg-(--surface-raised)" : "p-1 sm:p-1.5",
         className,
       )}
       style={{ scrollbarWidth: "none" }}
@@ -487,7 +488,11 @@ export function SegmentedTabs<Id extends string>({
               focusRing,
               size === "sm"
                 ? "px-2 py-1.5 text-[12.5px] sm:px-3 sm:text-[13.5px]"
-                : "px-2.5 py-1.5 text-[13px] sm:px-3.5 sm:py-2 sm:text-[14.5px]",
+                : size === "touch"
+                  ? // Sized to the label (never truncated); grows to fill a wide
+                    // row, scrolls on a narrow one.
+                    "min-h-12 min-w-max flex-auto snap-start px-3 m-label-sm"
+                  : "px-2.5 py-1.5 text-[13px] sm:px-3.5 sm:py-2 sm:text-[14.5px]",
               isActive
                 ? "bg-(--surface-card) font-bold text-(--text-heading) shadow-(--shadow-xs)"
                 : "font-semibold text-(--text-muted) hover:text-(--text-heading)",

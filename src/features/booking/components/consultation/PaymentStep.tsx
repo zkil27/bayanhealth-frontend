@@ -1,4 +1,4 @@
-// features/booking/components/consultation/PaymentStep.tsx
+﻿// features/booking/components/consultation/PaymentStep.tsx
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import { useIdToken } from "@/stores/useAuthStore";
 import { holdBookingPayment } from "../../lib/api/payments";
 import type { Booking } from "../../types/booking.types";
 import { BrandCtaButton } from "../BrandUI";
+import { ButtonDock } from "@/components/ui/button-dock";
 import { IntakeReceipt } from "./IntakeReceipt";
 
 interface PaymentStepProps {
@@ -60,23 +61,23 @@ function FeeReceipt({
   return (
     <div
       data-slot="payment-receipt"
-      className="rounded-xl border border-(--border-default) bg-(--surface-card) p-4 sm:p-5"
+      className="rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-card) p-4 sm:p-5"
     >
-      <dl className="space-y-2.5 text-base">
+      <dl className="space-y-2.5 m-body-md">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-(--text-body)">{serviceName(booking.serviceRequested)} consultation</dt>
           <dd className="font-medium text-(--text-heading) tabular-nums">{amountLabel ?? "Amount pending"}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-(--text-body)">Platform fee</dt>
-          <dd className="font-medium text-(--teal-800)">Free</dd>
+          <dd className="font-medium text-(--status-available-fg)">Free</dd>
         </div>
       </dl>
       <div className="mt-4 flex items-baseline justify-between gap-4 border-t-2 border-dashed border-(--border-default) pt-4">
-        <span className="text-base font-semibold text-(--text-heading)">
+        <span className="m-label-md text-(--text-heading)">
           {held ? "Held" : "Total to hold"}
         </span>
-        <span className="font-display text-[28px] leading-none font-semibold text-(--text-heading) tabular-nums">
+        <span className="m-heading-lg tabular-nums text-(--text-heading)">
           {amountLabel ?? "Amount pending"}
         </span>
       </div>
@@ -108,9 +109,9 @@ export function PaymentStep({ booking, isReview }: PaymentStepProps) {
   if (isReview) {
     return (
       <div className="animate-in duration-300 fade-in motion-reduce:animate-none">
-        <h3 className="mb-3 text-xl font-bold text-(--text-heading)">Payment</h3>
+        <h3 className="mb-3 m-heading-sm text-(--text-heading)">Payment</h3>
         <FeeReceipt booking={booking} amountLabel={amountLabel} held />
-        <p className="mt-3 flex items-center gap-2 text-[15px] font-medium text-(--teal-800)">
+        <p className="mt-3 flex items-center gap-2 m-label-md text-(--status-available-fg)">
           <CheckCircle2 aria-hidden className="size-4.5 shrink-0" />
           Payment held successfully
         </p>
@@ -126,12 +127,12 @@ export function PaymentStep({ booking, isReview }: PaymentStepProps) {
   return (
     <div className="animate-in duration-300 fade-in motion-reduce:animate-none">
       <IntakeReceipt bookingId={booking.id} className="mb-3" />
-      <h3 className="mb-3 text-xl font-bold text-(--text-heading)">Your consultation fee</h3>
+      <h3 className="mb-3 m-heading-sm text-(--text-heading)">Your consultation fee</h3>
 
       <FeeReceipt booking={booking} amountLabel={amountLabel} />
 
-      <p className="mt-4 flex items-start gap-2.5 text-base leading-relaxed text-(--text-body)">
-        <ShieldCheck aria-hidden className="mt-1 size-5 shrink-0 text-(--teal-800)" />
+      <p className="mt-4 flex items-start gap-2.5 m-body-md text-(--text-body)">
+        <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-(--status-available-fg)" />
         <span>
           This is a hold, not a charge. You&apos;re only charged after your
           consultation, and it&apos;s free to cancel before a doctor accepts.
@@ -140,32 +141,48 @@ export function PaymentStep({ booking, isReview }: PaymentStepProps) {
 
       {errorMessage ? (
         <Alert variant="destructive" className="mt-4">
-          <AlertDescription className="text-[15px]">{errorMessage}</AlertDescription>
+          <AlertDescription className="m-body-md">{errorMessage}</AlertDescription>
         </Alert>
       ) : null}
-
-      <BrandCtaButton
-        onClick={() => paymentMutation.mutate()}
-        disabled={paymentMutation.isPending || !idToken}
-        className="mt-5 min-h-13 text-base"
-      >
-        <Lock aria-hidden className="size-4.5" />
-        {paymentMutation.isPending
-          ? "Placing hold…"
-          : amountLabel
-            ? `Hold ${amountLabel}`
-            : "Hold consultation fee"}
-      </BrandCtaButton>
 
       {/* No card fields: the simulated ledger provider captures no card data, so
           asking for a number/expiry/CVV would misrepresent what happens. The
           disclosure stays while that provider is live (same meaning, one quiet
           line); upstream should drop it once a real provider is wired. */}
-      <p className="mt-3 flex items-start gap-2 text-sm leading-snug text-(--text-muted)">
+      <p className="mt-3 flex items-start gap-2 m-body-sm text-(--text-muted)">
         <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
         Test payment provider: no card details are collected or charged.
         Confirming places a hold and confirms your booking.
       </p>
+
+      {/*
+        Base button dock inside the wizard card: the hold stays under the thumb
+        however long the receipt is. Its gutter matches the card's 16px padding,
+        and it sits flush with the card's bottom edge.
+      */}
+      <ButtonDock
+        aria-label="Hold payment"
+        className="mt-5 -mx-4 -mb-4 rounded-b-(--m-radius-lg) px-4 sm:-mx-4 sm:px-4 md:-mx-4 md:px-4 lg:mb-0"
+        summary={
+          <>
+            <span>Total to hold</span>
+            <span className="m-label-md tabular-nums text-(--text-heading)">{amountLabel ?? "Amount pending"}</span>
+          </>
+        }
+      >
+        <BrandCtaButton
+          size="lg"
+          onClick={() => paymentMutation.mutate()}
+          disabled={paymentMutation.isPending || !idToken}
+        >
+          <Lock aria-hidden className="size-4.5" />
+          {paymentMutation.isPending
+            ? "Placing hold…"
+            : amountLabel
+              ? `Hold ${amountLabel}`
+              : "Hold consultation fee"}
+        </BrandCtaButton>
+      </ButtonDock>
     </div>
   );
 }

@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircleIcon,
+  ArrowLeft,
   ArrowRight,
   Bell,
+  BookOpen,
   BriefcaseMedical,
   CalendarClock,
   CheckCircle2,
@@ -22,6 +25,7 @@ import {
   Pill,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Stethoscope,
   Video,
   X,
@@ -29,6 +33,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { CardSkeleton } from "@/components/ui/skeleton";
+import { ListGroup, ListItem, SectionHeader } from "@/components/ui/list-item";
+import { Tile, type TileTone } from "@/components/ui/tile";
 import { cn, formatDoctorName } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { derivePatientHomeState, type PatientHomeDerivation } from "@/lib/patient/patientHomeState";
@@ -38,6 +45,12 @@ import { formatConsultationDateTime } from "@/lib/consultation-time";
 import { BrandLinkButton } from "@/features/patient/components/redesign/primitives";
 import { patientPageClass } from "@/features/patient/components/PatientPage";
 import { getActiveConsultation } from "@/lib/patient/activeConsultationStorage";
+import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
+import { Illustration } from "@/components/primitives/Illustration";
+import { SponsoredPartnerCard } from "@/features/patient/components/partner";
+import { computeStaggerDelayMs } from "@/lib/motion/patientReveal";
+import { usePlayOnce } from "@/hooks/use-motion-moment";
+import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 
 /** Quick triage symptoms tailored for elderly and family users (text-only, no emojis). */
 const QUICK_SYMPTOMS = [
@@ -49,87 +62,125 @@ const QUICK_SYMPTOMS = [
   { label: "Body aches", query: "sakit-ng-katawan" },
 ] as const;
 
-/** 8-tile 4×2 Grab-inspired services grid with single scannable labels (zero truncation). */
-const SERVICE_TILES = [
+const CONSULT_NOW_HREF = "/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult";
+
+/**
+ * The two primary paths, as large Base tiles. "Consult now" carries the copy
+ * the old idle hero card held, so that card is gone rather than duplicated.
+ */
+const PRIMARY_TILES = [
   {
-    title: "Consult",
-    href: "/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult",
+    title: "Consult now",
+    description: "A PRC doctor is available within 5–15 minutes",
+    href: CONSULT_NOW_HREF,
     icon: Video,
+    illustration: "patient/consult-now",
     tone: "teal",
+    emphasis: true,
   },
   {
     title: "Schedule",
+    description: "Pick a doctor and a time",
     href: "/patient/booking/search",
     icon: CalendarClock,
+    illustration: "patient/book-later",
     tone: "navy",
+    emphasis: false,
   },
+] as const;
+
+/**
+ * Secondary shortcuts: a 3-column grid, so at 360px each tile is ~104px wide
+ * and every label fits on at most two lines instead of truncating. Hrefs are
+ * unchanged from the 4×2 grid this replaces. `illustration` names wait on the
+ * Base illustration set (docs/illustrations/BASE_MOBILE_PROMPTS.md); until
+ * they are registered the tile shows its Lucide icon.
+ */
+const SERVICE_TILES: readonly {
+  title: string;
+  href: string;
+  icon: typeof Video;
+  tone: TileTone;
+  illustration: string;
+}[] = [
   {
     title: "Fit to Work",
     href: "/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult",
     icon: BriefcaseMedical,
     tone: "navy",
+    illustration: "services/fit-to-work",
   },
   {
     title: "Sick Leave",
     href: "/patient/booking/createBooking?mode=on-demand&serviceRequested=sick-leave",
     icon: FileText,
-    tone: "navy",
+    tone: "coral",
+    illustration: "services/sick-leave",
   },
   {
     title: "Prescription",
     href: "/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult",
     icon: Pill,
-    tone: "teal",
+    tone: "sun",
+    illustration: "services/prescription",
   },
   {
     title: "Lab Review",
     href: "/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult",
     icon: FlaskConical,
-    tone: "teal",
+    tone: "lagoon",
+    illustration: "services/lab-review",
   },
   {
     title: "Records",
     href: "/patient/health",
     icon: HeartPulse,
-    tone: "teal",
+    tone: "coral",
+    illustration: "services/records",
   },
   {
     title: "All services",
     href: "/patient/booking",
     icon: LayoutGrid,
-    tone: "neutral",
+    tone: "teal",
+    illustration: "services/all-services",
   },
-] as const;
+];
 
 /**
- * Unified Patient Home (`/patient`).
+ * Unified Patient Home (`/patient`), patient mobile layer (Base-structured,
+ * CHANGELOG_UI_V5 2026-12-13).
  *
- * Designed mobile-first using clean Grab-style scannability principles:
- * - Top search and quick notification access
- * - Emergency interceptor strip with direct dialable action
- * - Quick symptom chips
- * - State-driven Live Activity card (Live Room, Scheduled, Post-Consult, Idle)
- * - 4×2 service grid with single scannable labels and 48px+ touch targets
- * - "For you" curated clinical health guidance
+ * - The teal header with its mosaic band is the one signature moment left on
+ *   the everyday app: a 56px search pill and a 48px bell.
+ * - One slim emergency row, then a status card only when there is something
+ *   live (a consult, a queue, an unfinished booking, an upcoming or just
+ *   finished consult). Idle patients go straight to the shortcuts.
+ * - Shortcuts as Base tiles: two large primary paths, then a 3-column grid.
+ * - "For you" is a horizontal snap row on phones; the trust list is a plain
+ *   list. Sections sit flat on the page; only floating layers cast shadows.
+ * - Desktop (`lg+`) keeps its two-column layout.
  *
- * Scales responsively on desktop (`lg+`) with a spacious two-column
- * layout (`lg:max-w-6xl xl:max-w-7xl`) while preserving mobile ergonomic
- * perfection across all screen sizes.
+ * Data, queries, hrefs and search behaviour are unchanged.
  */
 export function PatientHome() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchPanelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const isPhone = useIsBreakpoint("max", 1024);
 
   const idToken = useAuthStore((s) => s.session?.idToken ?? null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent | TouchEvent) {
+      const target = event.target as Node;
+      if (searchPanelRef.current?.contains(target)) return;
       if (
         searchContainerRef.current &&
-        !searchContainerRef.current.contains(event.target as Node)
+        !searchContainerRef.current.contains(target)
       ) {
         setIsSearchOpen(false);
       }
@@ -172,7 +223,14 @@ export function PatientHome() {
     throwOnError: false,
   });
 
-  const cachedActive = useMemo(() => getActiveConsultation(), []);
+  // Read after mount: localStorage does not exist on the server, and reading
+  // it during render made the server HTML (idle) and the first client render
+  // (a cached live consult) disagree, which threw a hydration error.
+  const [cachedActive, setCachedActive] = useState<ReturnType<typeof getActiveConsultation>>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of browser-only storage
+    setCachedActive(getActiveConsultation());
+  }, []);
   const bookings = useMemo(() => {
     const list = data?.bookings ?? [];
     if (list.length === 0 && cachedActive?.bookingId) {
@@ -191,21 +249,40 @@ export function PatientHome() {
     () => derivePatientHomeState(bookings),
     [bookings],
   );
+  const playHomeReveal = usePlayOnce("patient-home:entrance");
+  const reveal = (index: number) =>
+    playHomeReveal
+      ? { className: "animate-m-rise", style: { animationDelay: `${computeStaggerDelayMs(index, 35)}ms` } }
+      : { className: "", style: undefined };
+
+  // Phones get a full-screen search panel (its own top bar, results filling
+  // the screen); desktop keeps the anchored dropdown.
+  const mobilePanelOpen = isSearchOpen && isPhone;
+
+  const suggestions = (
+    <SearchSuggestions
+      query={searchQuery}
+      filteredSymptoms={filteredSymptoms}
+      onSubmit={() => handleSearchSubmit()}
+      onClose={() => setIsSearchOpen(false)}
+    />
+  );
 
   return (
     <div
       data-slot="patient-home"
       className="flex w-full flex-1 flex-col justify-start"
     >
-      {/* ----------------------------- 1. Top Bar: Search & Notification */}
+      {/* ----------------------------- 1. Top bar: search and notifications (signature teal band) */}
       <header
         data-slot="patient-home-topbar"
-        className="relative z-50 w-full m-0 p-0 border-0 border-none bg-(--teal-750) shadow-none dark:bg-(--surface-nav) pt-[env(safe-area-inset-top,0px)]"
+        className="relative z-50 m-0 w-full border-0 bg-(--teal-750) p-0 pt-[env(safe-area-inset-top,0px)] shadow-none dark:bg-(--surface-nav)"
       >
-        <div className="w-full px-4 py-3 sm:px-6 md:px-8 lg:pl-[18rem] lg:pr-8">
+        <FolkMosaicBand variant="header" />
+        <div className="relative z-10 w-full px-4 py-3 sm:px-6 md:px-8 lg:pr-8 lg:pl-[18rem]">
           <div
             ref={searchContainerRef}
-            className="relative flex w-full items-center gap-2.5"
+            className="relative flex w-full items-center gap-2"
           >
             <form
               role="search"
@@ -213,7 +290,7 @@ export function PatientHome() {
               className="relative flex min-w-0 flex-1 items-center"
             >
               <Search
-                className="pointer-events-none absolute left-3.5 size-4 text-(--text-muted)"
+                className="pointer-events-none absolute left-4 size-5 text-(--text-muted)"
                 aria-hidden
               />
               <input
@@ -237,7 +314,7 @@ export function PatientHome() {
                 aria-expanded={isSearchOpen}
                 aria-haspopup="listbox"
                 aria-controls="patient-home-search-dropdown"
-                className="h-10 w-full rounded-(--radius-card) border border-(--border-default) bg-(--surface-card) pr-9 pl-10 text-[16px] sm:text-[14px] text-(--text-heading) shadow-(--shadow-xs) placeholder:text-(--text-subtle) focus-visible:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="h-(--m-target-lg) w-full rounded-(--radius-pill) border-0 bg-(--surface-card) pr-12 pl-12 m-body-md text-(--text-heading) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-on-brand)"
               />
               {searchQuery ? (
                 <button
@@ -247,9 +324,9 @@ export function PatientHome() {
                     searchInputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2.5 flex size-7 items-center justify-center rounded-full text-(--text-muted) hover:bg-(--surface-warm) hover:text-(--text-heading)"
+                  className="absolute right-1 flex size-12 items-center justify-center rounded-full text-(--text-muted) hover:text-(--text-heading)"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-5" aria-hidden />
                 </button>
               ) : null}
             </form>
@@ -258,310 +335,344 @@ export function PatientHome() {
               href="/patient/health"
               aria-label="View your notifications"
               onClick={() => setIsSearchOpen(false)}
-              className="flex size-10 shrink-0 items-center justify-center rounded-(--radius-card) border border-white/25 bg-white/10 text-white shadow-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-on-brand) m-press hover:bg-(--teal-800) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-on-brand) dark:hover:bg-(--surface-raised)"
             >
-              <Bell className="size-5" />
+              <Bell className="size-6" aria-hidden />
             </Link>
 
-            {/* Mobile-friendly Search & Quick Symptoms Dropdown (spans full width including space below notification bell) */}
-            {isSearchOpen && (
+            {/* Desktop: anchored dropdown under the field. */}
+            {isSearchOpen && !isPhone ? (
               <div
                 id="patient-home-search-dropdown"
                 data-slot="patient-home-search-dropdown"
-                className="absolute top-full left-0 right-0 z-50 mt-2 flex max-h-[calc(100vh-140px)] flex-col gap-3 overflow-y-auto rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-3.5 shadow-2xl transition-all"
+                className="absolute top-full right-0 left-0 z-50 mt-2 flex max-h-[calc(100dvh-140px)] flex-col overflow-y-auto rounded-(--m-radius-lg) bg-(--surface-raised) p-2 shadow-(--shadow-lg) animate-m-fade dark:border dark:border-(--border-subtle)"
               >
-                {searchQuery.trim() ? (
-                  <div className="flex flex-col gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSearchSubmit()}
-                      className="flex min-h-11 w-full items-center gap-2.5 rounded-(--radius-md) bg-(--surface-warm) px-3 py-2.5 text-left text-[13px] font-semibold text-(--action-primary) hover:bg-(--surface-accent-soft) transition-colors"
-                    >
-                      <Search className="size-4 shrink-0" aria-hidden />
-                      <span className="truncate">
-                        Search doctors for: <strong className="font-bold underline decoration-(--action-primary)/40 decoration-2 underline-offset-2">&ldquo;{searchQuery}&rdquo;</strong>
-                      </span>
-                    </button>
-
-                    <Link
-                      href="/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult"
-                      onClick={() => setIsSearchOpen(false)}
-                      className="flex min-h-11 items-center gap-2.5 rounded-(--radius-md) border border-(--border-subtle) px-3 py-2.5 text-[13px] font-semibold text-(--text-heading) hover:bg-(--surface-warm) transition-colors"
-                    >
-                      <Video className="size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
-                      <span>Consult now (on-demand)</span>
-                    </Link>
-
-                    <div className="pt-1">
-                      <p className="text-[11px] font-bold text-(--text-muted) uppercase tracking-wide">
-                        Related symptoms
-                      </p>
-                      {filteredSymptoms.length > 0 ? (
-                        <div className="mt-2 flex flex-col gap-1.5">
-                          {filteredSymptoms.map(({ label, query }) => (
-                            <Link
-                              key={query}
-                              href="/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult"
-                              onClick={() => setIsSearchOpen(false)}
-                              className="group flex min-h-11 items-center justify-between rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-warm) px-3.5 py-2.5 text-[13.5px] font-semibold text-(--text-heading) shadow-(--shadow-xs) hover:border-(--action-primary) hover:bg-(--surface-accent-soft) hover:text-(--action-primary) active:scale-[0.99] transition-all"
-                            >
-                              <span>{label}</span>
-                              <ChevronRight className="size-4 text-(--text-muted) transition-colors group-hover:text-(--action-primary)" />
-                            </Link>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="mt-2 rounded-(--radius-md) bg-(--surface-warm)/60 p-3 text-center text-xs text-(--text-muted)">
-                          No symptoms match &ldquo;{searchQuery}&rdquo;.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between gap-2 border-b border-(--border-subtle) pb-2">
-                      <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-(--status-available-fg) uppercase">
-                        <Stethoscope className="size-3.5" aria-hidden />
-                        Common symptoms
-                      </span>
-                      <span className="text-[11px] font-medium text-(--text-muted)">
-                        Pick one before you consult
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      {QUICK_SYMPTOMS.map(({ label, query }) => (
-                        <Link
-                          key={query}
-                          href="/patient/booking/createBooking?mode=on-demand&serviceRequested=teleconsult"
-                          onClick={() => setIsSearchOpen(false)}
-                          className="group flex min-h-11 items-center justify-between rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-warm) px-3.5 py-2.5 text-[13.5px] font-semibold text-(--text-heading) shadow-(--shadow-xs) hover:border-(--action-primary) hover:bg-(--surface-accent-soft) hover:text-(--action-primary) active:scale-[0.99] transition-all"
-                        >
-                          <span>{label}</span>
-                          <ChevronRight className="size-4 text-(--text-muted) transition-colors group-hover:text-(--action-primary)" />
-                        </Link>
-                      ))}
-                    </div>
-
-                    <div className="border-t border-(--border-subtle) pt-2">
-                      <Link
-                        href="/patient/booking/search"
-                        onClick={() => setIsSearchOpen(false)}
-                        className="flex min-h-11 items-center justify-between rounded-(--radius-md) px-3 py-2 text-[13px] font-semibold text-(--text-heading) hover:bg-(--surface-warm) hover:text-(--action-primary) transition-colors"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Search className="size-4 text-(--action-primary)" aria-hidden />
-                          See all doctors
-                        </span>
-                        <ChevronRight className="size-4 text-(--text-muted)" aria-hidden />
-                      </Link>
-                    </div>
-                  </>
-                )}
+                {suggestions}
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
 
-      {/* Dimmed backdrop scrim when search is open */}
-      {isSearchOpen && (
+      {/* Desktop: dim the page behind the dropdown. */}
+      {isSearchOpen && !isPhone ? (
         <div
           data-slot="patient-home-search-backdrop"
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-200"
+          className="fixed inset-0 z-40 bg-(--m-scrim) animate-m-fade"
           onClick={() => setIsSearchOpen(false)}
           aria-hidden="true"
         />
-      )}
+      ) : null}
 
-      {/* Main Home Content */}
-      <div
-        className={patientPageClass(
-          "wide",
-          "min-h-full justify-start gap-4 pt-4 pb-4 sm:pb-4",
-        )}
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:max-w-none lg:mx-0 lg:gap-5">
-          {/* --------------------------------------- 2. Emergency Interceptor Strip */}
-        <aside
-          role="note"
-          aria-label="Emergency notice"
-          className="flex items-center justify-between gap-3 rounded-(--radius-card) border border-(--danger-border) bg-(--danger-bg) p-3 text-(--danger-fg) shadow-(--shadow-xs)"
-        >
-          <div className="flex min-w-0 items-start gap-2.5">
-            <ShieldAlert className="mt-0.5 size-4.5 shrink-0 text-(--danger-fg)" aria-hidden />
-            <div className="min-w-0">
-              <p className="text-[13px] font-bold text-(--danger-fg)">
-                Not for emergencies
-              </p>
-              <p className="text-[11.5px] leading-tight text-(--danger-fg)/85">
-                If it&apos;s urgent, call 911 or go to a hospital right away.
-              </p>
-            </div>
-          </div>
-          <a
-            href="tel:911"
-            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-(--radius-pill) border border-(--danger-border) bg-(--surface-card) px-3 py-1.5 text-xs font-bold text-(--danger-fg) shadow-(--shadow-xs) hover:bg-(--danger-bg)"
-          >
-            <Phone className="size-3.5" aria-hidden />
-            911
-          </a>
-        </aside>
-
-        {/* ----------------------------- 3. Main Dashboard Grid (Responsive 2-column desktop) */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6 lg:items-start">
-          {/* Main Left Column: Hero Activity + Services Grid */}
-          <div className="flex flex-col gap-4 lg:col-span-8 lg:gap-5">
-            {error ? (
-              <HomeLoadError
-                error={error}
-                onRetry={() => void refetch()}
-                isFetching={isFetching}
-              />
-            ) : isLoading ? (
-              <div
-                data-slot="patient-home-loading"
-                role="status"
-                aria-label="Loading your consultations"
-                className="h-44 animate-pulse rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-warm)"
-              />
-            ) : (
-              <section
-                data-slot="patient-home-activity"
-                aria-label="Active consultation"
-                // Takes over from the loading block with a 150ms fade, no movement.
-                className="animate-in duration-150 ease-(--ease-out) fade-in"
-              >
-                <LiveActivityCard derivation={derivation} bookings={bookings} />
-              </section>
-            )}
-
-            {/* --------------------------------------- 4. Grab-Style 4x2 Service Grid */}
-            <section
-              data-slot="patient-home-services"
-              aria-label="Services"
-              className="flex flex-col gap-2.5 sm:gap-3"
+      {/* Phones: full-screen search panel above the tab bar. */}
+      {mobilePanelOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={searchPanelRef}
+              id="patient-home-search-dropdown"
+              data-slot="patient-home-search-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search symptoms or doctors"
+              className="fixed inset-0 z-[70] flex flex-col bg-(--surface-page) text-(--text-body) animate-m-fade"
             >
-              <h2 className="text-[17px] font-bold tracking-tight text-(--text-heading)">
-                Services
-              </h2>
-
-              <div className="grid grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4">
-                {SERVICE_TILES.map((tile) => {
-                  const Icon = tile.icon;
-                  return (
-                    <Link
-                      key={tile.title}
-                      href={tile.href}
-                      className="group flex min-h-[96px] flex-col items-center justify-center rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-2.5 py-3.5 text-center shadow-(--shadow-card) transition-all duration-200 hover:-translate-y-0.5 hover:border-(--action-primary) hover:shadow-(--shadow-md) active:translate-y-0 active:scale-[0.97] active:duration-(--dur-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:min-h-[108px] sm:p-4 lg:min-h-[116px]"
-                    >
-                      <span
-                        className={cn(
-                          "flex size-12 items-center justify-center rounded-xl transition-colors sm:size-14",
-                          tile.tone === "teal"
-                            ? "bg-(--surface-accent-soft) text-(--status-available-fg) group-hover:bg-(--action-primary) group-hover:text-(--action-primary-text)"
-                            : tile.tone === "navy"
-                              ? "bg-(--surface-brand-soft) text-(--text-heading) group-hover:bg-(--surface-brand) group-hover:text-(--text-on-brand)"
-                              : "bg-(--surface-accent-soft) text-(--text-muted) group-hover:text-(--text-heading)",
-                        )}
-                      >
-                        <Icon className="size-6 sm:size-7" aria-hidden />
-                      </span>
-
-                      <span className="mt-2.5 w-full truncate px-0.5 text-center text-[12.5px] font-bold leading-tight text-(--text-heading) sm:text-[13.5px]">
-                        {tile.title}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-
-          {/* Right Sidebar Column: "For you" Curated Advice Card & Clinical Assurance */}
-          <div className="flex flex-col gap-4 lg:col-span-4 lg:gap-5">
-            <section
-              aria-label="Daily health tips"
-              className="flex flex-col gap-2.5"
-            >
-              <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-(--text-heading)">
-                <HeartPulse className="size-4 text-(--status-available-fg)" aria-hidden />
-                For you
-              </h2>
-
-              <Link
-                href="/patient/health?tab=medhub"
-                className="group flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-3.5 sm:p-4 shadow-(--shadow-card) transition-all duration-200 hover:border-(--action-primary) hover:shadow-(--shadow-md) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--surface-accent-soft) text-(--status-available-fg)">
-                    <Stethoscope className="size-5.5" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="inline-block text-[11px] font-semibold text-(--status-available-fg) uppercase tracking-wide">
-                      Health care
-                    </span>
-                    <h3 className="mt-0.5 text-[14px] font-bold text-(--text-heading) group-hover:text-(--action-primary) line-clamp-2">
-                      Drinking enough water and getting rest
-                    </h3>
-                    <p className="mt-1 text-[12px] text-(--text-muted)">
-                      2 min read • BayanHealth Clinical Team
-                    </p>
-                  </div>
-                  <ChevronRight className="size-4.5 shrink-0 text-(--text-muted) transition-transform group-hover:translate-x-0.5 group-hover:text-(--action-primary)" />
-                </div>
-              </Link>
-
-              {/* Trust & Clinical Assurance Card */}
-              <div className="rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-(--text-muted)">
-                  The BayanHealth guarantee
-                </h3>
-                <ul className="mt-3 flex flex-col gap-2.5 text-[12.5px] text-(--text-body)">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="size-4 shrink-0 text-(--status-available-fg)" />
-                    <span>100% PRC-licensed doctors</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="size-4 shrink-0 text-(--status-available-fg)" />
-                    <span>FDA-compliant e-prescriptions</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="size-4 shrink-0 text-(--status-available-fg)" />
-                    <span>Safe and private medical records</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Quick Medical Guide Card */}
-              <div className="flex items-center justify-between gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-3.5 sm:p-4 shadow-(--shadow-card)">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-accent-soft) text-(--status-available-fg)">
-                    <BriefcaseMedical className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-(--text-heading) truncate">Need a guide?</p>
-                    <p className="text-[11.5px] text-(--text-muted) truncate">Learn how teleconsultation works</p>
-                  </div>
-                </div>
-                <Link
-                  href="/patient/health?tab=medhub"
-                  className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-(--radius-pill) border border-(--border-subtle) px-3 text-xs font-semibold text-(--text-heading) hover:bg-(--surface-warm)"
+              <div className="flex items-center gap-1 px-1 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-2">
+                <button
+                  type="button"
+                  aria-label="Close search"
+                  onClick={() => setIsSearchOpen(false)}
+                  className="flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press"
                 >
-                  Read
-                </Link>
+                  <ArrowLeft className="size-6" aria-hidden />
+                </button>
+                <form role="search" onSubmit={handleSearchSubmit} className="relative mr-3 flex min-w-0 flex-1 items-center">
+                  <input
+                    type="search"
+                    autoFocus
+                    enterKeyHint="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setIsSearchOpen(false);
+                    }}
+                    placeholder="Search symptoms or doctors…"
+                    aria-label="Search symptoms or doctors"
+                    className="h-12 w-full rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) pr-12 pl-4 m-body-md text-(--text-heading) placeholder:text-(--text-subtle) focus-visible:border-(--focus-ring) focus-visible:outline-none"
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-0 flex size-12 items-center justify-center rounded-full text-(--text-muted)"
+                    >
+                      <X className="size-5" aria-hidden />
+                    </button>
+                  ) : null}
+                </form>
               </div>
-            </section>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
+                {suggestions}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {/* Main home content */}
+      <div className={patientPageClass("wide", "min-h-full justify-start gap-6 pt-4")}>
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:mx-0 lg:max-w-none">
+          {/* --------------------------------------- 2. Emergency notice: one slim row */}
+          <aside
+            role="note"
+            aria-label="Emergency notice"
+            className="flex items-center justify-between gap-3 rounded-(--m-radius-md) bg-(--danger-bg) py-2 pr-2 pl-3 text-(--danger-fg)"
+          >
+            <p className="flex min-w-0 items-start gap-2.5 m-body-sm">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                <strong className="font-semibold">Not for emergencies.</strong>{" "}
+                If it&apos;s urgent, call 911 or go to a hospital right away.
+              </span>
+            </p>
+            <a
+              href="tel:911"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-(--radius-pill) bg-(--surface-card) px-4 m-label-sm text-(--danger-fg) m-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) dark:bg-(--surface-raised)"
+            >
+              <Phone className="size-4" aria-hidden />
+              Call 911
+            </a>
+          </aside>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-8">
+            {/* Main column: status + shortcuts */}
+            <div className="flex flex-col gap-8 lg:col-span-8">
+              {error ? (
+                <HomeLoadError
+                  error={error}
+                  onRetry={() => void refetch()}
+                  isFetching={isFetching}
+                />
+              ) : isLoading ? (
+                <div data-slot="patient-home-loading" role="status" aria-label="Loading your consultations">
+                  <CardSkeleton />
+                </div>
+              ) : derivation.state !== "IDLE" ? (
+                <section
+                  data-slot="patient-home-activity"
+                  aria-label="Active consultation"
+                  className="animate-m-fade"
+                >
+                  <LiveActivityCard derivation={derivation} bookings={bookings} />
+                </section>
+              ) : null}
+
+              {/* --------------------------------------- 3. Shortcuts (Base tiles) */}
+              <section
+                data-slot="patient-home-services"
+                aria-labelledby="patient-home-services-title"
+                className="flex flex-col gap-3"
+              >
+                <SectionHeader id="patient-home-services-title" title="Services" className="min-h-0" />
+                <div className="grid grid-cols-2 gap-3">
+                  {PRIMARY_TILES.map((tile, idx) => {
+                    const r = reveal(idx);
+                    return (
+                      <Tile
+                        key={tile.title}
+                        size="lg"
+                        href={tile.href}
+                        title={tile.title}
+                        description={tile.description}
+                        icon={tile.icon}
+                        illustration={tile.illustration}
+                        tone={tile.tone}
+                        emphasis={tile.emphasis}
+                        className={r.className}
+                        style={r.style}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-6">
+                  {SERVICE_TILES.map((tile, idx) => {
+                    const r = reveal(idx + 2);
+                    return (
+                      <Tile
+                        key={tile.title}
+                        href={tile.href}
+                        title={tile.title}
+                        icon={tile.icon}
+                        illustration={tile.illustration}
+                        tone={tile.tone}
+                        className={r.className}
+                        style={r.style}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+
+            {/* Side column: "For you" and assurance */}
+            <div className="flex min-w-0 flex-col gap-8 lg:col-span-4">
+              <section aria-labelledby="patient-home-for-you" className="flex min-w-0 flex-col gap-3">
+                <SectionHeader id="patient-home-for-you" title="For you" className="min-h-0" />
+                {/* Phones: a horizontal snap row that peeks the next card. Desktop: a stack. */}
+                <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:-mx-8 md:px-8 lg:mx-0 lg:snap-none lg:flex-col lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+                  <Link
+                    href="/patient/health?tab=medhub"
+                    className="group flex w-[82%] shrink-0 snap-start items-start gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 m-press hover:border-(--border-strong) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) sm:w-80 lg:w-auto"
+                  >
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--folk-lagoon-bg) p-1.5">
+                      <Illustration name="patient/care-guide" size="xs" className="w-11" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="line-clamp-2 m-label-md text-(--text-heading)">
+                        Drinking enough water and getting rest
+                      </span>
+                      <span className="m-body-sm text-(--text-muted)">2 min read · BayanHealth Clinical Team</span>
+                    </span>
+                    <ChevronRight className="mt-0.5 size-5 shrink-0 text-(--text-subtle)" aria-hidden />
+                  </Link>
+
+                  <Link
+                    href="/patient/health?tab=medhub"
+                    className="group flex w-[82%] shrink-0 snap-start items-start gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 m-press hover:border-(--border-strong) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) sm:w-80 lg:w-auto"
+                  >
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--folk-sun-bg) text-(--folk-sun-fg)">
+                      <BookOpen className="size-6" aria-hidden />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="m-label-md text-(--text-heading)">Need a guide?</span>
+                      <span className="m-body-sm text-(--text-muted)">Learn how teleconsultation works</span>
+                    </span>
+                    <ChevronRight className="mt-0.5 size-5 shrink-0 text-(--text-subtle)" aria-hidden />
+                  </Link>
+                </div>
+              </section>
+
+              {/* Trust & clinical assurance: a plain list, not another card */}
+              <section aria-labelledby="patient-home-guarantee" className="flex flex-col gap-3">
+                <SectionHeader id="patient-home-guarantee" title="The BayanHealth guarantee" as="h2" className="min-h-0" />
+                <ListGroup aria-labelledby="patient-home-guarantee">
+                  <ListItem icon={CheckCircle2} iconTone="teal" label="100% PRC-licensed doctors" />
+                  <ListItem icon={ShieldCheck} iconTone="lagoon" label="FDA-compliant e-prescriptions" />
+                  <ListItem icon={CheckCircle2} iconTone="coral" label="Safe and private medical records" />
+                </ListGroup>
+              </section>
+
+              {/* Below-the-fold non-obstructive partner card (never above clinical CTAs) */}
+              <SponsoredPartnerCard slot="patient-home" />
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
   );
 }
 
 /**
- * Live Activity Card: displays the most relevant card based on patient's current state.
+ * Search suggestions, shared by the desktop dropdown and the phone panel.
+ * Same links and copy as before; rows are Base list rows (48px+).
+ */
+function SearchSuggestions({
+  query,
+  filteredSymptoms,
+  onSubmit,
+  onClose,
+}: {
+  query: string;
+  filteredSymptoms: readonly { label: string; query: string }[];
+  onSubmit: () => void;
+  onClose: () => void;
+}) {
+  if (query.trim()) {
+    return (
+      <div className="flex flex-col gap-2 py-1">
+        <ListGroup variant="flush" aria-label="Search actions">
+          <ListItem
+            onClick={onSubmit}
+            icon={Search}
+            iconTone="teal"
+            chevron
+            label={
+              <span className="block truncate">
+                Search doctors for: <span className="text-(--action-primary)">&ldquo;{query}&rdquo;</span>
+              </span>
+            }
+          />
+          <ListItem
+            href={CONSULT_NOW_HREF}
+            onClick={onClose}
+            icon={Video}
+            iconTone="teal"
+            label="Consult now (on-demand)"
+          />
+        </ListGroup>
+        <h3 className="px-4 pt-2 m-label-sm text-(--text-muted)">Related symptoms</h3>
+        {filteredSymptoms.length > 0 ? (
+          <ListGroup variant="flush" aria-label="Related symptoms">
+            {filteredSymptoms.map(({ label, query: q }) => (
+              <ListItem key={q} href={CONSULT_NOW_HREF} onClick={onClose} label={label} />
+            ))}
+          </ListGroup>
+        ) : (
+          <p className="px-4 py-3 m-body-sm text-(--text-muted)">No symptoms match &ldquo;{query}&rdquo;.</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1 py-1">
+      <div className="flex flex-col gap-0.5 px-4 pt-2 pb-1">
+        <h3 className="flex items-center gap-1.5 m-label-md text-(--text-heading)">
+          <Stethoscope className="size-4 text-(--status-available-fg)" aria-hidden />
+          Common symptoms
+        </h3>
+        <span className="m-body-sm text-(--text-muted)">Pick one before you consult</span>
+      </div>
+      <ListGroup variant="flush" aria-label="Common symptoms">
+        {QUICK_SYMPTOMS.map(({ label, query: q }) => (
+          <ListItem key={q} href={CONSULT_NOW_HREF} onClick={onClose} label={label} />
+        ))}
+      </ListGroup>
+      <div className="mt-1 border-t border-(--border-subtle) pt-1">
+        <ListItem
+          href="/patient/booking/search"
+          onClick={onClose}
+          icon={Search}
+          iconTone="teal"
+          label="See all doctors"
+          divider={false}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Status tag on a home status card: words and an icon, never colour alone. */
+function StatusTag({ icon: Icon, children, tone = "teal" }: { icon: typeof Clock; children: React.ReactNode; tone?: "teal" | "attention" | "neutral" }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex w-fit items-center gap-1.5 rounded-(--radius-pill) px-2.5 py-1 m-label-sm",
+        tone === "teal" && "bg-(--surface-accent-soft) text-(--status-available-fg) dark:bg-(--folk-teal-bg)",
+        tone === "attention" && "bg-(--attention-bg) text-(--attention-fg)",
+        tone === "neutral" && "bg-(--surface-sunken) text-(--text-heading) dark:bg-(--surface-raised)",
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Live Activity Card: the most relevant status for the patient right now.
+ * Flat Base status card: a tag, a title, one line of body, one full-width
+ * 56px action. Copy and hrefs are unchanged. Not rendered when idle.
  */
 function LiveActivityCard({
   derivation,
@@ -586,42 +697,31 @@ function LiveActivityCard({
     ? formatDoctorName(doctorQuery.data.fullName)
     : "PRC Doctor";
 
+  const card = "flex flex-col gap-3 rounded-(--m-radius-lg) border p-4 sm:p-5";
+  const cta = "h-(--m-target-lg) w-full justify-center font-bold md:w-auto md:min-w-64 md:self-start";
+
   if (derivation.state === "LIVE_ROOM" && active) {
     return (
       <div
         data-slot="patient-home-hero"
         data-state="LIVE_ROOM"
-        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-(--radius-card) border-2 border-(--action-primary) bg-(--surface-accent-soft) p-4 sm:p-5 shadow-(--shadow-card)"
+        className={cn(card, "border-(--action-primary) bg-(--surface-accent-soft) dark:bg-(--folk-teal-bg)")}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-(--radius-pill) border border-(--action-primary)/30 bg-(--action-primary)/10 px-2.5 py-1 text-[11px] font-bold text-(--status-available-fg) uppercase tracking-wide">
-              <span className="size-2 rounded-full bg-(--action-primary)" />
-              Live Consultation
-            </span>
-            <span className="text-xs font-semibold text-(--status-available-fg)">
-              Your room is open
-            </span>
-          </div>
-
-          <h3 className="mt-2 text-[18px] sm:text-[20px] font-bold text-(--text-heading)">
-            Your consultation has started
-          </h3>
-          <p className="mt-0.5 text-[14px] text-(--text-body)">
+        <StatusTag icon={Video}>Live consultation · Your room is open</StatusTag>
+        <div className="flex flex-col gap-1">
+          <h3 className="m-heading-md text-(--text-heading)">Your consultation has started</h3>
+          <p className="m-body-md text-(--text-body)">
             {doctorName} is waiting in the consultation room. Tap to go back now.
           </p>
         </div>
-
-        <div className="shrink-0 w-full sm:w-auto">
-          <BrandLinkButton
-            href={`/consultation/room/${encodeURIComponent(active.bookingId)}`}
-            size="md"
-            iconRight={<ArrowRight className="size-4" />}
-            className="w-full sm:w-56 bg-(--action-primary) text-(--action-primary-text) justify-center shadow-(--shadow-sm) font-bold"
-          >
-            Back to your consultation
-          </BrandLinkButton>
-        </div>
+        <BrandLinkButton
+          href={`/consultation/room/${encodeURIComponent(active.bookingId)}`}
+          size="md"
+          iconRight={<ArrowRight className="size-4" />}
+          className={cta}
+        >
+          Back to your consultation
+        </BrandLinkButton>
       </div>
     );
   }
@@ -634,41 +734,32 @@ function LiveActivityCard({
       <div
         data-slot="patient-home-hero"
         data-state="ON_DEMAND_WAITING"
-        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-(--radius-card) border-2 border-(--action-primary) bg-(--surface-accent-soft) p-4 sm:p-5 shadow-(--shadow-card)"
+        className={cn(card, "border-(--action-primary) bg-(--surface-accent-soft) dark:bg-(--folk-teal-bg)")}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-(--radius-pill) border border-(--action-primary)/30 bg-(--action-primary)/10 px-2.5 py-1 text-[11px] font-bold text-(--status-available-fg) uppercase tracking-wide">
-              <span className="size-2 rounded-full bg-(--action-primary)" />
-              {isRoomReady ? "Room ready" : "In the queue"}
-            </span>
-            <span className="text-xs font-semibold text-(--status-available-fg)">
-              {isDoctorAssigned ? `Assigned to ${doctorName}` : "Finding an available doctor…"}
-            </span>
-          </div>
-
-          <h3 className="mt-2 text-[18px] sm:text-[20px] font-bold text-(--text-heading)">
+        <StatusTag icon={isRoomReady ? Video : Clock}>
+          {isRoomReady ? "Room ready" : "In the queue"} ·{" "}
+          {isDoctorAssigned ? `Assigned to ${doctorName}` : "Finding an available doctor…"}
+        </StatusTag>
+        <div className="flex flex-col gap-1">
+          <h3 className="m-heading-md text-(--text-heading)">
             {isRoomReady
               ? "Your teleconsultation is open"
               : "Your teleconsultation request is active"}
           </h3>
-          <p className="mt-0.5 text-[13.5px] text-(--text-body)">
+          <p className="m-body-md text-(--text-body)">
             {isRoomReady
               ? `You can now join the waiting room to talk with ${doctorName}.`
               : "Please stay on the line. We'll connect you with the first available licensed doctor."}
           </p>
         </div>
-
-        <div className="shrink-0 w-full sm:w-auto">
-          <BrandLinkButton
-            href={`/patient/booking/getBooking/${encodeURIComponent(active.bookingId)}`}
-            size="md"
-            iconRight={<ArrowRight className="size-4" />}
-            className="w-full sm:w-56 bg-(--action-primary) text-(--action-primary-text) justify-center shadow-(--shadow-sm) font-bold"
-          >
-            {isRoomReady ? "Join waiting room" : "Back to consultation status"}
-          </BrandLinkButton>
-        </div>
+        <BrandLinkButton
+          href={`/patient/booking/getBooking/${encodeURIComponent(active.bookingId)}`}
+          size="md"
+          iconRight={<ArrowRight className="size-4" />}
+          className={cta}
+        >
+          {isRoomReady ? "Join waiting room" : "Back to consultation status"}
+        </BrandLinkButton>
       </div>
     );
   }
@@ -678,34 +769,23 @@ function LiveActivityCard({
       <div
         data-slot="patient-home-hero"
         data-state="UNFINISHED_INTAKE"
-        className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-(--radius-card) border-2 border-amber-500/80 bg-amber-50/80 dark:bg-amber-950/30 p-4 sm:p-5 shadow-(--shadow-card)"
+        className={cn(card, "border-(--attention-border)/60 bg-(--attention-bg)")}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 dark:bg-amber-900/60 px-2.5 py-1 text-[11px] font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
-              <Clock className="size-3 text-amber-700 dark:text-amber-400" />
-              Unfinished consultation
-            </span>
-          </div>
-
-          <h3 className="mt-2 text-[18px] sm:text-[20px] font-bold text-slate-900 dark:text-slate-100">
-            We still need a few details
-          </h3>
-          <p className="mt-0.5 text-[13.5px] text-slate-600 dark:text-slate-300">
+        <StatusTag icon={Clock} tone="attention">Unfinished consultation</StatusTag>
+        <div className="flex flex-col gap-1">
+          <h3 className="m-heading-md text-(--text-heading)">We still need a few details</h3>
+          <p className="m-body-md text-(--text-body)">
             You started a booking. Complete the intake form or payment hold to join the doctor&apos;s queue.
           </p>
         </div>
-
-        <div className="shrink-0 w-full sm:w-auto">
-          <BrandLinkButton
-            href={`/patient/booking/getBooking/${encodeURIComponent(active.bookingId)}`}
-            size="md"
-            iconRight={<ArrowRight className="size-4" />}
-            className="w-full sm:w-56 bg-amber-600 hover:bg-amber-700 text-white justify-center shadow-(--shadow-sm) font-bold"
-          >
-            Continue booking
-          </BrandLinkButton>
-        </div>
+        <BrandLinkButton
+          href={`/patient/booking/getBooking/${encodeURIComponent(active.bookingId)}`}
+          size="md"
+          iconRight={<ArrowRight className="size-4" />}
+          className={cta}
+        >
+          Continue booking
+        </BrandLinkButton>
       </div>
     );
   }
@@ -715,41 +795,31 @@ function LiveActivityCard({
       <div
         data-slot="patient-home-hero"
         data-state="SCHEDULED"
-        className="flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)"
+        className={cn(card, "border-(--border-subtle) bg-(--surface-card)")}
       >
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-(--status-available-fg)">
-            <CalendarClock className="size-4" aria-hidden />
-            Upcoming consultation
-          </span>
-          <span className="rounded-full bg-(--surface-accent-soft) px-2 py-0.5 text-[11px] font-bold text-(--status-available-fg)">
-            Confirmed
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <StatusTag icon={CalendarClock}>Upcoming consultation</StatusTag>
+          <span className="m-label-sm text-(--status-available-fg)">Confirmed</span>
         </div>
-
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-[16px] font-bold text-(--text-heading)">
-              {doctorName}
-            </h3>
-            <p className="mt-0.5 text-[13.5px] text-(--text-muted)">
-              {formatConsultationDateTime(active.scheduledAt)}
-            </p>
-          </div>
-          <Link
-            href={`/patient/booking/getBooking/${active.bookingId}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-(--radius-pill) border border-(--border-default) bg-(--surface-warm) px-3 py-1.5 text-xs font-bold text-(--text-heading) hover:bg-(--surface-card)"
-          >
-            View
-          </Link>
+        <div className="flex flex-col gap-1">
+          <h3 className="m-heading-sm text-(--text-heading)">{doctorName}</h3>
+          <p className="m-body-md text-(--text-muted)">{formatConsultationDateTime(active.scheduledAt)}</p>
         </div>
-
-        <p className="flex items-start gap-1.5 rounded-(--radius-md) bg-(--surface-warm) p-2.5 text-[12px] text-(--text-muted)">
-          <Info className="mt-0.5 size-3.5 shrink-0 text-(--status-available-fg)" aria-hidden />
+        <p className="flex items-start gap-2 rounded-(--m-radius-md) bg-(--surface-sunken) p-3 m-body-sm text-(--text-body) dark:bg-(--surface-raised)">
+          <Info className="mt-0.5 size-4 shrink-0 text-(--status-available-fg)" aria-hidden />
           <span>
             <strong className="font-semibold text-(--text-heading)">Reminder:</strong> Have photos of past prescriptions or lab results ready before the call starts.
           </span>
         </p>
+        <BrandLinkButton
+          href={`/patient/booking/getBooking/${active.bookingId}`}
+          variant="outline"
+          size="md"
+          iconRight={<ChevronRight className="size-4" />}
+          className="w-full justify-center md:w-auto md:self-start"
+        >
+          View
+        </BrandLinkButton>
       </div>
     );
   }
@@ -759,72 +829,39 @@ function LiveActivityCard({
       <div
         data-slot="patient-home-hero"
         data-state="POST_CONSULT"
-        className="flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)"
+        className={cn(card, "border-(--border-subtle) bg-(--surface-card)")}
       >
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-(--status-available-fg)">
-            <CheckCircle2 className="size-4 text-(--status-available-fg)" />
-            Consultation finished
-          </span>
-          <span className="text-xs text-(--text-subtle)">Recent</span>
+        <div className="flex items-center justify-between gap-2">
+          <StatusTag icon={CheckCircle2}>Consultation finished</StatusTag>
+          <span className="m-body-sm text-(--text-muted)">Recent</span>
         </div>
-
-        <div>
-          <h3 className="text-[16px] font-bold text-(--text-heading)">
-            Care summary from {doctorName}
-          </h3>
-          <p className="mt-0.5 text-[13px] text-(--text-muted)">
+        <div className="flex flex-col gap-1">
+          <h3 className="m-heading-sm text-(--text-heading)">Care summary from {doctorName}</h3>
+          <p className="m-body-md text-(--text-muted)">
             You can now view or download your digital prescription and medical advice.
           </p>
         </div>
-
-        <div className="flex gap-2 pt-1">
+        <div className="flex gap-2">
+          <Link
+            href="/patient/booking/createBooking?mode=on-demand"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-(--radius-pill) border border-(--border-default) px-5 m-label-md text-(--text-heading) m-press hover:border-(--border-strong) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          >
+            Book again
+          </Link>
           <BrandLinkButton
             href="/patient/health?tab=records"
-            size="sm"
-            className="flex-1"
+            size="md"
+            className="flex-1 justify-center"
             iconRight={<ChevronRight className="size-4" />}
           >
             Open care kit
           </BrandLinkButton>
-          <Link
-            href="/patient/booking/createBooking?mode=on-demand"
-            className="inline-flex min-h-11 items-center justify-center rounded-(--radius-pill) border border-(--border-subtle) px-3 text-xs font-semibold text-(--text-heading) hover:bg-(--surface-warm)"
-          >
-            Book again
-          </Link>
         </div>
       </div>
     );
   }
 
-  // Default IDLE State
-  return (
-    <div
-      data-slot="patient-home-hero"
-      data-state="IDLE"
-      className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 sm:p-5 shadow-(--shadow-card)"
-    >
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[20px] sm:text-[22px] font-bold text-(--text-heading) leading-snug">
-          Need a doctor now?
-        </h3>
-        <p className="mt-1 text-[13px] sm:text-[13.5px] text-(--text-muted)">
-          A PRC doctor is available within 5–15 minutes for an immediate teleconsultation.
-        </p>
-      </div>
-
-      <div className="shrink-0 w-full sm:w-auto">
-        <BrandLinkButton
-          href="/patient/booking/createBooking?mode=on-demand"
-          size="md"
-          className="w-full sm:w-52 bg-(--action-primary) text-(--action-primary-text) justify-center shadow-(--shadow-sm)"
-        >
-          Consult now
-        </BrandLinkButton>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 /**
@@ -845,7 +882,7 @@ function HomeLoadError({
   return (
     <section
       data-slot="patient-home-error"
-      className="flex flex-col gap-3 rounded-2xl border border-(--danger-border) bg-(--danger-bg) p-4 md:p-5"
+      className="flex flex-col gap-3 rounded-(--m-radius-lg) border border-(--danger-border)/50 bg-(--danger-bg) p-4 md:p-5"
     >
       <div className="flex items-start gap-3">
         <AlertCircleIcon
@@ -853,24 +890,24 @@ function HomeLoadError({
           aria-hidden
         />
         <div className="min-w-0">
-          <p className="text-[16px] font-bold text-(--danger-fg)">
+          <p className="m-label-md text-(--danger-fg)">
             We couldn&apos;t load your consultations
           </p>
-          <p className="mt-0.5 text-[14.5px] leading-[1.45] text-(--danger-fg)">
+          <p className="mt-0.5 m-body-sm text-(--danger-fg)">
             {message}
           </p>
         </div>
       </div>
       <Button
         variant="outline"
-        size="sm"
+        size="touch"
         onClick={onRetry}
         disabled={isFetching}
         className="self-start"
       >
         {isFetching ? (
           <>
-            <Spinner className="mr-2 size-3" />
+            <Spinner className="mr-2 size-4" />
             Retrying…
           </>
         ) : (
@@ -880,4 +917,3 @@ function HomeLoadError({
     </section>
   );
 }
-

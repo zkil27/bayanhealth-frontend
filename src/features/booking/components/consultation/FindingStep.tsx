@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { WaitingJeepney } from "../WaitingJeepney";
 import { DeviceCheckButton } from "@/features/patient/components/homepage/DeviceCheckButton";
+import { SponsoredPartnerCard } from "@/features/patient/components/partner";
 import { Booking } from "../../types/booking.types";
 import type { FindingState } from "../../hooks/useFinding";
 import { useCancelBooking } from "../../hooks/useCancelBooking";
@@ -191,6 +192,8 @@ export function FindingStep({ booking, finding, isReview }: FindingStepProps) {
       <p aria-live="polite" className="sr-only">{message}</p>
 
       <WhileYouWait />
+
+      <SponsoredPartnerCard slot="waiting-room" className="mt-5" />
 
       {isAwaitingAcceptance ? <OnDemandWaitPanel booking={booking} /> : null}
     </div>

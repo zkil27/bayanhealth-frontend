@@ -8,6 +8,7 @@ import {
 } from "./content";
 import { HeroImageCycler } from "./HeroImageCycler";
 import { LandingButton, LandingTextLink } from "./LandingButton";
+import { PartitionStamp } from "@/components/primitives/FilipinoPattern";
 
 export interface HeroSectionProps {
   variant: "authenticated" | "unauthenticated";
@@ -135,13 +136,21 @@ export function HeroSection({
         )}
       </div>
 
-      <HeroImageCycler
-        images={HERO_CONTENT.images}
-        alt={HERO_CONTENT.imageAlt}
-        priority
-        className="aspect-[4/3] w-full shadow-(--shadow-lg) lg:aspect-[5/4]"
-        sizes="(min-width: 1024px) 50vw, 100vw"
-      />
+      <div className="relative">
+        <HeroImageCycler
+          images={HERO_CONTENT.images}
+          alt={HERO_CONTENT.imageAlt}
+          priority
+          className="aspect-[4/3] w-full shadow-(--shadow-lg) lg:aspect-[5/4]"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-4 -left-4 hidden rounded-2xl border border-(--border-subtle) bg-(--surface-card) p-2 shadow-(--shadow-md) sm:block"
+        >
+          <PartitionStamp layout="2x2" tone="balanced" className="size-14" />
+        </div>
+      </div>
     </section>
   );
 }

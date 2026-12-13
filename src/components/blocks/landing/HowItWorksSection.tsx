@@ -16,22 +16,29 @@ import { JOURNEY_CONTENT, type StepItem } from "./content";
  * interactive, so they do not lift on hover. On desktop a 1px rule runs behind
  * the step icons so the row reads as one sequence.
  */
+const STEP_BADGE_TONES: Record<number, string> = {
+  1: "bg-(--surface-brand) text-(--text-on-brand)",
+  2: "bg-(--folk-sun-accent) text-(--folk-on-sun)",
+  3: "bg-(--folk-coral-accent) text-white",
+  4: "bg-(--surface-card) text-(--folk-lagoon-fg)",
+};
+
 export function HowItWorksSection({ steps }: { steps: StepItem[] }) {
   return (
     <section
       id="how-it-works"
       aria-labelledby="journey-heading"
-      className="scroll-mt-16 bg-(--surface-inverse) py-16 lg:py-24"
+      className="scroll-mt-16 bg-(--action-primary) py-16 lg:py-24"
     >
       <div id="paano-ito-gumagana" className="mx-auto max-w-7xl scroll-mt-16 px-4 lg:px-8">
         <div className="flex max-w-2xl flex-col gap-3">
           <h2
             id="journey-heading"
-            className="font-display text-3xl font-bold tracking-[-0.02em] text-balance text-(--text-on-accent) md:text-[2.75rem] md:leading-[1.1]"
+            className="font-display text-3xl font-bold tracking-[-0.02em] text-balance text-white md:text-[2.75rem] md:leading-[1.1]"
           >
             {JOURNEY_CONTENT.heading}
           </h2>
-          <p className="text-base leading-relaxed text-(--text-on-accent) md:text-lg">
+          <p className="text-base leading-relaxed text-white/95 md:text-lg">
             {JOURNEY_CONTENT.subheading}
           </p>
         </div>
@@ -41,28 +48,24 @@ export function HowItWorksSection({ steps }: { steps: StepItem[] }) {
             aria-hidden
             // Runs from the first icon's centre to the last: column 4 starts at
             // 75% + 0.75 × gap (18px), plus half the 56px icon.
-            className="absolute top-7 right-[calc(25%-46px)] left-7 hidden h-px bg-(--text-on-accent) opacity-40 lg:block"
+            className="absolute top-7 right-[calc(25%-46px)] left-7 hidden h-px bg-white opacity-40 lg:block"
           />
           {steps.map((step) => (
             <li key={step.number} className="relative flex gap-4 lg:flex-col">
               <span
                 aria-hidden
-                className={`flex size-14 shrink-0 items-center justify-center rounded-full ring-4 ring-(--surface-inverse) ${
-                  // The first step is filled navy to mark where the journey
-                  // starts; the rest are the same shape on white, so the row
-                  // reads as one sequence rather than four unrelated badges.
-                  step.number === 1
-                    ? "bg-(--surface-brand) text-(--text-on-brand)"
-                    : "bg-(--surface-card) text-(--status-available-fg)"
+                className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ring-4 ring-(--action-primary) shadow-(--shadow-sm) ${
+                  STEP_BADGE_TONES[step.number] ??
+                  "bg-(--surface-card) text-(--status-available-fg)"
                 }`}
               >
                 <step.icon className="size-6" />
               </span>
               <div className="flex flex-col gap-1.5 pt-1 lg:pt-0">
-                <h3 className="text-lg font-bold text-(--text-on-accent)">
+                <h3 className="text-lg font-bold text-white">
                   <span className="tabular-nums">{step.number}.</span> {step.title}
                 </h3>
-                <p className="max-w-[34ch] text-base leading-relaxed text-(--text-on-accent)">
+                <p className="max-w-[34ch] text-base leading-relaxed text-white/95">
                   {step.description}
                 </p>
               </div>

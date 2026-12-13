@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AppLogo } from "@/components/primitives/Logo/AppLogo";
+import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
 
 import {
   EMERGENCY_NOTICE,
@@ -17,6 +18,7 @@ export function FooterSection() {
 
   return (
     <footer className="bg-(--surface-brand) text-(--text-on-brand)">
+      <FolkMosaicBand variant="divider" />
       <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col items-start gap-4">

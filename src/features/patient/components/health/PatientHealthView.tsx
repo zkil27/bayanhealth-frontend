@@ -164,12 +164,12 @@ export function PatientHealthView() {
                 setSearchOpen((open) => !open);
                 if (searchOpen) setQuery("");
               }}
-              className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-md) border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press hover:bg-(--surface-warm) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
             >
               {searchOpen ? (
-                <X className="size-4.5" />
+                <X className="size-6" aria-hidden />
               ) : (
-                <Search className="size-4.5" />
+                <Search className="size-6" aria-hidden />
               )}
             </button>
           ) : null
@@ -185,7 +185,7 @@ export function PatientHealthView() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter by doctor, service, medicine or document…"
             aria-label="Filter your health records"
-            className="h-11 w-full rounded-(--radius-md) border border-(--border-default) bg-(--surface-card) px-3.5 text-[15px] text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="h-12 w-full rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-card) px-4 m-body-md text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           />
         )}
 
@@ -194,17 +194,21 @@ export function PatientHealthView() {
           active={active}
           onChange={selectTab}
           ariaLabel="Health sections"
+          size="touch"
         />
 
-        {active === "overview" ? (
-          <HealthOverviewTab />
-        ) : active === "medhub" ? (
-          <PatientMedHub />
-        ) : active === "medicines" ? (
-          <PatientMedicinesTab query={query} />
-        ) : (
-          <PatientRecordsTab query={query} filter={filter} onFilterChange={selectFilter} />
-        )}
+        {/* Keyed so each tab change is one calm cross-fade (opacity only). */}
+        <div key={active} className="animate-m-fade">
+          {active === "overview" ? (
+            <HealthOverviewTab />
+          ) : active === "medhub" ? (
+            <PatientMedHub />
+          ) : active === "medicines" ? (
+            <PatientMedicinesTab query={query} />
+          ) : (
+            <PatientRecordsTab query={query} filter={filter} onFilterChange={selectFilter} />
+          )}
+        </div>
       </div>
     </div>
   );

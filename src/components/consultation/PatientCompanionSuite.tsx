@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -92,7 +92,7 @@ export function PatientCompanionSuite({
           <TabsList className="h-auto w-full gap-1 rounded-xl bg-(--surface-warm) p-1 sm:rounded-2xl border border-(--border-subtle)">
             <TabsTrigger
               value="chat"
-              className="flex-1 gap-2 min-h-11 rounded-lg py-2 text-xs sm:text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle)"
+              className="flex-1 gap-2 min-h-12 rounded-lg py-2 text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle) dark:data-active:bg-(--surface-raised) dark:data-active:text-(--text-heading)"
             >
               <MessageSquare className="size-4 shrink-0" />
               <span className="xs:hidden">Chat</span>
@@ -101,7 +101,7 @@ export function PatientCompanionSuite({
             </TabsTrigger>
             <TabsTrigger
               value="intake"
-              className="flex-1 gap-2 min-h-11 rounded-lg py-2 text-xs sm:text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle)"
+              className="flex-1 gap-2 min-h-12 rounded-lg py-2 text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle) dark:data-active:bg-(--surface-raised) dark:data-active:text-(--text-heading)"
             >
               <FileText className="size-4 shrink-0" />
               <span className="xs:hidden">My Info</span>
@@ -109,7 +109,7 @@ export function PatientCompanionSuite({
             </TabsTrigger>
             <TabsTrigger
               value="nextSteps"
-              className="flex-1 gap-2 min-h-11 rounded-lg py-2 text-xs sm:text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle)"
+              className="flex-1 gap-2 min-h-12 rounded-lg py-2 text-sm font-bold text-(--text-muted) hover:text-(--text-heading) data-active:bg-(--surface-card) data-active:text-(--navy-700) data-active:shadow-xs data-active:border data-active:border-(--border-subtle) dark:data-active:bg-(--surface-raised) dark:data-active:text-(--text-heading)"
             >
               <CheckCircle2 className="size-4 shrink-0" />
               <span>Next Steps</span>
@@ -157,23 +157,23 @@ export function PatientCompanionSuite({
 
       <details
         data-slot="patient-companion-failsafe-mobile"
-        className="group shrink-0 border-t border-amber-200/80 bg-amber-50 text-sm text-amber-950 sm:hidden"
+        className="group shrink-0 border-t border-(--attention-border)/40 bg-(--attention-bg) text-sm text-(--attention-fg) sm:hidden"
       >
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3.5 font-semibold marker:hidden">
-          <PhoneCall className="size-4 shrink-0 text-amber-800" />
+          <PhoneCall className="size-4 shrink-0" aria-hidden />
           <span>If video disconnects</span>
-          <span className="ml-auto rounded-md bg-amber-200/60 px-2 py-0.5 text-xs font-bold text-amber-900 group-open:hidden">View details</span>
-          <span className="ml-auto hidden rounded-md bg-amber-200/60 px-2 py-0.5 text-xs font-bold text-amber-900 group-open:inline">Close</span>
+          <span className="ml-auto rounded-(--m-radius-sm) bg-(--surface-card)/70 px-2 py-0.5 m-caption font-bold group-open:hidden">View details</span>
+          <span className="ml-auto hidden rounded-(--m-radius-sm) bg-(--surface-card)/70 px-2 py-0.5 m-caption font-bold group-open:inline">Close</span>
         </summary>
-        <p className="border-t border-amber-200/60 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed text-amber-900">
+        <p className="border-t border-(--attention-border)/30 px-3.5 py-2.5 m-body-sm">
           Your doctor will reach out directly on your verified mobile number — no need to redial or worry.
         </p>
       </details>
       <div
         data-slot="patient-companion-failsafe"
-        className="hidden shrink-0 items-center gap-2.5 border-t border-amber-200/80 bg-amber-50 p-3 text-xs sm:text-sm text-amber-950 sm:flex"
+        className="hidden shrink-0 items-center gap-2.5 border-t border-(--attention-border)/40 bg-(--attention-bg) p-3 m-body-sm text-(--attention-fg) sm:flex"
       >
-        <PhoneCall className="size-4 shrink-0 text-amber-800" />
+        <PhoneCall className="size-4 shrink-0" aria-hidden />
         <span>
           If the video disconnects, your doctor will reach out on your verified mobile
           number — no need to redial.

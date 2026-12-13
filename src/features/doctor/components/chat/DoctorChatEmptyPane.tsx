@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { MessageSquareText, ShieldAlert, ArrowRight } from "lucide-react";
+import { ShieldAlert, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Illustration } from "@/components/primitives/Illustration";
+import { PartitionStamp } from "@/components/primitives/FilipinoPattern";
 import { cn } from "@/lib/utils";
 import {
   fetchConversationPage,
@@ -34,9 +36,8 @@ export function DoctorChatEmptyPane() {
       className="flex h-full w-full flex-1 flex-col items-center justify-center p-6 text-center"
     >
       <div className="flex max-w-sm flex-col items-center gap-4">
-        <div className="flex size-16 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-warm) text-(--action-primary) shadow-2xs">
-          <MessageSquareText className="size-8" strokeWidth={1.75} />
-        </div>
+        <Illustration name="shared/no-conversations" size="sm" />
+        <PartitionStamp layout="1x4" tone="quiet" className="h-3.5 w-14 opacity-75" />
 
         <div className="flex flex-col gap-1.5">
           <h2 className="font-display text-lg font-bold text-(--text-heading)">

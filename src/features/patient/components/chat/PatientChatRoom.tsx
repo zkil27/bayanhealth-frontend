@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Illustration } from "@/components/primitives/Illustration";
 import { useEffect, useRef } from "react";
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { useVisualViewportHeight } from "@/hooks/use-visual-viewport-height";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { MAX_CHAT_MESSAGE_LENGTH, isChatWritable } from "@/lib/chat";
@@ -106,6 +107,8 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
   // this thread, e.g. the completed booking, instead of the chat list the
   // patient nav no longer shows.
   const returnTo = safeReturnTo(searchParams.get("returnTo"), "/patient/");
+  // Size the room to the visual viewport so the composer stays above the on-screen keyboard.
+  const viewportHeight = useVisualViewportHeight();
   const seededRef = useRef(false);
   useEffect(() => {
     if (seededRef.current) return;
@@ -143,15 +146,16 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
        * usable on a phone. The viewport subtraction clears the shell's own
        * chrome (breadcrumb on desktop, the floating nav bar on mobile).
        */
-      className="mx-auto flex h-[calc(100dvh-9rem)] min-h-[24rem] w-full max-w-lg flex-col px-4 pt-2 md:h-[calc(100dvh-8rem)] md:max-w-3xl md:px-8 lg:mx-0 lg:pl-[18rem] lg:pr-8 lg:max-w-[calc(48rem+18rem)]"
+      style={{ height: viewportHeight ? `${viewportHeight}px` : "100dvh" }}
+      className="mx-auto flex min-h-60 w-full max-w-lg flex-col px-4 pt-[env(safe-area-inset-top,0px)] md:max-w-3xl md:px-8 lg:mx-0 lg:max-w-[calc(48rem+18rem)] lg:pr-8 lg:pl-[18rem]"
     >
-      <header className="flex shrink-0 items-center gap-3 pb-3">
+      <header className="flex min-h-(--m-topbar) shrink-0 items-center gap-2 py-1">
         <Link
           href={returnTo ?? "/patient/chat"}
           aria-label={returnTo ? "Back" : "Back to conversations"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-md) border border-(--border-default) bg-(--surface-card) text-(--text-heading) transition-transform duration-300 md:hover:-translate-x-0.5"
+          className="-ml-3 flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press hover:bg-(--surface-warm) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
-          <ArrowLeft className="size-5" strokeWidth={1.75} />
+          <ArrowLeft className="size-6" strokeWidth={2} aria-hidden />
         </Link>
 
         {doctorName ? (
@@ -163,11 +167,11 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] leading-tight font-bold text-(--text-heading)">
+          <p className="truncate m-label-md text-(--text-heading)">
             {doctorLabel}
           </p>
           {isReadOnly ? (
-            <p className="mt-0.5 truncate text-[13.5px] text-(--text-muted)">
+            <p className="mt-0.5 truncate m-body-sm text-(--text-muted)">
               History
             </p>
           ) : (
@@ -185,9 +189,9 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
             href={`/consultation/room/${encodeURIComponent(bookingId)}`}
             aria-label="Switch to video consultation"
             title="Switch to video"
-            className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-md) border border-(--border-default) bg-(--surface-card) text-(--text-heading) transition-colors hover:bg-(--action-secondary-hover-surface)"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press hover:bg-(--surface-warm) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
-            <Video className="size-5" strokeWidth={1.75} />
+            <Video className="size-6" strokeWidth={1.75} aria-hidden />
           </Link>
         )}
       </header>
@@ -195,7 +199,7 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
       {isReadOnly ? (
         <p
           data-slot="chat-read-only-banner"
-          className="mb-3 shrink-0 rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-warm) px-3.5 py-2.5 text-[14px] leading-[1.45] text-(--text-muted)"
+          className="mb-3 shrink-0 rounded-(--m-radius-md) bg-(--surface-sunken) px-3.5 py-2.5 m-body-sm text-(--text-muted) dark:bg-(--surface-raised)"
         >
           <span className="font-bold text-(--text-heading)">
             {bookingStatus === "cancelled"
@@ -206,7 +210,7 @@ export function PatientChatRoom({ bookingId }: { bookingId: string }) {
           messages.
         </p>
       ) : (
-        <p className="mb-3 shrink-0 rounded-(--radius-md) border border-(--border-subtle) bg-(--surface-accent-soft) px-3.5 py-2.5 text-[14px] leading-[1.45] text-(--status-available-fg)">
+        <p className="mb-3 shrink-0 rounded-(--m-radius-md) bg-(--surface-accent-soft) px-3.5 py-2.5 m-body-sm text-(--status-available-fg) dark:bg-(--folk-teal-bg)">
           <span className="font-bold">Same doctor, same consultation.</span> You
           can switch to video at any time.
         </p>
@@ -266,7 +270,7 @@ function TransportLine({
     <p
       data-slot="chat-transport"
       data-transport={transport}
-      className="mt-0.5 flex items-center gap-1.5 truncate text-[13.5px] text-(--text-muted)"
+      className="mt-0.5 flex items-center gap-1.5 truncate m-body-sm text-(--text-muted)"
     >
       <span
         aria-hidden
@@ -307,7 +311,7 @@ function MessageList({
         data-slot="chat-loading"
         role="status"
         aria-live="polite"
-        className="flex flex-1 items-center justify-center gap-2 text-[14px] text-(--text-muted)"
+        className="flex flex-1 items-center justify-center gap-2 m-body-sm text-(--text-muted)"
       >
         <Spinner className="size-4" />
         Loading conversation…
@@ -319,7 +323,7 @@ function MessageList({
     return (
       <div
         data-slot="chat-empty"
-        className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center text-[14.5px] text-(--text-muted)"
+        className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center m-body-md text-(--text-muted)"
       >
         <Illustration name="shared/no-conversations" size="sm" />
         <p>
@@ -343,7 +347,7 @@ function MessageList({
           data-own={message.isOwn ? "true" : "false"}
           data-pending={message.pending ? "true" : "false"}
           className={cn(
-            "max-w-[82%] rounded-(--radius-md) px-3.5 py-2.5 text-[15px] leading-[1.45]",
+            "max-w-[82%] rounded-(--m-radius-lg) px-3.5 py-2.5 m-body-md",
             message.isOwn
               ? "self-end bg-(--action-primary) text-(--action-primary-text)"
               : "self-start border border-(--border-subtle) bg-(--surface-card) text-(--text-body) shadow-(--shadow-xs)",
@@ -377,7 +381,7 @@ function Composer({
   }
 
   return (
-    <form onSubmit={onSubmit} className="shrink-0 pt-2 pb-1">
+    <form onSubmit={onSubmit} className="shrink-0 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
       <div className="flex items-end gap-2">
         {/*
           The design carries an attachment button. `messageType` is `text` only
@@ -390,9 +394,9 @@ function Composer({
           disabled
           aria-disabled="true"
           title="Attachments — coming soon"
-          className="flex size-11 shrink-0 cursor-not-allowed items-center justify-center rounded-(--radius-pill) border border-(--border-subtle) bg-(--surface-card) text-(--text-subtle)/60"
+          className="flex size-12 shrink-0 cursor-not-allowed items-center justify-center rounded-(--radius-pill) border border-(--border-subtle) bg-(--surface-card) text-(--text-subtle)"
         >
-          <Paperclip className="size-[18px]" />
+          <Paperclip className="size-5" aria-hidden />
         </button>
 
         <textarea
@@ -409,15 +413,15 @@ function Composer({
           placeholder="Type a message…"
           aria-label="Message"
           aria-invalid={validationError ? true : undefined}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-(--radius-pill) border border-(--border-default) bg-(--surface-card) px-4 py-3 text-[15px] text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className="max-h-32 min-h-12 flex-1 resize-none rounded-(--m-radius-lg) border border-(--border-default) bg-(--surface-card) px-4 py-3 m-body-md text-(--text-body) placeholder:text-(--text-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         />
 
         <button
           type="submit"
           aria-label="Send message"
-          className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-pill) bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className="flex size-12 shrink-0 items-center justify-center rounded-(--radius-pill) bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
-          <SendHorizonal className="size-[18px]" />
+          <SendHorizonal className="size-5" aria-hidden />
         </button>
       </div>
 
@@ -425,12 +429,12 @@ function Composer({
         <p
           data-slot="chat-length-error"
           role="alert"
-          className="mt-1.5 text-[13px] text-(--danger-fg)"
+          className="mt-1.5 m-body-sm text-(--danger-fg)"
         >
           {validationError}
         </p>
       ) : input.length > MAX_CHAT_MESSAGE_LENGTH * 0.8 ? (
-        <p className="mt-1.5 text-right text-[12px] text-(--text-subtle)">
+        <p className="mt-1.5 text-right m-caption text-(--text-subtle)">
           {input.length}/{MAX_CHAT_MESSAGE_LENGTH}
         </p>
       ) : null}

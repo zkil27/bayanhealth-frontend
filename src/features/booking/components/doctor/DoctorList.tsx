@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Stethoscope } from "lucide-react";
+import { ArrowRight, CalendarClock, ChevronRight, Stethoscope } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SearchDoctor } from "../../types/searchDoctors.types";
 
@@ -43,91 +43,93 @@ export function DoctorList({
   const allDoctors = [...recommendedDoctors, ...doctors];
 
   return (
-    <div className="flex w-full flex-col gap-3 px-4">
+    <div className="flex w-full flex-col gap-3">
       {inBookingPage && (
-        <div className="flex items-center justify-between">
-          <h2 className="text-[16px] font-bold tracking-[-0.01em] text-(--text-heading)">
-            Doctors for you
-          </h2>
+        <div className="flex min-h-12 items-end justify-between gap-3">
+          <h2 className="m-heading-sm text-(--text-heading)">Doctors for you</h2>
           <Link
             href="/patient/booking/search"
-            className="flex items-center gap-1 text-[13.5px] font-semibold text-(--text-heading) hover:text-(--text-link-hover)"
+            className="-mr-3 inline-flex min-h-12 items-center gap-1 rounded-(--m-radius-md) px-3 m-label-sm text-(--text-link) hover:text-(--text-link-hover)"
           >
             See all
-            <ArrowRight className="size-3.5" />
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {/*
+        Base list rows on phones (one bordered group, the whole row is the
+        target), a two-column grid of the same rows from md up. Only what
+        `DoctorPublicSummary` and the schedules endpoint return is shown.
+      */}
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {allDoctors.map((doctor) => {
           if (!doctor.doctorId || !doctor.name) return null;
           const slots = doctor.scheduleSpace ?? [];
           const hasAvailability = slots.length > 0;
+          const actionLabel = hasAvailability ? "Book appointment" : "View available slots";
 
           return (
-            <div
+            <li
               key={doctor.doctorId}
               data-slot="doctor-card"
-              className="flex flex-col gap-3 rounded-(--radius-card) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-card)"
+              className="flex flex-col overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card)"
             >
-              <div className="flex gap-3">
-                <Avatar className="size-12 shrink-0">
-                  <AvatarFallback>{initialsOf(doctor.name)}</AvatarFallback>
-                </Avatar>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h3 className="truncate text-[16px] leading-tight font-bold text-(--text-heading)">
-                    {doctor.name}
-                  </h3>
-                  {doctor.specialty ? (
-                    <p className="flex items-center gap-1 text-[13.5px] font-medium text-(--text-muted)">
-                      <Stethoscope className="size-3.5 shrink-0" />
-                      {doctor.specialty}
-                    </p>
-                  ) : (
-                    <p className="text-[13.5px] text-(--text-subtle) italic">
-                      Specialty not listed
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-1.5 text-[13.5px] font-medium text-(--text-body)">
-                  <CalendarClock className="size-3.5 shrink-0 text-(--text-muted)" />
-                  <span>
-                    {doctor.nextAvailable
-                      ? `Next available: ${doctor.nextAvailable}`
-                      : "No published availability"}
-                  </span>
-                </div>
-                {hasAvailability ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {slots.slice(0, 4).map((slot) => (
-                      <span
-                        key={slot}
-                        className="rounded-(--radius-pill) bg-(--surface-accent-soft) px-2 py-0.5 text-[12px] font-semibold text-(--status-available-fg)"
-                      >
-                        {slot}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-
               {/*
                 One action, labelled by what the patient will actually find
                 behind it: the doctor's page is a slot picker, so a doctor with
                 no published slots must not be offered as "Book appointment".
-                The old label was "Visit Page", and it linked to `doctor.id` —
-                the numeric hash used for React keys — so it never resolved.
               */}
               <Link
                 href={`/patient/booking/doctor/${encodeURIComponent(doctor.doctorId)}`}
-                className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-pill) bg-(--action-primary) px-4 text-[15px] font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+                aria-label={`${actionLabel}: ${doctor.name}`}
+                className="flex flex-col gap-3 p-4 m-press hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) dark:hover:bg-(--surface-raised)"
               >
-                {hasAvailability ? "Book appointment" : "View available slots"}
-                <ArrowRight className="size-4" />
+                <span className="flex items-center gap-3">
+                  <Avatar className="size-12 shrink-0">
+                    <AvatarFallback>{initialsOf(doctor.name)}</AvatarFallback>
+                  </Avatar>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="line-clamp-2 m-label-lg text-(--text-heading)">{doctor.name}</span>
+                    {doctor.specialty ? (
+                      <span className="flex items-center gap-1.5 m-body-sm text-(--text-muted)">
+                        <Stethoscope className="size-4 shrink-0" aria-hidden />
+                        {doctor.specialty}
+                      </span>
+                    ) : (
+                      <span className="m-body-sm text-(--text-subtle) italic">Specialty not listed</span>
+                    )}
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-(--text-subtle)" aria-hidden />
+                </span>
+
+                <span className="flex flex-col gap-2">
+                  <span className="flex items-center gap-1.5 m-body-sm text-(--text-body)">
+                    <CalendarClock className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
+                    {doctor.nextAvailable
+                      ? `Next available: ${doctor.nextAvailable}`
+                      : "No published availability"}
+                  </span>
+                  {hasAvailability ? (
+                    <span className="flex flex-wrap gap-1.5">
+                      {slots.slice(0, 3).map((slot) => (
+                        <span
+                          key={slot}
+                          className="rounded-(--m-radius-sm) bg-(--surface-accent-soft) px-2 py-1 m-caption tabular-nums text-(--status-available-fg) dark:bg-(--folk-teal-bg)"
+                        >
+                          {slot}
+                        </span>
+                      ))}
+                      {slots.length > 3 ? (
+                        <span className="px-1 py-1 m-caption text-(--text-muted)">+{slots.length - 3} more</span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                  <span className="inline-flex items-center gap-1 m-label-sm text-(--action-primary)">
+                    {actionLabel}
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                </span>
               </Link>
 
               {/*
@@ -138,16 +140,16 @@ export function DoctorList({
               {!hasAvailability ? (
                 <Link
                   href="/patient/booking/createBooking?mode=on-demand"
-                  className="inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold text-(--status-available-fg) hover:text-(--text-link-hover)"
+                  className="flex min-h-12 items-center justify-between gap-2 border-t border-(--border-subtle) px-4 m-label-sm text-(--status-available-fg) m-press hover:text-(--text-link-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
                 >
                   Consult now on-demand instead
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-4" aria-hidden />
                 </Link>
               ) : null}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

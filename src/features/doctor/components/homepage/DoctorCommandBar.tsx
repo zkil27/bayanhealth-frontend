@@ -15,6 +15,7 @@ import { useDoctorQueueSummary } from "@/features/doctor/hooks/useDoctorQueueSum
 import { updateDoctorProfile } from "@/features/doctor/lib/api/kyc";
 import { toast } from "sonner";
 import { DoctorNotification } from "../notification/DoctorNotification";
+import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
 
 export const DOCTOR_ME_PROFILE_QUERY_KEY = "doctor-me-profile";
 
@@ -98,8 +99,9 @@ export function DoctorCommandBar() {
     <header
       data-slot="doctor-command-bar"
       aria-label="Doctor Command Center"
-      className="flex flex-col gap-4 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-float) lg:p-5"
+      className="relative overflow-hidden flex flex-col gap-4 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-float) lg:p-5"
     >
+      <FolkMosaicBand variant="trim" className="absolute inset-x-0 top-0 rounded-none" />
       {/* Top Row: Identity + Master Duty Switch + Notifications */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Clinician Identity */}
