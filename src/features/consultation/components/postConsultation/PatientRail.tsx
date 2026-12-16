@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { memo } from "react";
 import { ClipboardCheck, FileText, History, PanelRightClose, PanelRightOpen } from "lucide-react";
@@ -40,13 +40,13 @@ export const PatientRail = memo(function PatientRail({
         data-slot="patient-rail"
         data-collapsed="true"
         aria-label="Patient intake (collapsed)"
-        className="flex flex-col items-center gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-card) py-3.5"
+        className="flex flex-col items-center gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) py-3.5"
       >
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="size-8 p-0 rounded-lg text-(--text-muted) hover:text-(--text-heading) hover:bg-(--surface-warm-soft)"
+          className="size-(--d-control-sm) p-0 rounded-(--m-radius-md) text-(--text-muted) hover:text-(--text-heading) hover:bg-(--surface-warm-soft)"
           onClick={onToggleCollapse}
           title="Expand patient intake"
           aria-label="Expand patient intake"
@@ -74,7 +74,7 @@ export const PatientRail = memo(function PatientRail({
           History
         </span>
         {hasHistoryDraft ? (
-          <span className="text-[10px] font-bold text-(--attention-fg)" title="Past medical history: draft not saved">
+          <span className="m-caption font-bold text-(--attention-fg)" title="Past medical history: draft not saved">
             Draft
           </span>
         ) : null}
@@ -86,12 +86,12 @@ export const PatientRail = memo(function PatientRail({
     <aside
       data-slot="patient-rail"
       aria-label="Patient intake"
-      className="flex w-full flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--surface-card)"
+      className="flex w-full flex-col overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card)"
     >
-      <div className="flex items-center justify-between border-b border-(--border-subtle) bg-(--surface-warm-soft)/60 px-3.5 py-2.5">
+      <div className="flex min-h-(--d-row) items-center justify-between border-b border-(--border-subtle) px-3.5 py-2">
         <div className="flex items-center gap-2">
           <FileText className="size-4 text-(--teal-700)" />
-          <h2 className="text-sm font-bold text-(--text-heading)">Patient intake</h2>
+          <h2 className="m-label-sm text-(--text-heading)">Patient intake</h2>
           {intake ? (
             <Badge
               variant="outline"
@@ -106,7 +106,7 @@ export const PatientRail = memo(function PatientRail({
             type="button"
             variant="ghost"
             size="sm"
-            className="size-7 p-0 rounded-lg text-(--text-muted) hover:text-(--text-heading) hover:bg-(--surface-warm-soft)"
+            className="size-(--d-control-sm) p-0 rounded-(--m-radius-md) text-(--text-muted) hover:text-(--text-heading) hover:bg-(--surface-warm-soft)"
             onClick={onToggleCollapse}
             title="Collapse intake rail"
             aria-label="Collapse intake rail"

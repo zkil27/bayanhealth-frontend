@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar as CalendarIcon, Check, X } from "lucide-react";
@@ -152,7 +152,7 @@ export function followUpStatus(followUp: FollowUpRecommendation): {
 
 const chipClass = (selected: boolean) =>
   cn(
-    "flex min-h-10 items-center justify-center gap-1 rounded-full border px-3 text-sm font-medium transition-colors select-none disabled:opacity-50 max-lg:min-h-11",
+    "flex min-h-12 items-center justify-center gap-1 rounded-full border px-3.5 text-base font-medium transition-colors select-none disabled:opacity-50 lg:min-h-(--d-control-sm) lg:text-sm",
     selected
       ? "border-(--action-primary) bg-(--action-primary) text-(--action-primary-text)"
       : "border-(--border-default) bg-(--surface-card) text-(--text-body) hover:border-(--action-primary)/50 hover:bg-(--surface-warm-soft)",
@@ -263,7 +263,7 @@ export function CareContinuityPanel({ followUp }: { followUp: FollowUpRecommenda
           rows={2}
           onChange={(event) => setReason(event.target.value)}
           placeholder="e.g. Re-check cough and temperature; return sooner if breathing gets worse."
-          className="min-h-20 resize-none rounded-xl text-base sm:text-sm"
+          className="min-h-24 resize-none rounded-(--m-radius-md) bg-(--surface-raised) text-base lg:min-h-20 lg:text-sm"
         />
         <div className="flex flex-wrap gap-1.5">
           {REASON_SUGGESTIONS.map((suggestion) => (

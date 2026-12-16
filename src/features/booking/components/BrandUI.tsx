@@ -58,7 +58,8 @@ export function BrandCtaButton({
   return (
     <button
       className={cn(
-        "relative inline-flex w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 py-2 text-center",
+        // `weave-cta`: the brand weave as a trim at the pill's ends (globals.css).
+        "weave-cta relative inline-flex w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 py-2 text-center",
         size === "lg" ? "min-h-(--m-target-lg)" : "min-h-[50px]",
         "bg-(--action-primary) text-base font-bold text-(--action-primary-text) shadow-(--shadow-btn-inset)",
         "transition-[background-color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-out) hover:bg-(--action-primary-hover)",

@@ -1,9 +1,14 @@
-﻿import Link from "next/link";
-import { Children, isValidElement, type ComponentProps, type ReactNode } from "react";
+﻿"use client";
+
+import Link from "next/link";
+import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { listItemElement, listItemMinHeight } from "./list-item-helpers";
+import { listItemElement, listItemHeightClass, type ListDensity } from "./list-item-helpers";
+
+/** Set by `ListGroup density`, read by every `ListItem` inside it. */
+const DensityContext = createContext<ListDensity>("default");
 
 /**
  * Base-style list row (Uber Base "List item"): artwork, label, optional
@@ -31,7 +36,8 @@ const ICON_TONE: Record<ListItemTone, string> = {
   attention: "bg-(--attention-bg) text-(--attention-fg)",
 };
 
-export { listItemElement, listItemMinHeight };
+export { listItemElement };
+export { listItemMinHeight } from "./list-item-helpers";
 
 export interface ListItemProps {
   label: ReactNode;
@@ -55,6 +61,13 @@ export interface ListItemProps {
   className?: string;
   /** Extra props for the rendered element (`aria-*`, `data-*`, `target`). */
   elementProps?: Record<string, unknown>;
+  /**
+   * `compact` (doctor desktop): phone sizes below `lg`, 44/60px rows, a 32px
+   * icon plate and 14px text from `lg` up. Inherits from `ListGroup`.
+   */
+  density?: ListDensity;
+  /** Marks the selected row (e.g. the open document). */
+  selected?: boolean;
 }
 
 export function ListItem({
@@ -72,7 +85,12 @@ export function ListItem({
   divider = true,
   className,
   elementProps,
+  density: densityProp,
+  selected = false,
 }: ListItemProps) {
+  const inherited = useContext(DensityContext);
+  const density = densityProp ?? inherited;
+  const compact = density === "compact";
   const kind = listItemElement({ href, onClick, disabled });
   const interactive = kind !== "static";
   const showChevron = chevron ?? (kind === "link" || kind === "anchor");
@@ -85,21 +103,28 @@ export function ListItem({
       ) : Icon ? (
         <span
           aria-hidden
-          className={cn("flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md)", ICON_TONE[iconTone])}
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md)",
+            compact && "lg:size-8 lg:rounded-(--m-radius-sm)",
+            ICON_TONE[iconTone],
+          )}
         >
-          <Icon className="size-5" strokeWidth={2} />
+          <Icon className={cn("size-5", compact && "lg:size-4")} strokeWidth={2} />
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           className={cn(
             "m-label-md",
+            compact && "lg:m-label-sm",
             tone === "danger" ? "text-(--danger-fg)" : "text-(--text-heading)",
           )}
         >
           {label}
         </span>
-        {description ? <span className="m-body-sm text-(--text-muted)">{description}</span> : null}
+        {description ? (
+          <span className={cn("m-body-sm text-(--text-muted)", compact && "lg:m-caption lg:font-normal")}>{description}</span>
+        ) : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2 m-body-sm text-(--text-muted)">{trailing}</span> : null}
       {showChevron ? (
@@ -110,40 +135,45 @@ export function ListItem({
 
   const rowClass = cn(
     "relative flex w-full items-center gap-4 px-4 py-3 text-left outline-none",
+    listItemHeightClass(Boolean(description), density),
+    compact && "lg:gap-3 lg:px-3 lg:py-2",
+    selected && "bg-(--surface-accent-soft) dark:bg-(--folk-teal-bg)",
     divider &&
       (hasArt
-        ? "after:absolute after:right-0 after:bottom-0 after:left-[4.5rem] after:h-px after:bg-(--border-subtle)"
+        ? cn(
+            "after:absolute after:right-0 after:bottom-0 after:left-[4.5rem] after:h-px after:bg-(--border-subtle)",
+            compact && "lg:after:left-14",
+          )
         : "after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-(--border-subtle)"),
     interactive &&
       "m-press cursor-pointer hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) dark:hover:bg-(--surface-raised)",
     disabled && "opacity-60",
     className,
   );
-  const style = { minHeight: listItemMinHeight(Boolean(description)) };
 
   if (kind === "link") {
     return (
-      <Link data-slot="list-item" href={href!} className={rowClass} style={style} onClick={onClick} {...elementProps}>
+      <Link data-slot="list-item" href={href!} className={rowClass} onClick={onClick} {...elementProps}>
         {body}
       </Link>
     );
   }
   if (kind === "anchor") {
     return (
-      <a data-slot="list-item" href={href} className={rowClass} style={style} onClick={onClick} {...elementProps}>
+      <a data-slot="list-item" href={href} className={rowClass} onClick={onClick} {...elementProps}>
         {body}
       </a>
     );
   }
   if (kind === "button") {
     return (
-      <button data-slot="list-item" type="button" className={rowClass} style={style} onClick={onClick} {...elementProps}>
+      <button data-slot="list-item" type="button" className={rowClass} onClick={onClick} {...elementProps}>
         {body}
       </button>
     );
   }
   return (
-    <div data-slot="list-item" className={rowClass} style={style} {...elementProps}>
+    <div data-slot="list-item" className={rowClass} {...elementProps}>
       {body}
     </div>
   );
@@ -157,12 +187,14 @@ export function ListItem({
 export function ListGroup({
   children,
   variant = "inset",
+  density = "default",
   className,
   "aria-label": ariaLabel,
   ...props
 }: Omit<ComponentProps<"ul">, "children"> & {
   children: ReactNode;
   variant?: "inset" | "flush";
+  density?: ListDensity;
 }) {
   const items = Children.toArray(children).filter(isValidElement);
   return (
@@ -179,9 +211,11 @@ export function ListGroup({
       )}
       {...props}
     >
-      {items.map((child, i) => (
-        <li key={child.key ?? i}>{child}</li>
-      ))}
+      <DensityContext.Provider value={density}>
+        {items.map((child, i) => (
+          <li key={child.key ?? i}>{child}</li>
+        ))}
+      </DensityContext.Provider>
     </ul>
   );
 }
@@ -196,16 +230,22 @@ export function SectionHeader({
   id,
   className,
   as: Tag = "h2",
+  density = "default",
+  trailing,
 }: {
   title: ReactNode;
   action?: { label: string; href: string };
   id?: string;
   className?: string;
   as?: "h2" | "h3";
+  /** `compact`: 20px title on phones, 18px from `lg` up. */
+  density?: ListDensity;
+  /** Non-link trailing content (a count, a status). */
+  trailing?: ReactNode;
 }) {
   return (
-    <div data-slot="section-header" className={cn("flex min-h-12 items-end justify-between gap-3", className)}>
-      <Tag id={id} className="m-heading-sm text-(--text-heading)">
+    <div data-slot="section-header" className={cn("flex min-h-12 items-end justify-between gap-3", density === "compact" && "lg:min-h-10", className)}>
+      <Tag id={id} className={cn("m-heading-sm text-(--text-heading)", density === "compact" && "lg:m-label-lg")}>
         {title}
       </Tag>
       {action ? (
@@ -215,6 +255,8 @@ export function SectionHeader({
         >
           {action.label}
         </Link>
+      ) : trailing ? (
+        <span className="flex shrink-0 items-center gap-2 m-label-sm text-(--text-muted)">{trailing}</span>
       ) : null}
     </div>
   );

@@ -15,7 +15,6 @@ import { useDoctorQueueSummary } from "@/features/doctor/hooks/useDoctorQueueSum
 import { updateDoctorProfile } from "@/features/doctor/lib/api/kyc";
 import { toast } from "sonner";
 import { DoctorNotification } from "../notification/DoctorNotification";
-import { FolkMosaicBand } from "@/components/primitives/FilipinoPattern";
 
 export const DOCTOR_ME_PROFILE_QUERY_KEY = "doctor-me-profile";
 
@@ -30,6 +29,12 @@ export const DOCTOR_ME_PROFILE_QUERY_KEY = "doctor-me-profile";
  *
  * This replaces the previous fragmented setup where the doctor had to look across 3 separate cards
  * (Identity card, standalone Duty card, and Shift Ledger) to see their operational state.
+ *
+ * Base pass (CHANGELOG_UI_V5, doctor part 2): a plain 16px card with a 1px
+ * border (no float shadow, no folk-mosaic stripe along the top edge), sentence
+ * case instead of uppercase micro-labels, the `m-*` ramp, the duty switch as a
+ * 56px row (44px desktop), the bell at 56px (44px desktop) to match it, and the
+ * shift numbers as quiet sunken tiles. Same data, same mutation, same copy.
  */
 export function DoctorCommandBar() {
   const idToken = useIdToken();
@@ -99,48 +104,42 @@ export function DoctorCommandBar() {
     <header
       data-slot="doctor-command-bar"
       aria-label="Doctor Command Center"
-      className="relative overflow-hidden flex flex-col gap-4 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) p-4 shadow-(--shadow-float) lg:p-5"
+      className="relative flex flex-col gap-4 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 lg:p-5"
     >
-      <FolkMosaicBand variant="trim" className="absolute inset-x-0 top-0 rounded-none" />
       {/* Top Row: Identity + Master Duty Switch + Notifications */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
         {/* Clinician Identity */}
         <div className="flex items-center gap-3.5">
           <Link
             href="/doctor/profile"
             aria-label="Open your profile"
-            className="group relative flex size-12 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) text-sm font-bold text-(--text-on-brand) shadow-sm ring-2 ring-(--surface-page) transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="group relative flex size-12 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) m-label-sm font-bold text-(--text-on-brand) m-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {initialsOf(name, "Dr")}
           </Link>
 
-          <div className="flex min-w-0 flex-col">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold tracking-wider text-(--status-available-fg) uppercase">
-                Hello,
-              </span>
-              <span className="text-[11px] font-medium text-(--text-subtle)">
-                {todayLabel ?? " "}
-              </span>
-            </div>
-            <h1 className="truncate text-base font-bold text-(--text-heading) md:text-lg">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="m-caption text-(--text-muted)">
+              {todayLabel ? `Hello · ${todayLabel}` : "Hello"}
+            </span>
+            <h1 className="truncate m-label-lg font-bold text-(--text-heading) lg:m-heading-sm">
               {isProfileLoading ? (
-                <span className="inline-block h-5 w-32 animate-pulse rounded bg-(--surface-warm)" />
+                <span className="inline-block h-5 w-32 m-skeleton align-middle" />
               ) : (
                 `Dr. ${name.replace(/^dr\.?\s*/i, "")}`
               )}
             </h1>
-            <div className="flex items-center gap-2 text-xs text-(--text-muted)">
+            <div className="flex items-center gap-2 m-body-sm text-(--text-muted)">
               {specialty ? (
                 <span className="flex items-center gap-1 font-medium">
-                  <Stethoscope className="size-3 text-(--text-subtle)" aria-hidden />
+                  <Stethoscope className="size-3.5 text-(--text-subtle)" aria-hidden />
                   {specialty}
                 </span>
               ) : null}
               {/* Phones reach Profile from the avatar and the bottom nav; a 16px-tall text link here was a second, untappable door. */}
               <Link
                 href="/doctor/profile"
-                className="hidden items-center gap-1 font-semibold text-(--status-available-fg) hover:underline md:inline-flex"
+                className="hidden items-center gap-1 font-semibold text-(--text-link) hover:underline md:inline-flex"
               >
                 Profile <ArrowRight className="size-3" aria-hidden />
               </Link>
@@ -154,14 +153,14 @@ export function DoctorCommandBar() {
           {/* Master Duty Switch Capsule */}
           <div
             className={cn(
-              "flex min-h-14 flex-1 items-center justify-between gap-3 rounded-2xl border px-3.5 py-2 transition-colors md:min-h-0 md:flex-none md:justify-start",
+              "flex min-h-(--m-row) flex-1 items-center justify-between gap-4 rounded-(--m-radius-md) border px-4 py-2 transition-colors duration-(--m-dur-quick) md:flex-none lg:min-h-(--d-row) lg:px-3.5",
               isOnDuty
                 ? "border-(--status-available-fg)/30 bg-(--status-available-bg)"
-                : "border-(--border-subtle) bg-(--surface-warm)",
+                : "border-(--border-default) bg-(--surface-card)",
             )}
           >
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase">
+              <div className="flex items-center gap-1.5 m-label-sm font-bold">
                 <span
                   aria-hidden
                   className={cn(
@@ -170,10 +169,10 @@ export function DoctorCommandBar() {
                   )}
                 />
                 <span className={isOnDuty ? "text-(--status-available-fg)" : "text-(--text-muted)"}>
-                  {isOnDuty ? "On-duty" : "Offline"}
+                  {isOnDuty ? "On duty" : "Offline"}
                 </span>
               </div>
-              <span className="text-[11px] text-(--text-subtle)">
+              <span className="m-caption text-(--text-muted)">
                 {isOnDuty ? "Accepting walk-ins" : "Walk-ins paused"}
               </span>
             </div>
@@ -202,14 +201,14 @@ export function DoctorCommandBar() {
           </div>
 
           {/* Notification Center */}
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) md:size-10 text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) [&_svg]:size-4.5">
+          <div className="flex size-(--m-row) shrink-0 items-center justify-center rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) lg:size-(--d-row) [&_svg]:size-5 lg:[&_svg]:size-4.5">
             <DoctorNotification />
           </div>
         </div>
       </div>
 
       {/* Bottom Row: Shift Overview Metrics Ribbon */}
-      <dl className="grid grid-cols-2 gap-3 border-t border-(--border-subtle) pt-3 sm:grid-cols-4 md:gap-4">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
         <StatCell label="Completed today" loading={isShiftLoading}>
           <NumberTicker value={completedToday} className="font-display" />
         </StatCell>
@@ -245,20 +244,18 @@ function StatCell({
   small?: boolean;
 }) {
   return (
-    <div className="flex min-h-[68px] flex-col justify-between rounded-xl border border-(--border-subtle)/60 bg-(--surface-warm)/30 p-2.5 transition-colors sm:p-3">
-      <dt className="text-[10px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
-        {label}
-      </dt>
+    <div className="flex min-h-16 flex-col justify-between gap-1 rounded-(--m-radius-md) bg-(--surface-sunken) px-3 py-2.5 dark:bg-(--surface-raised)">
+      <dt className="m-caption text-(--text-muted)">{label}</dt>
       {loading ? (
-        <dd aria-hidden className="mt-1 h-6 w-12 animate-pulse rounded bg-(--surface-warm)" />
+        <dd aria-hidden className="h-6 w-12 m-skeleton" />
       ) : (
         <dd
           className={cn(
-            "mt-1 flex items-center tracking-tight",
+            "flex items-center tabular-nums",
             small
-              ? "text-sm font-semibold text-(--text-muted) leading-tight"
+              ? "m-label-sm text-(--text-muted)"
               : cn(
-                  "text-lg font-black md:text-xl leading-none font-display",
+                  "m-heading-sm font-display",
                   tone === "brand" ? "text-(--status-available-fg)" : "text-(--text-heading)",
                 ),
           )}

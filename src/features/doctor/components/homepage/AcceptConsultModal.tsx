@@ -101,17 +101,17 @@ export function AcceptConsultModal({
       role="dialog"
       aria-modal="true"
       data-slot="accept-consult-modal"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-(--m-scrim) sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
       {/* Below `sm` this docks to the bottom edge as a sheet, so Confirm sits in the thumb zone. */}
-      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-(--radius-canvas) border border-b-0 border-(--border-subtle) bg-(--surface-card) shadow-2xl sm:max-h-none sm:overflow-hidden sm:rounded-(--radius-canvas) sm:border-b">
-        <div className="flex items-center justify-between gap-3 border-b border-(--border-subtle) bg-(--surface-warm) px-4 py-4 sm:px-6 sm:py-5">
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-(--m-radius-sheet) border border-b-0 border-(--border-subtle) bg-(--surface-card) shadow-(--m-elev-sheet) sm:max-h-none sm:overflow-hidden sm:rounded-(--m-radius-lg) sm:border-b">
+        <div className="flex items-center justify-between gap-3 border-b border-(--border-subtle) bg-(--surface-card) px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <span className="rounded-md border border-(--status-available-fg)/25 bg-(--status-available-bg) px-2 py-0.5 text-[10px] font-bold tracking-wider text-(--status-available-fg) uppercase">
-              Clinical Duty Confirmation
+            <span className="rounded-md border border-(--status-available-fg)/25 bg-(--status-available-bg) px-2 py-0.5 m-caption font-semibold text-(--status-available-fg)">
+              Clinical duty confirmation
             </span>
             <h3 id="accept-consult-title" className="mt-1 text-base font-bold text-(--text-heading)">Accept this patient?</h3>
           </div>
@@ -120,18 +120,18 @@ export function AcceptConsultModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close"
-            className="flex size-8 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) disabled:opacity-40"
+            className="-mr-2 flex size-12 items-center justify-center rounded-full lg:size-(--d-control-sm) text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) disabled:opacity-40"
           >
             <X className="size-4" />
           </button>
         </div>
 
         <div className="space-y-4 p-4 text-sm sm:p-6 sm:text-xs">
-          <div className="space-y-2 rounded-2xl border border-(--border-subtle) bg-(--surface-warm)/60 p-4">
+          <div className="space-y-2 rounded-2xl border border-(--border-subtle) bg-(--surface-sunken) p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-bold text-(--text-heading)">{target.name}</span>
               {target.amountLabel ? (
-                <span className="rounded-md bg-(--status-available-bg) px-2 py-0.5 font-mono text-[11px] font-bold text-(--status-available-fg)">
+                <span className="rounded-md bg-(--status-available-bg) px-2 py-0.5 font-mono m-caption font-bold text-(--status-available-fg)">
                   {target.amountLabel}
                 </span>
               ) : null}
@@ -146,8 +146,8 @@ export function AcceptConsultModal({
             <div className="flex items-start gap-2.5 rounded-xl border border-(--status-soon-fg)/25 bg-(--status-soon-bg) p-3.5 text-(--status-soon-fg)">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <div>
-                <span className="block text-[11px] font-bold">Upcoming appointment conflict</span>
-                <p className="mt-0.5 text-[11px] leading-tight">
+                <span className="block m-caption font-bold">Upcoming appointment conflict</span>
+                <p className="mt-0.5 m-caption">
                   You have a scheduled consultation at{" "}
                   <span className="font-semibold">{collision.dueLabel}</span> (in{" "}
                   {collision.minutesUntil}m). Accepting this now may delay it.
@@ -156,7 +156,7 @@ export function AcceptConsultModal({
             </div>
           ) : null}
 
-          <div className="flex items-start gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-warm)/60 p-3 text-(--text-muted)">
+          <div className="flex items-start gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-sunken) p-3 text-(--text-muted)">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-(--teal-700)" />
             <p className="leading-relaxed">
               Accepting assigns you as the doctor of record for this booking. You will start the
@@ -165,17 +165,17 @@ export function AcceptConsultModal({
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="text-[11.5px] font-semibold text-(--danger-fg)">
+            <p role="alert" className="m-caption font-semibold text-(--danger-fg)">
               {errorMessage}
             </p>
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) bg-(--surface-warm) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4">
-          <Button type="button" variant="outline" size="sm" className="h-12 px-4 text-sm sm:h-7 sm:px-2.5 sm:text-[0.8rem]" onClick={onClose} disabled={isSubmitting}>
+        <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) bg-(--surface-card) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4">
+          <Button type="button" variant="outline" size="sm" className="h-12 rounded-full px-5 m-label-sm sm:h-(--d-control-sm) sm:px-3.5" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="button" variant="primary" size="sm" className="h-12 flex-1 text-sm font-semibold sm:h-7 sm:text-[0.8rem]" onClick={onConfirm} disabled={isSubmitting}>
+          <Button type="button" variant="primary" size="sm" className="h-12 flex-1 rounded-full m-label-md font-bold sm:h-(--d-control-sm) sm:m-label-sm" onClick={onConfirm} disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Spinner className="mr-1.5 size-3.5" />

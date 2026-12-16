@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -63,6 +63,8 @@ import { listMissing, missingRequiredFields } from "../../lib/requiredFields";
  * doctor's profile it is read, tick the attestation, press the button showing
  * their own name. Drawing is still offered for a doctor without one.
  */
+
+import { DOCUMENT_ACTION_LABEL, primaryDocumentAction } from "./documentAction";
 
 export type ArtifactSignatureInput = {
   signerName: string;
@@ -243,31 +245,188 @@ export function ArtifactCard(props: ArtifactCardProps) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [draftDirty]);
 
-  const nextButton =
-    props.hasNext && props.onNext ? (
-      <Button
-        type="button"
-        variant="outline"
-        shape="pill"
-        className="h-11 border-(--border-default) lg:h-9 max-sm:flex-1"
-        onClick={props.onNext}
-      >
-        Next document <ArrowRight className="size-4" />
-      </Button>
-    ) : null;
+  const secondaryClass = "h-12 gap-1.5 px-3.5 text-(--text-body) lg:h-(--d-control-sm) lg:px-3";
+  const primaryClass = "h-(--m-target-lg) w-full px-6 text-base font-semibold lg:h-(--d-control) lg:w-auto lg:text-sm";
+  const primary = primaryDocumentAction({
+    editing,
+    lifecycleStatus: artifact.lifecycleStatus,
+    stale: Boolean(artifact.effectiveStale),
+    patientReadable,
+    hasNext: Boolean(props.hasNext && props.onNext),
+    canRegenerate: Boolean(props.onRegenerate),
+  });
 
-  const previewButton = (
-    <Button
-      type="button"
-      variant="outline"
-      shape="pill"
-      className="h-11 border-(--border-default) lg:h-9 max-sm:flex-1"
-      onClick={() => setFullModalOpen(true)}
-    >
+  const previewSecondary = (
+    <Button type="button" variant="ghost" shape="pill" className={secondaryClass} onClick={() => setFullModalOpen(true)}>
       <Eye className="size-4" /> Preview &amp; print
     </Button>
   );
+  const moreMenu =
+    isDraft && !editing && (props.onRegenerate || (props.canDiscard && props.onDiscard)) ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`More actions for ${label}`}
+          disabled={actionsDisabled}
+          className="flex h-12 items-center justify-center gap-1.5 rounded-full px-3.5 m-label-sm font-medium text-(--text-body) transition-colors hover:bg-(--surface-warm-soft) disabled:opacity-50 lg:h-(--d-control-sm) lg:px-3"
+        >
+          <MoreHorizontal className="size-4" aria-hidden /> More
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" side="top" sideOffset={8} className="min-w-52 rounded-(--m-radius-md) p-1">
+          {props.onRegenerate ? (
+            <DropdownMenuItem
+              disabled={!props.canRegenerate}
+              onClick={props.onRegenerate}
+              className="min-h-12 gap-2 rounded-(--m-radius-sm) py-2 lg:min-h-(--d-control-sm)"
+            >
+              <RefreshCw className="size-4" /> Redraft with AI
+            </DropdownMenuItem>
+          ) : null}
+          {props.canDiscard && props.onDiscard ? (
+            <DropdownMenuItem
+              onClick={() => setDiscardDialogOpen(true)}
+              className="min-h-12 gap-2 rounded-(--m-radius-sm) py-2 text-(--danger-fg) lg:min-h-(--d-control-sm)"
+            >
+              <Trash2 className="size-4" /> Discard draft
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
 
+  let secondary: React.ReactNode = null;
+  let statusLine: React.ReactNode = null;
+  if (editing) {
+    secondary = (
+      <Button
+        type="button"
+        variant="ghost"
+        shape="pill"
+        className={secondaryClass}
+        disabled={saving}
+        onClick={() => {
+          setDraft(artifact.payload);
+          setEditing(false);
+          setShowMissing(false);
+        }}
+      >
+        <Undo2 className="size-4" /> Discard changes
+      </Button>
+    );
+  } else if (isDraft) {
+    secondary = (
+      <>
+        {amendable ? (
+          <Button
+            type="button"
+            variant="ghost"
+            shape="pill"
+            title="Edit (E)"
+            className={secondaryClass}
+            disabled={actionsDisabled}
+            onClick={() => setEditing(true)}
+          >
+            <PenLine className="size-4" /> Edit
+          </Button>
+        ) : null}
+        {previewSecondary}
+        {moreMenu}
+      </>
+    );
+  } else if (artifact.lifecycleStatus === "finalized" && !artifact.effectiveStale) {
+    statusLine = patientReadable ? null : (
+      <p className="flex items-start gap-2 m-body-sm text-(--text-muted)">
+        <SuccessMark
+          size="sm"
+          momentKey={`signed:${artifact.artifactId}`}
+          animate={statusChangedHere}
+          className="mt-0.5 text-(--status-available-fg)"
+        />
+        Signed and kept in your records. Nothing to release.
+      </p>
+    );
+    secondary = (
+      <>
+        {previewSecondary}
+        {/* With release as the primary, the next document stays one tap away. */}
+        {patientReadable && props.hasNext && props.onNext ? (
+          <Button type="button" variant="ghost" shape="pill" className={secondaryClass} onClick={props.onNext}>
+            Next document <ArrowRight className="size-4" />
+          </Button>
+        ) : null}
+      </>
+    );
+  } else if (artifact.lifecycleStatus === "released") {
+    statusLine = (
+      <p className="flex items-start gap-2 m-body-sm text-(--text-body)">
+        {/* Quiet confirmation of the one action that can't be undone: a
+            320ms draw, once per document per tab. */}
+        <SuccessMark
+          size="sm"
+          momentKey={`released:${artifact.artifactId}`}
+          animate={statusChangedHere}
+          className="mt-0.5 text-(--status-available-fg)"
+        />
+        <span>
+          {patientReadable ? "Released to the patient" : "Released to your records"}
+          {artifact.releasedAt
+            ? ` at ${new Date(artifact.releasedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+            : ""}
+          .{" "}
+          <span className="text-(--text-muted)">
+            {patientReadable ? "It is on their booking page." : "The patient has no screen for this document."}
+          </span>
+        </span>
+      </p>
+    );
+    secondary = previewSecondary;
+  }
+
+  let primaryButton: React.ReactNode = null;
+  if (primary === "save") {
+    primaryButton = (
+      <Button type="button" variant="primary" shape="pill" className={primaryClass} disabled={saving || props.busy} onClick={saveEdit}>
+        {saving ? <Spinner className="size-4" /> : <CheckCircle2 className="size-4" />}
+        {DOCUMENT_ACTION_LABEL.save}
+      </Button>
+    );
+  } else if (primary === "sign") {
+    primaryButton = (
+      <Button
+        type="button"
+        variant="primary"
+        shape="pill"
+        title="Sign (S)"
+        className={cn(primaryClass, "weave-cta")}
+        disabled={actionsDisabled}
+        onClick={() => setSigning(true)}
+      >
+        <FileSignature className="size-4" /> {DOCUMENT_ACTION_LABEL.sign}
+      </Button>
+    );
+  } else if (primary === "release") {
+    // Plan and Final ICD are never released (ADR-20260924-02); signing is their last step.
+    // Sign and release are the two decisions a doctor can't take back, so they carry the woven trim.
+    primaryButton = <HoldToReleaseButton disabled={props.busy} onConfirm={props.onRelease} className={cn(primaryClass, "weave-cta")} />;
+  } else if (primary === "next" && props.onNext) {
+    primaryButton = (
+      <Button type="button" variant="primary" shape="pill" className={primaryClass} onClick={props.onNext}>
+        {DOCUMENT_ACTION_LABEL.next} <ArrowRight className="size-4" />
+      </Button>
+    );
+  } else if (primary === "redraft" && props.onRegenerate) {
+    primaryButton = (
+      <Button
+        type="button"
+        variant="primary"
+        shape="pill"
+        className={primaryClass}
+        disabled={actionsDisabled || !props.canRegenerate}
+        onClick={props.onRegenerate}
+      >
+        <RefreshCw className="size-4" /> {DOCUMENT_ACTION_LABEL.redraft}
+      </Button>
+    );
+  }
   return (
     <article
       data-slot="artifact-card"
@@ -280,7 +439,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
         {artifact.effectiveStale ? (
           <p
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-(--attention-border)/40 bg-(--attention-bg) p-3 text-sm text-(--attention-fg)"
+            className="flex items-start gap-2 rounded-(--m-radius-md) bg-(--attention-bg) p-3 m-body-sm text-(--attention-fg)"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
@@ -291,7 +450,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
         ) : null}
 
         {props.regenerating ? (
-          <p className="flex items-center gap-2 rounded-xl bg-(--ai-bg) px-3 py-2 text-sm text-(--ai-fg)">
+          <p className="flex items-center gap-2 rounded-(--m-radius-md) bg-(--ai-bg) px-3 py-2 m-body-sm text-(--ai-fg)">
             <Spinner className="size-4" />
             Drafting a new version…
           </p>
@@ -300,8 +459,8 @@ export function ArtifactCard(props: ArtifactCardProps) {
         {/* The document itself, read or edited in place, never in a modal, so
             the physician keeps the draft they are correcting in view. */}
         {editing ? (
-          <div className="rounded-xl border border-(--border-default) bg-(--surface-card) p-4 max-sm:-mx-1 max-sm:p-3">
-            <p className="mb-4 flex items-center gap-1.5 border-b border-(--border-subtle) pb-3 text-sm font-semibold text-(--text-heading)">
+          <div className="flex flex-col">
+            <p className="mb-4 flex items-center gap-1.5 rounded-(--m-radius-sm) bg-(--surface-accent-soft) px-3 py-2 m-label-sm text-(--text-heading) dark:bg-(--folk-teal-bg)">
               <PenLine className="size-4 text-(--action-primary)" aria-hidden />
               Editing. Your changes apply when you press Save changes.
             </p>
@@ -314,7 +473,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
             {showMissing && missing.length > 0 ? (
               <p
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-(--danger-fg)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
+                className="mt-4 flex items-start gap-2 rounded-(--m-radius-md) bg-(--danger-bg) p-3 m-body-sm text-(--danger-fg)"
               >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
@@ -324,7 +483,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
             ) : null}
           </div>
         ) : (
-          <div className="min-w-0 rounded-xl bg-(--surface-warm-soft) p-3.5">
+          <div className="min-w-0">
             <ArtifactPayloadView outputType={artifact.outputType} payload={artifact.payload} />
           </div>
         )}
@@ -335,159 +494,20 @@ export function ArtifactCard(props: ArtifactCardProps) {
         forward on the right. On a phone the footer is pinned to the bottom of
         the screen, under the thumb, and steps aside while the keyboard is up.
       */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 max-sm:[&>*]:w-full border-t border-(--border-subtle) bg-(--surface-card) px-4 py-3 sm:px-5 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:rounded-b-2xl max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] max-lg:shadow-[0_-6px_16px_-8px_rgb(7_73_114/0.18)] max-lg:group-has-[textarea:focus]/ws:hidden max-lg:group-has-[input:focus]/ws:hidden">
-        {editing ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:ml-auto">
-            <Button
-              type="button"
-              variant="ghost"
-              shape="pill"
-              className="h-11 lg:h-9 max-sm:flex-1"
-              disabled={saving}
-              onClick={() => {
-                setDraft(artifact.payload);
-                setEditing(false);
-                setShowMissing(false);
-              }}
-            >
-              <Undo2 className="size-4" /> Discard changes
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              shape="pill"
-              className="h-11 px-5 lg:h-9 max-sm:flex-[2]"
-              disabled={saving || props.busy}
-              onClick={saveEdit}
-            >
-              {saving ? <Spinner className="size-4" /> : <CheckCircle2 className="size-4" />}
-              Save changes
-            </Button>
-          </div>
-        ) : isDraft ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              {previewButton}
-              {props.onRegenerate || (props.canDiscard && props.onDiscard) ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    aria-label={`More actions for ${label}`}
-                    disabled={actionsDisabled}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-(--text-body) transition-colors hover:bg-(--surface-warm-soft) disabled:opacity-50 lg:h-9 max-sm:flex-1"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden /> More
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" side="top" sideOffset={8} className="min-w-52 rounded-xl p-1">
-                    {props.onRegenerate ? (
-                      <DropdownMenuItem
-                        disabled={!props.canRegenerate}
-                        onClick={props.onRegenerate}
-                        className="min-h-11 gap-2 rounded-lg py-2 lg:min-h-0"
-                      >
-                        <RefreshCw className="size-4" /> Redraft with AI
-                      </DropdownMenuItem>
-                    ) : null}
-                    {props.canDiscard && props.onDiscard ? (
-                      <DropdownMenuItem
-                        onClick={() => setDiscardDialogOpen(true)}
-                        className="min-h-11 gap-2 rounded-lg py-2 text-(--danger-fg) lg:min-h-0"
-                      >
-                        <Trash2 className="size-4" /> Discard draft
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-            {amendable ? (
-              <Button
-                type="button"
-                variant="outline"
-                shape="pill"
-                title="Edit (E)"
-                className="h-11 border-(--border-default) px-4 lg:h-9 max-sm:flex-1"
-                disabled={actionsDisabled}
-                onClick={() => setEditing(true)}
-              >
-                <PenLine className="size-4" /> Edit
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="primary"
-              shape="pill"
-              title="Sign (S)"
-              className="h-11 px-6 lg:h-9 max-sm:flex-[2]"
-              disabled={actionsDisabled}
-              onClick={() => setSigning(true)}
-            >
-              <FileSignature className="size-4" /> Sign
-            </Button>
-            </div>
-          </>
-        ) : artifact.lifecycleStatus === "finalized" && !artifact.effectiveStale ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">{previewButton}</div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {nextButton}
-              {/* Plan and Final ICD are never released (ADR-20260924-02); signing is their last step. */}
-              {patientReadable ? (
-                <HoldToReleaseButton disabled={props.busy} onConfirm={props.onRelease} />
-              ) : (
-                <p className="flex items-start gap-2 text-sm text-(--text-muted)">
-                  <SuccessMark
-                    size="sm"
-                    momentKey={`signed:${artifact.artifactId}`}
-                    animate={statusChangedHere}
-                    className="mt-0.5 text-(--status-available-fg)"
-                  />
-                  Signed and kept in your records. Nothing to release.
-                </p>
-              )}
-            </div>
-          </>
-        ) : artifact.lifecycleStatus === "released" ? (
-          <>
-            <p className="mr-auto flex items-start gap-2 text-sm text-(--text-body) max-sm:w-full">
-              {/* Quiet confirmation of the one action that can't be undone: a
-                  320ms draw, once per document per tab. */}
-              <SuccessMark
-                size="sm"
-                momentKey={`released:${artifact.artifactId}`}
-                animate={statusChangedHere}
-                className="mt-0.5 text-(--status-available-fg)"
-              />
-              <span>
-                {patientReadable ? "Released to the patient" : "Released to your records"}
-                {artifact.releasedAt
-                  ? ` at ${new Date(artifact.releasedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
-                  : ""}
-                .{" "}
-                <span className="text-(--text-muted)">
-                  {patientReadable ? "It is on their booking page." : "The patient has no screen for this document."}
-                </span>
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {previewButton}
-              {nextButton}
-            </div>
-          </>
-        ) : props.onRegenerate ? (
-          <div className="flex w-full justify-end">
-            <Button
-              type="button"
-              variant="primary"
-              shape="pill"
-              className="h-11 px-5 lg:h-9 max-sm:w-full"
-              disabled={actionsDisabled || !props.canRegenerate}
-              onClick={props.onRegenerate}
-            >
-              <RefreshCw className="size-4" /> Draft it again
-            </Button>
-          </div>
-        ) : null}
+      {/*
+        Base dock: the one step that moves this document forward is the
+        primary (56px on a phone, 40px on desktop); everything else is a quiet
+        secondary row. On a phone it is pinned to the bottom of the screen and
+        steps aside while the keyboard is up.
+      */}
+      <footer
+        data-slot="artifact-dock"
+        data-primary={primary}
+        className="flex flex-col gap-2 border-t border-(--border-subtle) bg-(--surface-card) px-4 py-3 sm:px-5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:rounded-b-(--m-radius-lg) max-lg:border-t-0 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] max-lg:shadow-(--m-elev-above) max-lg:group-has-[textarea:focus]/ws:hidden max-lg:group-has-[input:focus]/ws:hidden"
+      >
+        {statusLine ? <div className="min-w-0 lg:mr-auto">{statusLine}</div> : null}
+        {secondary ? <div className="flex flex-wrap items-center gap-1 lg:gap-2">{secondary}</div> : null}
+        {primaryButton ? <div className="flex w-full items-center lg:w-auto">{primaryButton}</div> : null}
       </footer>
 
       {/*
@@ -601,7 +621,7 @@ export function ArtifactCard(props: ArtifactCardProps) {
               <Button
                 type="button"
                 shape="pill"
-                className="bg-(--danger-fg) px-5 font-semibold text-white hover:bg-(--danger-fg)/90"
+                className="bg-(--danger-fg) px-5 font-semibold text-(--text-on-brand) hover:bg-(--danger-fg)/90"
                 onClick={() => {
                   setDiscardDialogOpen(false);
                   props.onDiscard?.();
@@ -639,9 +659,12 @@ const RELEASE_HOLD_MS = 2000;
 function HoldToReleaseButton({
   disabled,
   onConfirm,
+  className,
 }: {
   disabled?: boolean;
   onConfirm: () => void;
+  /** Size only (the dock's 56px / 40px); the hold behaviour is fixed. */
+  className?: string;
 }) {
   const [holding, setHolding] = useState(false);
   const [filled, setFilled] = useState(false);
@@ -710,10 +733,11 @@ function HoldToReleaseButton({
       onContextMenu={(event) => event.preventDefault()}
       aria-label="Release to patient. Press and hold for two seconds."
       className={cn(
-        "relative isolate h-11 touch-none overflow-hidden rounded-full px-5 text-sm font-semibold text-(--action-primary-text) shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.18)] transition-colors select-none lg:h-9 max-sm:flex-[2]",
+        "relative isolate h-11 touch-none overflow-hidden rounded-full px-5 text-sm font-semibold text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors select-none lg:h-9 max-sm:flex-[2]",
         disabled
           ? "cursor-not-allowed bg-(--action-primary)/50"
           : "bg-(--action-primary) hover:bg-(--action-primary-hover)",
+        className,
       )}
     >
       <span

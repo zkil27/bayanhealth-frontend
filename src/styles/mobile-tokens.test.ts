@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -76,6 +76,12 @@ describe("patient mobile token layer", () => {
 
   it.each(DARK_TOKENS)("defines a dark value for %s", (name) => {
     expect(darkBlocks).toMatch(new RegExp(`${name}\\s*:`));
+  });
+});
+
+describe("doctor density layer", () => {
+  it.each(["--d-control", "--d-control-sm", "--d-row", "--d-row-2line", "--d-gutter"])("defines %s on :root", (name) => {
+    expect(lightBlocks).toMatch(new RegExp(`${name}\\s*:`));
   });
 });
 

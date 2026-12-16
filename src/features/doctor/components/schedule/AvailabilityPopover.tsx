@@ -284,7 +284,7 @@ export function AvailabilityPopover({
             type="submit"
             size="sm"
             disabled={!canSubmit}
-            className="rounded-full bg-(--action-primary) text-white hover:bg-(--action-primary-hover)"
+            className="rounded-full bg-(--action-primary) text-(--action-primary-text) hover:bg-(--action-primary-hover)"
           >
             {busy ? "Saving…" : "Save"}
           </Button>

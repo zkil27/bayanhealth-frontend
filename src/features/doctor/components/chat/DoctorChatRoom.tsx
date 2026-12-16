@@ -90,43 +90,43 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
   return (
     <div
       data-slot="doctor-chat-room"
-      className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--surface-page)"
+      className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-(--surface-sunken) dark:bg-(--surface-page)"
     >
       {/* Messages App Header */}
-      <header className="flex shrink-0 items-center justify-between border-b border-(--border-subtle) bg-(--surface-card) px-3.5 py-3 md:px-5">
+      <header className="flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--surface-card) px-2 py-2 md:px-4">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href={returnTo ?? "/doctor/chat"}
             aria-label={returnTo ? "Back to consultation" : "Back to conversations"}
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl border border-(--border-subtle) bg-(--surface-warm) text-(--text-heading) shadow-2xs",
+              "flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press transition-colors hover:bg-(--surface-warm-soft) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) lg:size-(--d-control)",
               !returnTo && "md:hidden",
             )}
           >
-            <ArrowLeft className="size-4" strokeWidth={2} />
+            <ArrowLeft className="size-5" strokeWidth={2} aria-hidden />
           </Link>
 
           <Avatar className="size-10 shrink-0 border border-(--border-subtle)">
-            <AvatarFallback className="bg-(--surface-warm) text-xs font-bold text-(--text-heading)">
+            <AvatarFallback className="bg-(--surface-sunken) m-caption font-bold text-(--text-heading) dark:bg-(--surface-raised)">
               {avatarInitials}
             </AvatarFallback>
           </Avatar>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="truncate text-sm font-bold text-(--text-heading)">
+              <h2 className="truncate m-label-md font-bold text-(--text-heading)">
                 {displayName}
               </h2>
               {resolvedPatientName ? (
-                <span className="shrink-0 rounded-md bg-(--surface-warm) px-1.5 py-0.5 font-mono text-[10.5px] text-(--text-subtle)">
+                <span className="hidden shrink-0 rounded-(--m-radius-sm) bg-(--surface-sunken) px-1.5 py-0.5 font-mono m-caption font-normal text-(--text-muted) min-[400px]:inline dark:bg-(--surface-raised)">
                   {patientRef}
                 </span>
               ) : null}
             </div>
 
             {isReadOnly ? (
-              <p className="mt-0.5 truncate text-xs text-(--text-muted)">
-                Consultation Ended · History (Read-only)
+              <p className="mt-0.5 truncate m-caption font-normal text-(--text-muted)">
+                Consultation ended · read-only
               </p>
             ) : (
               <TransportLine transport={chat.transport} isLive={isLive} />
@@ -138,7 +138,9 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
           {isReadOnly ? (
             <Badge
               variant="outline"
-              className="border-(--border-subtle) text-[11px] text-(--text-muted)"
+              // Phones: the read-only banner directly below already says this, and the
+              // badge was cutting the patient name short.
+              className="hidden border-(--border-subtle) m-caption text-(--text-muted) sm:inline-flex"
             >
               Archived
             </Badge>
@@ -147,10 +149,10 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
               href={`/consultation/room/${encodeURIComponent(bookingId)}`}
               aria-label="Switch to video consultation"
               title="Switch to video consultation"
-              className="flex items-center gap-1.5 rounded-xl bg-(--action-primary) px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+              className="flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-full bg-(--action-primary) px-3.5 m-label-sm text-(--action-primary-text) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--action-primary-hover) focus-visible:outline-2 focus-visible:outline-(--focus-ring) lg:h-(--d-control)"
             >
-              <Video className="size-3.5" />
-              <span className="hidden sm:inline">Join Video</span>
+              <Video className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Join video</span>
             </Link>
           )}
         </div>
@@ -160,7 +162,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
       {isReadOnly ? (
         <div
           data-slot="doctor-chat-read-only-banner"
-          className="shrink-0 border-b border-(--border-subtle) bg-(--surface-warm) px-4 py-2.5 text-xs text-(--text-muted)"
+          className="shrink-0 border-b border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 m-body-sm text-(--text-muted)"
         >
           <span className="font-semibold text-(--text-heading)">
             {bookingStatus === "cancelled"
@@ -203,7 +205,7 @@ export function DoctorChatRoom({ bookingId }: { bookingId: string }) {
 
       {/* Message Composer (Bottom Pinned) */}
       {isReadOnly ? null : (
-        <div className="shrink-0 border-t border-(--border-subtle) bg-(--surface-card) p-3 md:p-3.5">
+        <div className="shrink-0 border-t border-(--border-subtle) bg-(--surface-card) px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:p-3.5">
           <Composer
             input={chat.input}
             setInput={chat.setInput}
@@ -224,7 +226,7 @@ function TransportLine({
   isLive: boolean;
 }) {
   const statusLabel = isLive
-    ? "Live Consultation"
+    ? "Live consultation"
     : transport === "ws"
       ? "Connected"
       : transport === "http"
@@ -235,7 +237,7 @@ function TransportLine({
     <div
       data-slot="doctor-chat-transport"
       data-transport={transport}
-      className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-(--text-muted)"
+      className="mt-0.5 flex items-center gap-1.5 truncate m-caption font-normal text-(--text-muted)"
     >
       <span
         aria-hidden

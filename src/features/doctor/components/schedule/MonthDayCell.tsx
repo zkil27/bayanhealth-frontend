@@ -101,9 +101,10 @@ export function MonthDayCell({
         >
           <span
             className={cn(
-              "flex size-7 items-center justify-center rounded-full text-sm transition-colors duration-150",
+              // 36px on phones (the widest that fits a seventh of 360px), 28px from `sm`.
+              "flex size-9 items-center justify-center rounded-full m-label-sm transition-colors duration-(--m-dur-quick) sm:size-7",
               isToday
-                ? "bg-(--action-primary) font-bold text-white hover:bg-(--action-primary-hover)"
+                ? "bg-(--action-primary) font-bold text-(--action-primary-text) hover:bg-(--action-primary-hover)"
                 : outside
                   ? "text-(--text-subtle) hover:bg-(--border-subtle) hover:text-(--text-heading)"
                   : "font-medium text-(--text-heading) hover:bg-(--border-subtle)",
@@ -139,7 +140,7 @@ export function MonthDayCell({
             }}
             aria-label={`Show all ${summary.entries.length} entries on ${readableDate}`}
             title={`Show all ${summary.entries.length} entries`}
-            className="w-full rounded-md px-1.5 py-0.5 text-left text-xs font-bold text-(--text-muted) transition-all duration-150 hover:bg-(--border-subtle) hover:text-(--text-heading) hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring) active:scale-95"
+            className="w-full rounded-(--m-radius-sm) px-0.5 py-0.5 text-left m-caption font-bold text-(--text-muted) transition-colors duration-(--m-dur-quick) hover:bg-(--border-subtle) hover:text-(--text-heading) hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring) sm:px-1.5"
           >
             +{summary.overflowCount} more
           </button>
@@ -215,15 +216,19 @@ function PillButton({
         else onExpandDay(anchor);
       }}
       className={cn(
-        "flex w-full items-baseline gap-1 overflow-hidden rounded-md px-1.5 py-0.5 text-left text-xs transition-all duration-150 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring) active:scale-[0.98]",
+        // Phones (Base pass, flow fix): a ~48px column cut every pill to "9–9"
+        // or "10–1", which reads as a wrong time. Below `sm` the pill is a
+        // coloured bar (the label stays in `aria-label` and `title`); the day
+        // number opens the full day.
+        "flex h-2 w-full items-baseline gap-1 overflow-hidden rounded-full text-left m-caption transition-[box-shadow,filter] duration-(--m-dur-quick) hover:shadow-(--shadow-sm) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring) sm:h-auto sm:rounded-(--m-radius-sm) sm:px-1.5 sm:py-0.5",
         // Brightness moves the right way for each treatment: a solid navy pill
         // has to lighten to register a hover, a pale one has to deepen.
         solid ? "hover:brightness-110" : "hover:brightness-95",
       )}
       style={styleFor(palette[pill.category])}
     >
-      <span className="shrink-0 font-bold tabular-nums">{pill.lead}</span>
-      <span className="min-w-0 flex-1 truncate opacity-90">{pill.detail}</span>
+      <span aria-hidden className="hidden shrink-0 font-bold tabular-nums sm:inline">{pill.lead}</span>
+      <span aria-hidden className="hidden min-w-0 flex-1 truncate opacity-90 sm:inline">{pill.detail}</span>
     </button>
   );
 }

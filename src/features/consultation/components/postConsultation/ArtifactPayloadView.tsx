@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Activity, Building2, Clock, Target } from "lucide-react";
 import type {
@@ -51,7 +51,7 @@ export function ArtifactPayloadView({
           This draft did not match its expected format, so it is shown exactly as
           the server returned it. Do not sign it — draft it again.
         </p>
-        <pre className="max-h-48 overflow-auto rounded-[10px] bg-(--surface-sunken) p-3 text-xs whitespace-pre-wrap text-(--text-body)">
+        <pre className="max-h-48 overflow-auto rounded-(--m-radius-sm) bg-(--surface-sunken) p-3 text-xs whitespace-pre-wrap text-(--text-body)">
           {JSON.stringify(payload, null, 2)}
         </pre>
       </div>
@@ -98,12 +98,12 @@ function renderPayload(
 function PlanView({ payload }: { payload: CdsPlanPayload }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-3 text-xs font-semibold leading-relaxed text-(--text-heading) shadow-2xs">
+      <div className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-3 text-xs font-semibold leading-relaxed text-(--text-heading) shadow-2xs">
         {payload.summary}
       </div>
 
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
+        <div className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
           <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
             <Target className="size-3.5 text-(--teal-700)" />
             Clinical goals
@@ -113,7 +113,7 @@ function PlanView({ payload }: { payload: CdsPlanPayload }) {
           </div>
         </div>
 
-        <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
+        <div className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
           <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
             <Activity className="size-3.5 text-(--teal-700)" />
             Interventions
@@ -124,7 +124,7 @@ function PlanView({ payload }: { payload: CdsPlanPayload }) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
+      <div className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-2.5 shadow-2xs">
         <p className="flex items-center gap-1.5 text-xs font-bold text-(--text-heading)">
           <Clock className="size-3.5 text-(--teal-700)" />
           Follow-up &amp; red flags
@@ -143,7 +143,7 @@ function PrescriptionView({ payload }: { payload: CdsPrescriptionPayload }) {
           <li
             key={`${med.genericName}-${index}`}
             data-slot="prescription-medication"
-            className="rounded-[10px] border border-(--border-subtle) bg-(--surface-warm-soft) p-3"
+            className="rounded-(--m-radius-sm) border border-(--border-subtle) bg-(--surface-warm-soft) p-3"
           >
             <p className="font-bold text-(--text-heading)">{med.genericName}</p>
             {/*
@@ -173,7 +173,7 @@ function PrescriptionView({ payload }: { payload: CdsPrescriptionPayload }) {
 function FinalIcdView({ payload }: { payload: CdsFinalIcdPayload }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="rounded-[8px] bg-(--surface-warm-soft) px-2.5 py-1 font-mono text-[15px] font-bold text-(--text-heading)">
+      <span className="rounded-(--m-radius-sm) bg-(--surface-warm-soft) px-2.5 py-1 font-mono m-label-md font-bold text-(--text-heading)">
         {payload.code}
       </span>
       <span className="text-(--text-body)">{payload.description}</span>
@@ -209,7 +209,7 @@ function DiagnosticRequestView({ payload }: { payload: CdsDiagnosticRequestPaylo
         {payload.items.map((item, index) => (
           <li
             key={`${diagnosticTestValue(item, payload.modality)}-${index}`}
-            className="rounded-[10px] border border-(--border-subtle) p-3"
+            className="rounded-(--m-radius-sm) border border-(--border-subtle) p-3"
           >
             <p className="flex flex-wrap items-center gap-2 font-bold text-(--text-heading)">
               {diagnosticTestValue(item, payload.modality)}
@@ -263,7 +263,7 @@ function PatientEducationView({ payload }: { payload: CdsPatientEducationPayload
   return (
     <>
       <div>
-        <p className="text-[15px] font-bold text-(--text-heading)">{payload.title}</p>
+        <p className="m-label-md text-(--text-heading)">{payload.title}</p>
         {payload.titleFilipino?.trim() ? (
           <p className="text-(--text-muted)">{payload.titleFilipino}</p>
         ) : null}
@@ -274,7 +274,7 @@ function PatientEducationView({ payload }: { payload: CdsPatientEducationPayload
         that sends a patient back to care, and it is the part the reviewing
         physician is most accountable for.
       */}
-      <div className="rounded-[10px] border border-(--danger-border) bg-(--danger-bg) p-3">
+      <div className="rounded-(--m-radius-sm) border border-(--danger-border) bg-(--danger-bg) p-3">
         <p className="text-xs font-bold tracking-wide text-(--danger-fg) uppercase">
           Warning signs — return to care
         </p>
@@ -361,7 +361,7 @@ function PriorityChip({ priority }: { priority: "routine" | "urgent" | "emergenc
       data-priority={priority}
       className={
         priority === "emergency"
-          ? "rounded-full bg-(--danger-fg) px-2 py-0.5 text-xs font-bold text-white"
+          ? "rounded-full bg-(--danger-fg) px-2 py-0.5 text-xs font-bold text-(--text-on-brand)"
           : priority === "urgent"
             ? "rounded-full bg-(--danger-bg) px-2 py-0.5 text-xs font-bold text-(--danger-fg)"
             : "rounded-full bg-(--gray-bg) px-2 py-0.5 text-xs font-bold text-(--gray-fg)"

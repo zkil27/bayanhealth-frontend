@@ -270,10 +270,14 @@ function PathCard({
     <Link
       href={href}
       className={cn(
-        "group relative flex flex-col justify-between rounded-(--m-radius-lg) border p-4 md:p-5 transition-[border-color,scale] duration-(--m-dur-press) active:scale-[0.99] motion-reduce:active:scale-100",
+        // White card surface (2026-12-14): the card had no background, so the
+        // cream page and its pattern showed through and it blended into the
+        // page. The grey illustration wells inside now read as wells. Consult
+        // Now keeps its emphasis through the teal border and the filled button.
+        "group relative flex flex-col justify-between rounded-(--m-radius-lg) border bg-(--surface-card) p-4 md:p-5 transition-[border-color,scale] duration-(--m-dur-press) active:scale-[0.99] motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)",
         emphasis
-          ? "border-(--action-primary) hover:bg-(--surface-accent-soft)/50"
+          ? "border-(--action-primary)"
           : "border-(--border-subtle) hover:border-(--border-strong)",
       )}
     >
@@ -334,7 +338,7 @@ function PathCard({
         className={cn(
           "mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-(--radius-pill) px-4 m-label-md font-bold transition-colors",
           emphasis
-            ? "bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) group-hover:bg-(--action-primary-hover)"
+            ? "weave-cta bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) group-hover:bg-(--action-primary-hover)"
             : "border border-(--action-primary) text-(--status-available-fg) group-hover:bg-(--surface-accent-soft)",
         )}
       >

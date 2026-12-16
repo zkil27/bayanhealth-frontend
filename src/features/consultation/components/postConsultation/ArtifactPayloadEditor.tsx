@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
@@ -422,7 +422,7 @@ function DiagnosticRequestEditor({
             // The one Test field follows the modality: move each value over.
             onChange({ ...payload, modality, items: items.map((item) => moveTestToModality(item, modality)) });
           }}
-          className="h-10 max-lg:h-11 rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) px-3 text-base sm:text-sm font-medium text-(--text-heading) shadow-2xs focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
+          className="h-12 lg:h-(--d-control) rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-raised) px-3 text-base lg:text-sm font-medium text-(--text-heading) focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
         >
           <option value="lab">Lab</option>
           <option value="imaging">Imaging</option>
@@ -541,7 +541,7 @@ function ClinicalReferralEditor({
               urgency: event.target.value === "emergency" ? "emergency" : event.target.value === "urgent" ? "urgent" : "routine",
             })
           }
-          className="h-10 max-lg:h-11 rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) px-3 text-base sm:text-sm font-medium text-(--text-heading) shadow-2xs focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
+          className="h-12 lg:h-(--d-control) rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-raised) px-3 text-base lg:text-sm font-medium text-(--text-heading) focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
         >
           <option value="routine">Routine</option>
           <option value="urgent">Urgent</option>
@@ -634,7 +634,7 @@ function PatientEducationEditor({
           return (
             <div
               key={index}
-              className="rounded-[12px] border border-(--border-subtle) bg-(--surface-card) p-3"
+              className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-3"
             >
               {corpusBacked ? (
                 <p className="mb-1.5 flex flex-wrap items-center gap-2 text-sm font-bold text-(--text-heading)">
@@ -740,7 +740,7 @@ function TextField({
         disabled={disabled}
         placeholder={placeholder}
         className={cn(
-          "h-10 max-lg:h-11 rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) px-3.5 text-base sm:text-sm text-(--text-heading) shadow-2xs transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20",
+          "h-12 lg:h-(--d-control) rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-raised) px-3.5 text-base lg:text-sm text-(--text-heading) transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20",
           mono && "font-mono",
         )}
         onChange={(event) => onChange(event.target.value)}
@@ -780,7 +780,7 @@ function TextAreaField({
         maxLength={maxLength}
         disabled={disabled}
         placeholder={placeholder}
-        className="min-h-20 w-full rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) p-3.5 text-base sm:text-sm leading-relaxed text-(--text-heading) shadow-2xs transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20 resize-y"
+        className="min-h-24 w-full rounded-(--m-radius-md) lg:min-h-20 border border-(--border-default) bg-(--surface-raised) p-3.5 text-base lg:text-sm leading-relaxed text-(--text-heading) transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20 resize-y"
         onChange={(event) => onChange(event.target.value)}
       />
       {hint ? <span className="text-xs text-(--text-subtle)">{hint}</span> : null}
@@ -804,7 +804,7 @@ function PriorityField({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value === "urgent" ? "urgent" : "routine")}
-        className="h-10 max-lg:h-11 rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) px-3 text-base sm:text-sm font-medium text-(--text-heading) shadow-2xs focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
+        className="h-12 lg:h-(--d-control) rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-raised) px-3 text-base lg:text-sm font-medium text-(--text-heading) focus:border-(--action-primary) focus:ring-2 focus:ring-(--teal-600)/20 disabled:opacity-50"
       >
         <option value="routine">Routine</option>
         <option value="urgent">Urgent</option>
@@ -861,7 +861,7 @@ function StringListField({
                 disabled={disabled}
                 placeholder={placeholder ?? `Enter ${label.toLowerCase()}...`}
                 aria-label={`${label} ${index + 1}`}
-                className="h-10 max-lg:h-11 rounded-xl border border-(--border-default) bg-(--white) dark:bg-(--surface-card) px-3.5 text-base sm:text-sm text-(--text-heading) shadow-2xs transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20"
+                className="h-12 lg:h-(--d-control) rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-raised) px-3.5 text-base lg:text-sm text-(--text-heading) transition-colors placeholder:text-(--text-subtle)/50 focus-visible:border-(--action-primary) focus-visible:ring-2 focus-visible:ring-(--teal-600)/20"
                 onChange={(event) =>
                   onChange(items.map((existing, i) => (i === index ? event.target.value : existing)))
                 }
@@ -871,7 +871,7 @@ function StringListField({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-9 max-lg:size-11 shrink-0 rounded-lg text-(--text-muted) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg)"
+              className="size-(--d-control-sm) max-lg:size-12 shrink-0 rounded-(--m-radius-md) text-(--text-muted) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg)"
               aria-label={`Remove ${label.toLowerCase()} ${index + 1}`}
               disabled={disabled || items.length <= 1}
               onClick={() => onChange(items.filter((_, i) => i !== index))}
@@ -885,7 +885,7 @@ function StringListField({
         type="button"
         variant="outline"
         size="sm"
-        className="self-start max-lg:h-11 rounded-full border-dashed border-(--teal-700)/40 bg-(--white)/80 dark:bg-(--surface-card) px-3.5 text-xs font-semibold text-(--teal-800) dark:text-(--teal-300) shadow-2xs hover:border-(--teal-700) hover:bg-(--surface-brand-soft)"
+        className="self-start max-lg:h-12 rounded-full border-dashed border-(--teal-700)/40 bg-(--surface-raised) px-3.5 text-xs font-semibold text-(--teal-800) dark:text-(--teal-300) hover:border-(--teal-700) hover:bg-(--surface-brand-soft)"
         disabled={disabled || items.length >= max}
         onClick={() => onChange([...items, ""])}
       >
@@ -930,7 +930,7 @@ function RepeatingGroup({
         type="button"
         variant="outline"
         size="sm"
-        className="self-start max-lg:h-11 rounded-full border-dashed border-(--teal-700)/40 bg-(--white)/80 dark:bg-(--surface-card) px-3.5 text-xs font-semibold text-(--teal-800) dark:text-(--teal-300) shadow-2xs hover:border-(--teal-700) hover:bg-(--surface-brand-soft)"
+        className="self-start max-lg:h-12 rounded-full border-dashed border-(--teal-700)/40 bg-(--surface-raised) px-3.5 text-xs font-semibold text-(--teal-800) dark:text-(--teal-300) hover:border-(--teal-700) hover:bg-(--surface-brand-soft)"
         disabled={disabled || count >= max}
         onClick={onAdd}
       >
@@ -954,14 +954,14 @@ function GroupItem({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-(--border-default) bg-(--surface-card) p-4 shadow-2xs">
+    <div className="flex flex-col gap-3 rounded-(--m-radius-lg) border border-(--border-default) bg-(--surface-card) p-4">
       <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
         <p className="min-w-0 flex-1 truncate text-xs font-bold text-(--text-heading)">{title}</p>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="size-8 shrink-0 rounded-lg text-(--text-muted) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg)"
+          className="size-12 shrink-0 rounded-(--m-radius-md) text-(--text-muted) lg:size-(--d-control-sm) transition-colors hover:bg-(--danger-bg) hover:text-(--danger-fg)"
           aria-label={`Remove ${title}`}
           disabled={disabled || !removable}
           onClick={onRemove}
@@ -976,7 +976,7 @@ function GroupItem({
 
 function ReadOnlyNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl bg-(--surface-sunken) px-3 py-2 text-xs text-(--text-muted)">
+    <p className="rounded-(--m-radius-sm) bg-(--surface-sunken) px-3 py-2 text-xs text-(--text-muted)">
       {children}
     </p>
   );

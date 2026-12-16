@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { AlertTriangle, Siren } from "lucide-react";
@@ -85,9 +85,9 @@ export function SendToErControl({
         onClick={() => setOpen(true)}
         shape="pill"
         className={cn(
-          "h-11 gap-1.5 px-3 font-semibold lg:h-9 lg:px-3.5",
+          "h-12 gap-1.5 px-3.5 font-semibold lg:h-(--d-control) lg:px-4",
           urgent
-            ? "bg-(--danger-fg) text-white hover:bg-(--danger-fg)/90"
+            ? "bg-(--danger-fg) text-(--text-on-brand) hover:bg-(--danger-fg)/90"
             : "border border-(--danger-border)/70 bg-(--surface-card) text-(--danger-fg) hover:bg-(--danger-bg)",
           className,
         )}
@@ -114,7 +114,7 @@ export function SendToErControl({
               data-slot="send-to-er-confirm"
               shape="pill"
               disabled={pending}
-              className="bg-(--danger-fg) px-5 font-semibold text-white shadow-xs hover:bg-(--danger-fg)/90 active:bg-(--danger-fg)/95"
+              className="bg-(--danger-fg) px-5 font-semibold text-(--text-on-brand) hover:bg-(--danger-fg)/90 active:bg-(--danger-fg)/95"
               onClick={() => void send()}
             >
               {pending ? (
@@ -142,18 +142,18 @@ export function SendToErControl({
         }
       >
         <div className="flex flex-col gap-3.5 py-1">
-          <div className="flex items-start gap-2.5 rounded-xl border border-(--danger-border)/35 bg-(--danger-bg) p-3 text-xs text-(--danger-fg)">
+          <div className="flex items-start gap-2.5 rounded-(--m-radius-md) bg-(--danger-bg) p-3 m-body-sm text-(--danger-fg)">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-(--danger-fg)" aria-hidden />
             <div className="space-y-0.5">
               <p className="font-semibold text-(--danger-fg)">Immediate emergency protocol</p>
-              <p className="text-[11.5px] leading-relaxed text-(--danger-fg)/90">
+              <p className="m-body-sm text-(--danger-fg)">
                 This triggers a high-visibility emergency banner in the patient&apos;s app with one-tap 911 calling and urgent ER routing.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="er-note" className="text-xs font-semibold text-(--text-heading)">
+            <Label htmlFor="er-note" className="m-label-sm text-(--text-heading)">
               Short instruction for the patient (optional)
             </Label>
             <Textarea
@@ -163,16 +163,16 @@ export function SendToErControl({
               rows={3}
               disabled={pending}
               placeholder="e.g. Go to the nearest ER now. Bring your ID and a companion."
-              className="min-h-20 resize-none rounded-xl border-(--border-default) bg-(--surface-card) text-sm focus-visible:border-(--action-primary)"
+              className="min-h-24 resize-none rounded-(--m-radius-md) border-(--border-default) bg-(--surface-card) text-base focus-visible:border-(--action-primary) lg:text-sm"
               onChange={(event) => setNote(event.target.value)}
             />
-            <div className="flex items-center justify-between text-[11px] text-(--text-muted)">
+            <div className="flex items-center justify-between m-caption font-normal text-(--text-muted)">
               <span>Included in the patient&apos;s emergency alert banner</span>
               <span className="font-mono">{note.length}/500</span>
             </div>
           </div>
 
-          <p className="text-[11.5px] leading-relaxed text-(--text-muted)">
+          <p className="m-body-sm text-(--text-muted)">
             Write and sign a <strong className="text-(--text-body)">Clinical Referral</strong> (urgency: emergency) in the workspace deliverables for the patient to present upon arrival.
           </p>
         </div>

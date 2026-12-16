@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -27,5 +27,19 @@ describe("illustration registry", () => {
 
   it.each(svgs)("$name is under 25 KB", ({ file }) => {
     expect(statSync(file).size).toBeLessThanOrEqual(MAX_SVG_BYTES);
+  });
+
+  // Dark-mode safety (Base set, 2026-12): every illustration is a transparent
+  // SVG that reads on both themes, so `Illustration` never needs the cream
+  // plate it used to put behind light-only WebP art.
+  it.each(entries)("$name is a dark-safe SVG", ({ name }) => {
+    const meta = ILLUSTRATIONS[name as keyof typeof ILLUSTRATIONS];
+    expect(meta.format).toBe("svg");
+    expect(meta.onDark).toBe(true);
+  });
+
+  it.each(svgs)("$name has no raster, text or gradient", ({ file }) => {
+    const svg = readFileSync(file, "utf8");
+    expect(svg).not.toMatch(/<image\b|<text\b|Gradient|base64/);
   });
 });

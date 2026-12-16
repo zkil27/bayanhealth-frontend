@@ -5,13 +5,6 @@ import { CalendarClock, FileQuestion, MessageSquare, Stethoscope } from "lucide-
 
 import { AsyncView } from "@/components/async-view";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import {
@@ -51,66 +44,58 @@ export function BookingRequestContent({
     [idToken, patient.bookingId],
   );
 
+  // Base pass (CHANGELOG_UI_V5): two list groups in the sheet's own scroll.
+  // The fixed-height `ScrollArea` (h-72, plus `pb-25` to clear the footer)
+  // scrolled inside the drawer's scroll, so the sheet had two scrollbars.
   return (
-    <ScrollArea className="h-72 max-h-72 pb-25 md:max-h-96">
-      <div className="flex flex-col justify-center gap-4 px-4 md:flex-row">
-        <Card className="w-full md:w-auto">
-          <CardHeader>
-            <CardTitle className="rounded-2xl bg-muted px-3 py-1.5 text-muted-foreground">
-              Booking request
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <Stethoscope className="size-4 shrink-0 text-muted-foreground" />
-              <span className="capitalize">
-                {patient.serviceRequested.replaceAll("-", " ")}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <CalendarClock className="size-4 shrink-0 text-muted-foreground" />
-              <span>{new Date(patient.timestamp).toLocaleString()}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-muted-foreground">
-                {patient.bookingId}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
+    <div className="flex flex-col gap-4 px-4 pt-4 pb-2 md:flex-row md:items-start">
+      <section aria-labelledby="booking-request-details" className="flex w-full flex-col gap-2 md:flex-1">
+        <h3 id="booking-request-details" className="px-1 m-caption text-(--text-muted)">
+          Booking request
+        </h3>
+        <ul className="flex flex-col divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card)">
+          <li className="flex min-h-12 items-center gap-3 px-3.5 py-2 m-body-sm text-(--text-body)">
+            <Stethoscope className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
+            <span className="capitalize">{patient.serviceRequested.replaceAll("-", " ")}</span>
+          </li>
+          <li className="flex min-h-12 items-center gap-3 px-3.5 py-2 m-body-sm text-(--text-body)">
+            <CalendarClock className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
+            <span className="tabular-nums">{new Date(patient.timestamp).toLocaleString()}</span>
+          </li>
+          <li className="flex min-h-10 items-center px-3.5 py-2">
+            <span className="font-mono m-caption font-normal text-(--text-muted)">{patient.bookingId}</span>
+          </li>
+        </ul>
+      </section>
 
-        <Card className="w-full md:w-auto">
-          <CardHeader>
-            <CardTitle className="rounded-2xl bg-muted px-3 py-1.5 text-muted-foreground">
-              Patient intake
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <AsyncView<BookingIntakeForm | null>
-              fetcher={fetcher}
-              deps={[idToken, patient.bookingId]}
-              empty={<NoIntakeYet />}
-            >
-              {(form) => (form ? <IntakeSummary form={form} /> : <NoIntakeYet />)}
-            </AsyncView>
-          </CardContent>
-        </Card>
-      </div>
-    </ScrollArea>
+      <section aria-labelledby="booking-request-intake" className="flex w-full flex-col gap-2 md:flex-1">
+        <h3 id="booking-request-intake" className="px-1 m-caption text-(--text-muted)">
+          Patient intake
+        </h3>
+        <div className="rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-3.5">
+          <AsyncView<BookingIntakeForm | null>
+            fetcher={fetcher}
+            deps={[idToken, patient.bookingId]}
+            empty={<NoIntakeYet />}
+          >
+            {(form) => (form ? <IntakeSummary form={form} /> : <NoIntakeYet />)}
+          </AsyncView>
+        </div>
+      </section>
+    </div>
   );
 }
-
 function NoIntakeYet() {
   return (
     <div
       className="flex flex-col items-center gap-1.5 py-4 text-center"
       data-slot="booking-request-no-intake"
     >
-      <FileQuestion className="size-5 text-muted-foreground" />
-      <p className="text-sm font-medium text-foreground">
+      <FileQuestion className="size-5 text-(--text-muted)" aria-hidden />
+      <p className="m-label-sm text-(--text-heading)">
         Intake not submitted yet
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="m-body-sm text-(--text-muted)">
         You can still accept and send the patient an intake link.
       </p>
     </div>
@@ -124,15 +109,15 @@ function IntakeSummary({ form }: { form: BookingIntakeForm }) {
 
   return (
     <div className="flex flex-col gap-3" data-slot="booking-request-intake">
-      <Badge variant="outline" className="w-fit capitalize">
+      <Badge variant="outline" className="w-fit rounded-full border-(--border-subtle) m-caption capitalize text-(--text-muted)">
         {form.status}
       </Badge>
 
       <div className="flex items-start gap-3">
-        <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-        <span className="text-sm">
+        <MessageSquare className="mt-0.5 size-4 shrink-0 text-(--text-muted)" aria-hidden />
+        <span className="m-body-md text-(--text-body) lg:m-body-sm">
           {chiefComplaint || (
-            <span className="text-muted-foreground italic">
+            <span className="text-(--text-muted) italic">
               No chief complaint recorded
             </span>
           )}
@@ -140,7 +125,7 @@ function IntakeSummary({ form }: { form: BookingIntakeForm }) {
       </div>
 
       {hasRedFlag ? (
-        <Badge variant="destructive" className="w-fit">
+        <Badge variant="destructive" className="w-fit rounded-full bg-(--danger-bg) m-caption font-semibold text-(--danger-fg)">
           Red flag reported
         </Badge>
       ) : null}

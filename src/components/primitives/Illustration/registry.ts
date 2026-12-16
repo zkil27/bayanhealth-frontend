@@ -29,23 +29,33 @@ export const ILLUSTRATIONS = {
   "patient/medical-history": { width: 320, height: 280, onDark: true, format: "svg" },
   "patient/onboarding-welcome": { width: 360, height: 320, onDark: true, format: "svg" },
 
-  // Existing legacy WebP illustrations
-  "patient/finding-doctor": { width: 448, height: 359, onDark: false, format: "webp" },
-  "patient/consult-now": { width: 288, height: 308, onDark: false, format: "webp" },
-  "patient/book-later": { width: 288, height: 262, onDark: false, format: "webp" },
-  "patient/no-bookings": { width: 288, height: 187, onDark: false, format: "webp" },
-  "patient/care-plan-pending": { width: 192, height: 205, onDark: false, format: "webp" },
-  "patient/no-articles": { width: 192, height: 172, onDark: false, format: "webp" },
-  "doctor/standby-on-duty": { width: 192, height: 178, onDark: false, format: "webp" },
-  "doctor/standby-offline": { width: 192, height: 134, onDark: false, format: "webp" },
-  "doctor/all-clear": { width: 192, height: 133, onDark: false, format: "webp" },
-  "doctor/day-open": { width: 192, height: 137, onDark: false, format: "webp" },
-  "doctor/moonlight": { width: 288, height: 267, onDark: false, format: "webp" },
-  "doctor/kyc-under-review": { width: 288, height: 209, onDark: false, format: "webp" },
-  "doctor/kyc-upload": { width: 192, height: 196, onDark: false, format: "webp" },
-  "doctor/no-history": { width: 288, height: 299, onDark: false, format: "webp" },
-  "doctor/no-documents": { width: 192, height: 133, onDark: false, format: "webp" },
-  "shared/video-waiting": { width: 288, height: 161, onDark: true, format: "webp" },
+  // Base set (2026-12, Figma page "Base mobile set (2026-12)", brief:
+  // docs/illustrations/BASE_MOBILE_PROMPTS.md). Transparent, mid-tone
+  // silhouettes, so one file reads on cream, white and both dark grounds.
+  // Service-tile icons (160 x 160, shown at 48px in place of the Lucide plate).
+  "services/fit-to-work": { width: 160, height: 160, onDark: true, format: "svg" },
+  "services/sick-leave": { width: 160, height: 160, onDark: true, format: "svg" },
+  "services/prescription": { width: 160, height: 160, onDark: true, format: "svg" },
+  "services/lab-review": { width: 160, height: 160, onDark: true, format: "svg" },
+  "services/records": { width: 160, height: 160, onDark: true, format: "svg" },
+  "services/all-services": { width: 160, height: 160, onDark: true, format: "svg" },
+  // Replacements for the legacy WebP set (same proportions, so layouts don't shift).
+  "patient/finding-doctor": { width: 448, height: 359, onDark: true, format: "svg" },
+  "patient/consult-now": { width: 288, height: 308, onDark: true, format: "svg" },
+  "patient/book-later": { width: 288, height: 262, onDark: true, format: "svg" },
+  "patient/no-bookings": { width: 288, height: 187, onDark: true, format: "svg" },
+  "patient/care-plan-pending": { width: 192, height: 205, onDark: true, format: "svg" },
+  "patient/no-articles": { width: 192, height: 172, onDark: true, format: "svg" },
+  "doctor/standby-on-duty": { width: 192, height: 178, onDark: true, format: "svg" },
+  "doctor/standby-offline": { width: 192, height: 134, onDark: true, format: "svg" },
+  "doctor/all-clear": { width: 192, height: 133, onDark: true, format: "svg" },
+  "doctor/day-open": { width: 192, height: 137, onDark: true, format: "svg" },
+  "doctor/moonlight": { width: 288, height: 267, onDark: true, format: "svg" },
+  "doctor/kyc-under-review": { width: 288, height: 209, onDark: true, format: "svg" },
+  "doctor/kyc-upload": { width: 192, height: 196, onDark: true, format: "svg" },
+  "doctor/no-history": { width: 288, height: 299, onDark: true, format: "svg" },
+  "doctor/no-documents": { width: 192, height: 133, onDark: true, format: "svg" },
+  "shared/video-waiting": { width: 288, height: 161, onDark: true, format: "svg" },
 } as const satisfies Record<string, IllustrationAssetMeta>;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;

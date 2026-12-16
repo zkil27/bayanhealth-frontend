@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useVisualViewportHeight } from "@/hooks/use-visual-viewport-height";
 import { DoctorChatSidebar } from "./DoctorChatSidebar";
 
 interface DoctorChatShellProps {
@@ -18,10 +19,16 @@ export function DoctorChatShell({ children }: DoctorChatShellProps) {
         ? decodeURIComponent(rawBookingId[0])
         : undefined;
 
+  // Base pass: sized to the visual viewport on phones, as the patient chat
+  // room is, so the composer stays above the on-screen keyboard instead of
+  // behind it. `100dvh` is the fallback before the first measurement.
+  const viewportHeight = useVisualViewportHeight();
+
   return (
     <div
       data-slot="doctor-messages-app-shell"
-      className="flex h-[calc(100dvh-5rem)] lg:h-full w-full min-h-0 flex-1 overflow-hidden rounded-2xl border border-(--border-subtle) bg-(--surface-card) shadow-xs"
+      style={viewportHeight ? ({ "--chat-vh": `${viewportHeight}px` } as React.CSSProperties) : undefined}
+      className="flex h-[calc(var(--chat-vh,100dvh)-5rem)] w-full min-h-0 flex-1 overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) lg:h-full"
     >
       {/* Left Pane: Conversation Sidebar */}
       <aside
@@ -40,7 +47,7 @@ export function DoctorChatShell({ children }: DoctorChatShellProps) {
       <section
         data-slot="doctor-chat-main-pane"
         className={cn(
-          "flex-1 min-w-0 flex flex-col h-full bg-(--surface-page) overflow-hidden",
+          "flex-1 min-w-0 flex flex-col h-full bg-(--surface-sunken) overflow-hidden dark:bg-(--surface-page)",
           bookingId ? "flex w-full" : "hidden md:flex",
         )}
       >

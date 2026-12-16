@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { memo } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Check, Lock } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Segmented } from "@/components/ui/segmented";
 import { PatientSafetyStrip } from "@/features/doctor/components/PatientSafetyStrip";
 
 import type { WorkspacePhase } from "./workspacePhase";
@@ -48,7 +49,7 @@ export const WorkspaceStepper = memo(function WorkspaceStepper({
             {index > 0 ? (
               <span
                 aria-hidden
-                className={cn("h-px w-4 xl:w-6", done || isCurrent ? "bg-(--action-primary)" : "bg-(--border-default)")}
+                className={cn("h-px w-5 xl:w-8", done || isCurrent ? "bg-(--action-primary)" : "bg-(--border-default)")}
               />
             ) : null}
             <span
@@ -59,7 +60,7 @@ export const WorkspaceStepper = memo(function WorkspaceStepper({
               // pill on the current step as a tab and clicked it; on desktop
               // this is a status line, so nothing here looks pressable.
               className={cn(
-                "flex cursor-default items-center gap-1.5 px-0.5 py-1 text-sm",
+                "flex cursor-default items-center gap-1.5 px-0.5 py-1 m-label-sm",
                 done && "font-medium text-(--status-available-fg)",
                 isCurrent && "font-bold text-(--text-heading)",
                 !done && !isCurrent && "font-medium text-(--text-muted)",
@@ -92,7 +93,7 @@ function StepMark({
     <span
       aria-hidden
       className={cn(
-        "flex size-5 shrink-0 items-center justify-center rounded-full border text-xs",
+        "flex size-5 shrink-0 items-center justify-center rounded-full border m-caption tabular-nums",
         done && "border-(--action-primary) bg-(--action-primary) text-(--action-primary-text)",
         current && !done && "border-(--action-primary) text-(--status-available-fg)",
         !done && !current && "border-(--border-default)",
@@ -132,37 +133,22 @@ export const PhoneStepTabs = memo(function PhoneStepTabs({
 
   return (
     <nav aria-label="Post-consultation steps" className={cn("w-full", className)}>
-      <ol className="grid grid-cols-3 gap-1 rounded-xl bg-(--surface-warm-soft) p-1">
-        {PHASES.map((step, index) => {
-          const selected = step.id === view;
+      {/* Base segmented control, 48px. Deliver stays tappable when locked so the tap can explain why. */}
+      <Segmented
+        value={view}
+        onSelect={onSelect}
+        items={PHASES.map((step, index) => {
           const done = index < phaseIndex;
           const locked = step.id === "deliver" && deliverLocked;
-          return (
-            <li key={step.id}>
-              <button
-                type="button"
-                data-step={step.id}
-                aria-current={selected ? "step" : undefined}
-                aria-disabled={locked || undefined}
-                onClick={() => onSelect(step.id)}
-                className={cn(
-                  "flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none",
-                  selected
-                    ? "bg-(--surface-card) text-(--text-heading) shadow-[0_1px_2px_rgb(7_73_114/0.12)]"
-                    : locked
-                      ? "text-(--text-subtle)"
-                      : "text-(--text-muted) active:bg-(--surface-card)/60",
-                )}
-              >
-                <StepMark index={index} done={done} current={selected} locked={locked} />
-                {step.label}
-                {done ? <span className="sr-only">(done)</span> : null}
-                {locked ? <span className="sr-only">(opens after you confirm the assessment)</span> : null}
-              </button>
-            </li>
-          );
+          return {
+            id: step.id,
+            label: step.label,
+            locked,
+            icon: <StepMark index={index} done={done} current={step.id === view} locked={locked} />,
+            srHint: done ? "(done)" : locked ? "(opens after you confirm the assessment)" : undefined,
+          };
         })}
-      </ol>
+      />
     </nav>
   );
 });
@@ -219,15 +205,17 @@ export const WorkspaceHeader = memo(function WorkspaceHeader({
   return (
     <header
       data-slot="workspace-header"
-      className="flex w-full max-w-full min-w-0 flex-col gap-2 border-b border-(--border-subtle) bg-(--surface-card) px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 max-lg:sticky max-lg:top-0 max-lg:z-30 sm:px-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:px-6 lg:py-2.5"
+      // Base top bar: page ground, a hairline, sticky on phones. Desktop is one
+      // 64px row: identity left, the (non-pressable) stepper and actions right.
+      className="flex w-full max-w-full min-w-0 flex-col gap-2 border-b border-(--border-subtle) bg-(--surface-page) px-2 pt-[max(0.25rem,env(safe-area-inset-top))] pb-2 max-lg:sticky max-lg:top-0 max-lg:z-30 sm:px-4 lg:min-h-16 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:bg-(--surface-card) lg:px-6 lg:py-3"
     >
-      <div className="flex min-w-0 items-center gap-2 lg:flex-1 lg:gap-3">
+      <div className="flex min-h-(--m-topbar) min-w-0 items-center gap-1 lg:min-h-0 lg:flex-1 lg:gap-3">
         <Link
           href="/doctor/history"
           aria-label="Back to consultation history"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-(--text-body) transition-colors hover:bg-(--surface-warm-soft) lg:size-9 lg:border lg:border-(--border-default)"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full text-(--text-heading) m-press hover:bg-(--surface-warm) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) lg:size-(--d-control)"
         >
-          <ArrowLeft className="size-5 lg:size-4" />
+          <ArrowLeft className="size-6 lg:size-5" aria-hidden />
         </Link>
 
         <PatientSafetyStrip
@@ -242,26 +230,26 @@ export const WorkspaceHeader = memo(function WorkspaceHeader({
           allergiesClassName="max-lg:hidden"
         />
 
-        {phoneActions ? <div className="flex shrink-0 items-center gap-1.5 lg:hidden">{phoneActions}</div> : null}
+        {phoneActions ? <div className="flex shrink-0 items-center gap-1 lg:hidden">{phoneActions}</div> : null}
       </div>
 
       {allergies ? (
         <p
           data-slot="header-allergy-line"
-          className="flex items-start gap-1.5 rounded-lg border border-(--danger-border)/50 bg-(--danger-bg) px-3 py-1.5 text-sm font-bold text-(--danger-fg) lg:hidden"
+          className="mx-2 flex items-start gap-2 rounded-(--m-radius-sm) bg-(--danger-bg) px-3 py-2 m-label-sm text-(--danger-fg) sm:mx-0 lg:hidden"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span className="min-w-0">Allergies: {allergies}</span>
         </p>
       ) : null}
 
-      <div className="flex min-w-0 items-center justify-end gap-4 max-lg:hidden">
+      <div className="flex min-w-0 items-center justify-end gap-6 max-lg:hidden">
         <WorkspaceStepper phase={phase} blocked={blocked} />
         {actions}
       </div>
 
       <PhoneStepTabs
-        className={cn("lg:hidden group-data-[field-focused=true]/ws:hidden", isFieldFocused && "max-lg:hidden")}
+        className={cn("px-2 sm:px-0 lg:hidden group-data-[field-focused=true]/ws:hidden", isFieldFocused && "max-lg:hidden")}
         view={view}
         phase={phase}
         deliverLocked={deliverLocked}

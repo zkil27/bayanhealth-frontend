@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { memo, useMemo, useState } from "react";
-import { BookOpenCheck, Check, FileText, ListChecks, RefreshCw, TriangleAlert } from "lucide-react";
+import { BookOpenCheck, Check, ChevronRight, FileText, ListChecks, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
@@ -106,7 +106,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
         <div className="min-w-0">
           <h3
             id="candidate-heading"
-            className="text-sm font-semibold text-(--text-heading)"
+            className="m-label-md text-(--text-heading) lg:m-label-sm"
           >
             Diagnosis suggestions <span className="font-normal text-(--text-muted)">(optional)</span>
           </h3>
@@ -118,7 +118,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
           type="button"
           variant="outline"
           shape="pill"
-          className="border-(--border-default) max-lg:h-11"
+          className="border-(--border-default) max-lg:h-12"
           disabled={props.busy || Boolean(props.assessment.confirmed)}
           onClick={props.onStart}
         >
@@ -138,7 +138,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
       props.evaluation.routing.outcome !== "ROUTINE" ? (
         <div
           role="alert"
-          className="rounded-xl border border-(--danger-border) bg-(--danger-bg) p-3 text-sm text-(--text-body)"
+          className="rounded-(--m-radius-md) border border-(--danger-border) bg-(--danger-bg) p-3 text-sm text-(--text-body)"
         >
           <strong className="text-(--danger-fg)">
             {routingOutcomeLabel(props.evaluation.routing.outcome)}
@@ -158,12 +158,12 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
       ) : null}
 
       {!props.evaluation ? (
-        <p className="rounded-xl bg-(--surface-warm-soft) p-3 text-sm text-(--text-muted)">
+        <p className="rounded-(--m-radius-md) bg-(--surface-warm-soft) p-3 text-sm text-(--text-muted)">
           No suggestions loaded. Type your diagnosis above, or press{" "}
           <span className="font-medium text-(--text-heading)">Suggest diagnoses (AI)</span>.
         </p>
       ) : props.suppressed ? (
-        <p className="rounded-xl bg-(--surface-warm-soft) p-3 text-sm font-medium text-(--text-body)">
+        <p className="rounded-(--m-radius-md) bg-(--surface-warm-soft) p-3 text-sm font-medium text-(--text-body)">
           Diagnosis suggestions and guideline summaries are hidden while a safety
           finding is active. Review the finding first.
         </p>
@@ -197,7 +197,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
 
             <ul
               aria-label="Diagnosis candidates"
-              className="flex min-w-0 flex-col gap-1 rounded-xl border border-(--border-subtle) p-1 lg:max-h-72 lg:overflow-y-auto"
+              className="flex min-w-0 flex-col divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) lg:max-h-72 lg:overflow-y-auto"
             >
               {props.evaluation.candidates.map((candidate) => {
                 const active = candidate.diagnosisName === props.focused;
@@ -208,16 +208,19 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                       aria-pressed={active}
                       onClick={() => focusCandidate(candidate.diagnosisName)}
                       className={cn(
-                        "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                        "flex min-h-(--m-row) w-full items-center gap-3 px-4 py-2 text-left m-body-md m-press transition-colors lg:min-h-(--d-row) lg:px-3 lg:m-body-sm",
                         active
                           ? "bg-(--surface-accent-soft) font-medium text-(--text-heading)"
                           : "text-(--text-body) hover:bg-(--surface-warm-soft)",
-                        "focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none",
+                        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)",
                       )}
                     >
                       <span className="min-w-0 flex-1 truncate">
                         {candidate.diagnosisName}
                       </span>
+                      {!(active && props.previewLoading) ? (
+                        <ChevronRight className="size-5 shrink-0 text-(--text-subtle) lg:size-4" aria-hidden />
+                      ) : null}
                       {active && props.previewLoading ? (
                         <Spinner className="size-4 shrink-0" />
                       ) : null}
@@ -232,7 +235,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                 type="button"
                 variant="outline"
                 shape="pill"
-                className="self-start border-(--border-default) max-lg:h-11"
+                className="self-start border-(--border-default) max-lg:h-12"
                 onClick={props.onMore}
                 disabled={props.busy}
               >
@@ -249,7 +252,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
           <aside
             data-slot="cpg-preview"
             aria-live="polite"
-            className="order-1 min-w-0 self-start rounded-xl border border-(--ai-border) bg-(--ai-bg) p-3 max-lg:hidden lg:sticky lg:top-4 lg:order-2"
+            className="order-1 min-w-0 self-start rounded-(--m-radius-md) border border-(--ai-border) bg-(--ai-bg) p-3 max-lg:hidden lg:sticky lg:top-4 lg:order-2"
           >
             {props.previewLoading && !props.preview ? (
               <p className="flex items-center gap-2 text-sm text-(--ai-fg)">
@@ -259,7 +262,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <BookOpenCheck className="size-4 shrink-0 text-(--ai-fg)" />
-                  <h4 className="min-w-0 flex-1 text-base font-bold text-(--text-heading)">
+                  <h4 className="min-w-0 flex-1 m-label-md text-(--text-heading)">
                     {props.preview.diagnosisName}
                   </h4>
                   <span className="flex items-center gap-1 rounded-full bg-(--ai-bg-strong) px-2 py-0.5 text-xs font-bold text-(--ai-fg)">
@@ -272,7 +275,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <h5 className="text-xs font-semibold text-(--text-muted)">
+                    <h5 className="m-caption text-(--text-muted)">
                       Support facts
                     </h5>
                     <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-(--text-body)">
@@ -284,7 +287,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                     </ul>
                   </div>
                   <div>
-                    <h5 className="text-xs font-semibold text-(--text-muted)">
+                    <h5 className="m-caption text-(--text-muted)">
                       Confirmation questions
                     </h5>
                     <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-(--text-body)">
@@ -313,7 +316,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                   type="button"
                   variant="primary"
                   shape="pill"
-                  className="mt-3 w-full max-lg:h-11 sm:w-auto"
+                  className="mt-3 w-full max-lg:h-12 sm:w-auto"
                   disabled={props.busy}
                   onClick={() => props.onSelect(props.preview!.diagnosisName)}
                 >
@@ -367,7 +370,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
             <div className="flex flex-col gap-3 text-sm">
               <p className="font-medium text-(--danger-fg)">{props.preview.instruction}</p>
               <div>
-                <h5 className="text-xs font-semibold text-(--text-muted)">Support facts</h5>
+                <h5 className="m-caption text-(--text-muted)">Support facts</h5>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5 text-(--text-body)">
                   {props.preview.patientFacts.slice(0, 3).map((fact) => (
                     <li key={`${fact.label}-${fact.value}`}>
@@ -377,7 +380,7 @@ export const CandidatePicker = memo(function CandidatePicker(props: CandidatePic
                 </ul>
               </div>
               <div>
-                <h5 className="text-xs font-semibold text-(--text-muted)">Confirmation questions</h5>
+                <h5 className="m-caption text-(--text-muted)">Confirmation questions</h5>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5 text-(--text-body)">
                   {props.preview.confirmationQuestions.slice(0, 3).map((question) => (
                     <li key={question.questionId}>{question.question}</li>

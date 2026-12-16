@@ -187,8 +187,8 @@ function EntryButton({
       )} on ${entry.date}`}
       onClick={(event) => onSelectEntry(entry, rectFromElement(event.currentTarget))}
       className={cn(
-        "absolute right-1 left-1 z-10 flex flex-col justify-center overflow-hidden rounded-[10px] text-left transition-all duration-150",
-        "hover:z-20 hover:shadow-[0_2px_6px_rgba(120,110,80,0.18)]",
+        "absolute right-1 left-1 z-10 flex flex-col justify-center overflow-hidden rounded-(--m-radius-sm) text-left transition-[box-shadow,filter] duration-(--m-dur-quick)",
+        "hover:z-20 hover:shadow-(--shadow-sm)",
         solid ? "hover:brightness-110" : "hover:brightness-95",
         // Padding scales with the space available; a 30-minute block cannot
         // afford 8px of vertical padding and its own text.
@@ -281,7 +281,7 @@ function DayColumn({
       >
         <span
           className={cn(
-            "text-xs font-bold tracking-wider uppercase",
+            "m-caption font-semibold",
             isToday ? "text-(--action-primary)" : "text-(--text-muted)",
           )}
         >
@@ -292,7 +292,7 @@ function DayColumn({
             className={cn(
               "flex size-7 items-center justify-center rounded-full text-sm transition-colors",
               isToday
-                ? "bg-(--action-primary) font-bold text-white shadow-xs"
+                ? "bg-(--action-primary) font-bold text-(--action-primary-text)"
                 : "font-semibold text-(--text-heading)",
             )}
           >
@@ -569,7 +569,7 @@ export function TimeGrid({
             return (
               <div
                 key={m}
-                className="absolute right-1.5 sm:right-2.5 -translate-y-1/2 text-right text-[11px] sm:text-xs font-semibold text-(--text-muted)"
+                className="absolute right-1.5 sm:right-2.5 -translate-y-1/2 text-right m-caption tabular-nums text-(--text-muted)"
                 style={{ top: `${topPct}%` }}
               >
                 {formatHourLabel(m)}

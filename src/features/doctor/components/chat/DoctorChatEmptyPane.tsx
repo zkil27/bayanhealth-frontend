@@ -40,17 +40,17 @@ export function DoctorChatEmptyPane() {
         <PartitionStamp layout="1x4" tone="quiet" className="h-3.5 w-14 opacity-75" />
 
         <div className="flex flex-col gap-1.5">
-          <h2 className="font-display text-lg font-bold text-(--text-heading)">
+          <h2 className="font-display m-heading-sm text-(--text-heading)">
             Select a conversation
           </h2>
-          <p className="text-xs leading-relaxed text-(--text-muted)">
+          <p className="m-body-sm text-(--text-muted)">
             Choose a patient thread from the left sidebar to view messages, answer clinical triage, or
             coordinate consultations.
           </p>
         </div>
 
         {liveCount > 0 ? (
-          <div className="flex items-center gap-2 rounded-xl border border-(--border-subtle) bg-(--status-available-bg) px-3 py-1.5 text-xs font-semibold text-(--status-available-fg)">
+          <div className="flex items-center gap-2 rounded-full bg-(--status-available-bg) px-3 py-1.5 m-caption font-semibold text-(--status-available-fg)">
             <span className="size-2 rounded-full bg-(--status-available-fg)" />
             <span>
               {liveCount} active {liveCount === 1 ? "consultation" : "consultations"} awaiting response
@@ -71,7 +71,7 @@ export function DoctorChatEmptyPane() {
           </Link>
         ) : null}
 
-        <div className="mt-6 flex items-center gap-1.5 text-[11px] text-(--text-subtle)">
+        <div className="mt-6 flex items-center gap-1.5 m-caption font-normal text-(--text-muted)">
           <ShieldAlert className="size-3.5 shrink-0" />
           <span>PHI protected · Messages are securely logged in consultation record</span>
         </div>

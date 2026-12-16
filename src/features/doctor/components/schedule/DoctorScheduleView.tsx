@@ -600,21 +600,21 @@ export function DoctorScheduleView() {
             <>
               {/*
                 Below `lg` the Day view's side rail ("Day Overview", its counts
-                and "+ Add Shift") is hidden, which left a phone with no visible
+                and "+ Add shift") is hidden, which left a phone with no visible
                 way to add availability: the only path was tapping empty grid,
                 which nothing on screen suggests. This row restores both.
               */}
               {activeDay ? (
                 <div
                   data-slot="schedule-day-actions"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-3 py-2 lg:hidden shadow-2xs"
+                  className="flex min-h-(--m-row) items-center justify-between gap-2 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) py-2 pr-2 pl-4 lg:hidden"
                 >
-                  <p className="text-xs sm:text-sm font-medium text-(--text-muted)">
-                    <span className="font-bold text-(--teal-700)">
+                  <p className="m-body-sm text-(--text-muted) tabular-nums">
+                    <span className="font-bold text-(--status-available-fg)">
                       {activeDaySlots.filter((s) => s.status === "available").length}
                     </span>{" "}
                     open ·{" "}
-                    <span className="font-bold text-(--navy-700)">
+                    <span className="font-bold text-(--text-heading)">
                       {activeDaySlots.filter((s) => s.status === "booked").length}
                     </span>{" "}
                     booked
@@ -628,7 +628,7 @@ export function DoctorScheduleView() {
                         anchor: rectFromMouseEvent(e),
                       });
                     }}
-                    className="h-8.5 rounded-full px-3 text-xs font-bold shrink-0"
+                    className="h-12 shrink-0 rounded-full px-4 m-label-sm"
                   >
                     <Plus className="size-3.5" aria-hidden />
                     Add availability
@@ -645,7 +645,7 @@ export function DoctorScheduleView() {
                 scrolling region so they never scroll away from the content
                 they're framing.
               */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-(--border-subtle) bg-(--surface-card) p-2 shadow-xs sm:p-4">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-2 sm:p-4">
                 <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
                   <div className="min-h-0 flex-1 overflow-auto">
                     <div style={{ minWidth: view === "week" ? 760 : 0 }}>
@@ -678,8 +678,8 @@ export function DoctorScheduleView() {
                     <div className="hidden w-80 shrink-0 flex-col gap-3.5 border-l border-(--border-subtle) pl-4 lg:flex">
                       <div className="flex items-center justify-between border-b border-(--border-subtle) pb-3">
                         <div>
-                          <h3 className="text-sm font-bold text-(--text-heading)">Day Overview</h3>
-                          <p className="text-xs text-(--text-muted)">{formatDateHeading(dayItems[0].iso)}</p>
+                          <h3 className="m-label-md font-bold text-(--text-heading)">Day overview</h3>
+                          <p className="m-caption font-normal text-(--text-muted)">{formatDateHeading(dayItems[0].iso)}</p>
                         </div>
                         <Button
                           variant="outline"
@@ -691,22 +691,22 @@ export function DoctorScheduleView() {
                               anchor: rectFromMouseEvent(e),
                             });
                           }}
-                          className="h-7.5 rounded-full px-2.5 text-xs font-semibold"
+                          className="h-(--d-control-sm) rounded-full px-3 m-caption font-semibold"
                         >
-                          + Add Shift
+                          + Add shift
                         </Button>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft)/40 p-2.5 text-center">
-                          <span className="block text-[11px] font-semibold tracking-wider text-(--text-muted) uppercase">Available</span>
-                          <span className="text-lg font-bold text-(--teal-700)">
+                        <div className="rounded-(--m-radius-md) bg-(--surface-sunken) p-2.5 text-center dark:bg-(--surface-raised)">
+                          <span className="block m-caption text-(--text-muted)">Available</span>
+                          <span className="m-heading-sm tabular-nums text-(--status-available-fg)">
                             {(slotsByDate.get(dayItems[0].iso) ?? []).filter((s) => s.status === "available").length}
                           </span>
                         </div>
-                        <div className="rounded-xl border border-(--border-subtle) bg-(--surface-warm-soft)/40 p-2.5 text-center">
-                          <span className="block text-[11px] font-semibold tracking-wider text-(--text-muted) uppercase">Booked</span>
-                          <span className="text-lg font-bold text-(--navy-700)">
+                        <div className="rounded-(--m-radius-md) bg-(--surface-sunken) p-2.5 text-center dark:bg-(--surface-raised)">
+                          <span className="block m-caption text-(--text-muted)">Booked</span>
+                          <span className="m-heading-sm tabular-nums text-(--text-heading)">
                             {(slotsByDate.get(dayItems[0].iso) ?? []).filter((s) => s.status === "booked").length}
                           </span>
                         </div>
@@ -806,17 +806,15 @@ export function DoctorScheduleView() {
                   if (!open) setDrawerDate(null);
                 }}
               >
-                <DrawerContent className="mx-auto w-full max-w-2xl rounded-t-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card) shadow-2xl">
+                <DrawerContent className="mx-auto w-full max-w-2xl rounded-t-(--m-radius-sheet) border border-(--border-subtle) bg-(--surface-card) shadow-(--m-elev-sheet)">
                   {drawerDate && (
                     <>
-                      <DrawerHeader className="border-b border-(--border-subtle) bg-(--surface-warm) px-5 py-4">
+                      <DrawerHeader className="border-b border-(--border-subtle) bg-(--surface-card) px-5 py-3 text-left group-data-[swipe-axis=y]/drawer-popup:text-left">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <span className="text-[10px] font-bold tracking-wider text-(--teal-700) uppercase">
-                              Day Schedule
-                            </span>
-                            <DrawerTitle className="text-base font-bold text-(--text-heading)">{formatDateHeading(drawerDate)}</DrawerTitle>
-                            <DrawerDescription className="text-xs text-(--text-muted) mt-0.5">
+                            <span className="m-caption text-(--text-muted)">Day schedule</span>
+                            <DrawerTitle className="m-label-lg font-bold text-(--text-heading)">{formatDateHeading(drawerDate)}</DrawerTitle>
+                            <DrawerDescription className="mt-0.5 m-body-sm text-(--text-muted)">
                               Every slot published for this day. Booked slots are read-only.
                             </DrawerDescription>
                           </div>
@@ -825,7 +823,7 @@ export function DoctorScheduleView() {
                               <button
                                 type="button"
                                 aria-label="Close"
-                                className="flex size-8 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+                                className="-mr-2 flex size-12 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) lg:size-(--d-control-sm)"
                               >
                                 <X className="size-4" />
                               </button>

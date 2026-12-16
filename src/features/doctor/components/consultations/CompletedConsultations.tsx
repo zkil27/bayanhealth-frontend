@@ -210,31 +210,33 @@ export function CompletedConsultations() {
 
   return (
     <div
-      className="flex w-full flex-col overflow-hidden rounded-[18px] border border-(--border-subtle) bg-(--surface-card) shadow-xs"
+      className="flex w-full flex-col overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card)"
       data-slot="completed-consultations"
     >
       {/* ------------------------------------------- panel header bar -- */}
-      <div className="flex flex-col gap-3 border-b border-(--border-subtle) bg-(--surface-brand) px-5 py-4 text-(--text-on-brand) sm:flex-row sm:items-center sm:justify-between">
+      {/* Base pass: a plain card header instead of a navy banner; the week
+          stepper is the same 48px pill control as the calendar toolbar. */}
+      <div className="flex flex-col gap-3 border-b border-(--border-subtle) px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:px-5">
         <div className="flex items-center gap-2.5">
-          <ClipboardCheck className="size-5 shrink-0" />
-          <span className="text-base font-semibold sm:text-lg">Recent consultations</span>
+          <ClipboardCheck className="size-5 shrink-0 text-(--status-available-fg)" aria-hidden />
+          <h2 className="m-label-lg font-bold text-(--text-heading) lg:m-label-md lg:font-bold">Recent consultations</h2>
           {count !== null ? (
-            <span className="flex items-center rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
+            <span className="flex items-center rounded-full bg-(--surface-sunken) px-2 py-0.5 m-caption font-bold text-(--text-muted) tabular-nums dark:bg-(--surface-raised)">
               <NumberTicker value={count} />
             </span>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex items-center gap-2 sm:self-auto">
           {!atLatest && (
             <Button
               type="button"
               variant="outline"
               size="xs"
               onClick={() => setDateWindow(defaultWindow())}
-              className="border-white/30 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 hover:text-white"
+              className="h-12 rounded-full px-4 m-label-sm lg:h-(--d-control-sm) lg:px-3"
             >
-              <RotateCcw className="size-3" />
+              <RotateCcw className="size-3.5" aria-hidden />
               Latest
             </Button>
           )}
@@ -247,7 +249,7 @@ export function CompletedConsultations() {
       </div>
 
       {/* ------------------------------------------ panel content deck -- */}
-      <div className="flex min-h-[380px] flex-col p-4 sm:p-5">
+      <div className="flex min-h-[380px] flex-col p-3 sm:p-4">
         <AsyncView<CompletedConsultation[]>
           state={state}
           onRetry={() => void query.refetch()}
@@ -256,7 +258,7 @@ export function CompletedConsultations() {
               {[0, 1, 2, 3].map((i) => (
                 <li
                   key={i}
-                  className="flex items-center justify-between gap-4 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4"
+                  className="flex items-center justify-between gap-4 rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-card) p-4"
                 >
                   <div className="flex flex-1 flex-col gap-2">
                     <Skeleton className="h-4 w-32" />
@@ -276,7 +278,7 @@ export function CompletedConsultations() {
           }
         >
           {(entries) => (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2 sm:gap-0 sm:divide-y sm:divide-(--border-subtle) sm:overflow-hidden sm:rounded-(--m-radius-md) sm:border sm:border-(--border-subtle)">
               {entries.map((entry) => (
                 <CompletedConsultationRow key={entry.bookingId} entry={entry} />
               ))}
@@ -298,7 +300,7 @@ function WindowNav({
   const atLatest = isLatestWindow(dateWindow);
   return (
     <div
-      className="flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-1.5 py-1 text-white"
+      className="flex flex-1 items-center justify-between rounded-full border border-(--border-default) bg-(--surface-card) sm:flex-none"
       data-slot="completed-window-nav"
     >
       <Button
@@ -306,13 +308,13 @@ function WindowNav({
         variant="ghost"
         size="icon-xs"
         aria-label="Previous week"
-        className="text-white hover:bg-white/20 hover:text-white"
+        className="size-12 rounded-full text-(--text-heading) hover:bg-(--surface-warm-soft) lg:size-(--d-control-sm)"
         onClick={() => onStep(-1)}
       >
-        <ChevronLeft className="size-3.5" />
+        <ChevronLeft className="size-4" />
       </Button>
       <span
-        className="px-1.5 text-xs font-medium text-white"
+        className="px-1.5 m-label-sm tabular-nums text-(--text-heading)"
         data-slot="completed-window-label"
       >
         {formatWindowLabel(dateWindow)}
@@ -323,10 +325,10 @@ function WindowNav({
         size="icon-xs"
         aria-label="Next week"
         disabled={atLatest}
-        className="text-white hover:bg-white/20 hover:text-white disabled:text-white/60"
+        className="size-12 rounded-full text-(--text-heading) hover:bg-(--surface-warm-soft) disabled:text-(--text-subtle) lg:size-(--d-control-sm)"
         onClick={() => onStep(1)}
       >
-        <ChevronRight className="size-3.5" />
+        <ChevronRight className="size-4" />
       </Button>
     </div>
   );
@@ -340,31 +342,41 @@ function CompletedConsultationRow({ entry }: { entry: CompletedConsultation }) {
     <li data-slot="completed-consultation-item">
       <div
         className={cn(
-          "group flex flex-col justify-between gap-3 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4 transition-all hover:border-(--border-default) hover:bg-(--surface-warm-soft)/50 sm:flex-row sm:items-center sm:gap-4",
+          // Base pass: a 16px row card on phones (48px actions), a list row
+          // inside one divided group from `sm` (36px actions).
+          "group flex flex-col justify-between gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-3.5 transition-colors hover:bg-(--surface-warm-soft)/50 sm:min-h-(--d-row-2line) sm:flex-row sm:items-center sm:gap-4 sm:rounded-none sm:border-0 sm:px-4 sm:py-2.5",
           !href && "opacity-75"
         )}
       >
         <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-warm) text-(--text-muted) transition-colors group-hover:text-(--text-heading)">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--surface-sunken) text-(--text-muted) transition-colors group-hover:text-(--text-heading) dark:bg-(--surface-raised)">
             <Stethoscope className="size-5" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-semibold text-(--text-heading)">
+              <span className="truncate m-label-md text-(--text-heading) sm:m-label-sm">
                 {formatServiceType(entry.serviceType)}
               </span>
-              <span className="font-mono text-xs text-(--text-subtle)">
+              <span className="font-mono m-caption font-normal text-(--text-subtle)">
                 #{entry.bookingId}
-              </span>
+              </span>              {/* Status sits with the title (was beside the actions, where on a
+                  phone it pushed "Chart" onto a third line). */}
+              <Badge
+                data-slot="booking-status"
+                variant="outline"
+                className="border-transparent bg-(--status-available-bg) m-caption font-semibold text-(--status-available-fg)"
+              >
+                {status.label}
+              </Badge>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-(--text-muted)">
+            <div className="flex items-center gap-1.5 m-body-sm text-(--text-muted) sm:m-caption sm:font-normal">
               <CalendarClock className="size-3.5 shrink-0" />
               <span>{formatOccurredAt(entry.occurredAt)}</span>
             </div>
             {!href && (
               <span
                 data-slot="completed-consultation-unavailable"
-                className="text-xs text-(--text-muted)"
+                className="m-caption font-normal text-(--text-muted)"
               >
                 No consultation record — post-consult actions unavailable
               </span>
@@ -372,14 +384,7 @@ function CompletedConsultationRow({ entry }: { entry: CompletedConsultation }) {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
-          <Badge
-            data-slot="booking-status"
-            variant="outline"
-            className="border-emerald-600/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300 font-medium"
-          >
-            {status.label}
-          </Badge>
+        <div className="flex shrink-0 items-center gap-2 sm:self-center">
 
           {/* The read-only transcript, the doctor-side twin of the patient's
               "View conversation" (clinical remarks Nov 16). */}
@@ -387,7 +392,7 @@ function CompletedConsultationRow({ entry }: { entry: CompletedConsultation }) {
             <Link
               href={withReturnTo(`/doctor/chat/${encodeURIComponent(entry.bookingId)}`, "/doctor/history")}
               data-slot="completed-consultation-chat-link"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-(--border-default) bg-(--surface-card) px-3 text-xs font-semibold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-heading)"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-(--border-default) bg-(--surface-card) px-4 m-label-sm text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-heading) sm:h-(--d-control-sm) sm:flex-none sm:px-3"
             >
               <MessageSquare aria-hidden className="size-3.5" />
               <span>Conversation</span>
@@ -398,13 +403,13 @@ function CompletedConsultationRow({ entry }: { entry: CompletedConsultation }) {
             <Link
               href={href}
               data-slot="completed-consultation-link"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-(--border-default) bg-(--surface-card) px-3 text-xs font-semibold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-heading)"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-1 rounded-full border border-(--border-default) bg-(--surface-card) px-4 m-label-sm text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) hover:text-(--text-heading) sm:h-(--d-control-sm) sm:flex-none sm:px-3"
             >
               <span>Chart</span>
               <span aria-hidden="true">→</span>
             </Link>
           ) : (
-            <span className="text-xs text-(--text-subtle)">No chart</span>
+            <span className="m-caption text-(--text-muted)">No chart</span>
           )}
         </div>
       </div>
@@ -425,10 +430,10 @@ function CompletedConsultationsEmpty({
       className="my-auto flex min-h-[300px] w-full flex-1 flex-col items-center justify-center p-8 text-center"
     >
       <Illustration name="doctor/no-history" size="md" className="mb-3" />
-      <h3 className="font-display text-base font-semibold text-(--text-heading)">
+      <h3 className="font-display m-label-lg font-bold text-(--text-heading)">
         No recent consults
       </h3>
-      <p className="mt-1.5 max-w-sm text-sm text-(--text-muted)">
+      <p className="mt-1.5 max-w-sm m-body-sm text-(--text-muted)">
         No completed consultations found between {formatWindowLabel(dateWindow)}.
       </p>
       {onResetWindow && (
@@ -437,7 +442,7 @@ function CompletedConsultationsEmpty({
           variant="outline"
           size="sm"
           onClick={onResetWindow}
-          className="mt-4 gap-1.5 text-xs font-semibold"
+          className="mt-4 h-12 gap-1.5 rounded-full px-5 m-label-sm lg:h-(--d-control-sm)"
         >
           <RotateCcw className="size-3.5" />
           Jump to latest week

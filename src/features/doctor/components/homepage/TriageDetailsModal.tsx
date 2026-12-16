@@ -91,17 +91,17 @@ export function TriageDetailsModal({
       role="dialog"
       aria-modal="true"
       data-slot="triage-details-modal"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-(--m-scrim) sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {/* Below `sm` this docks to the bottom edge as a sheet, so the accept action sits in the thumb zone. */}
-      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-(--radius-canvas) border border-b-0 border-(--border-subtle) bg-(--surface-card) shadow-2xl sm:max-h-[90dvh] sm:rounded-(--radius-canvas) sm:border-b">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-(--border-subtle) bg-(--surface-warm) px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-(--m-radius-sheet) border border-b-0 border-(--border-subtle) bg-(--surface-card) shadow-(--m-elev-sheet) sm:max-h-[90dvh] sm:rounded-(--m-radius-lg) sm:border-b">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-(--border-subtle) bg-(--surface-card) px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <span className="rounded-md border border-(--status-soon-fg)/25 bg-(--status-soon-bg) px-2 py-0.5 text-[10px] font-bold tracking-wider text-(--status-soon-fg) uppercase">
-              Pre-Acceptance Review
+            <span className="rounded-md border border-(--status-soon-fg)/25 bg-(--status-soon-bg) px-2 py-0.5 m-caption font-semibold text-(--status-soon-fg)">
+              Pre-acceptance review
             </span>
             <p id="triage-details-title" className="mt-1 font-mono text-xs text-(--text-subtle)">
               Ref {item.bookingId.slice(-6).toUpperCase()}
@@ -111,14 +111,14 @@ export function TriageDetailsModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 flex size-11 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) sm:mr-0 sm:size-8"
+            className="-mr-2 flex size-12 items-center justify-center rounded-full text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) lg:size-(--d-control-sm)"
           >
             <X className="size-5 sm:size-4" />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-sm sm:p-6 sm:text-xs">
-          <div className="rounded-2xl border border-(--border-subtle) bg-(--surface-warm)/60 p-4">
+          <div className="rounded-2xl border border-(--border-subtle) bg-(--surface-sunken) p-4">
             <h3 className="text-sm font-bold text-(--text-heading)">
               {item.patientName ?? `Ref ${item.bookingId.slice(-6).toUpperCase()}`}
             </h3>
@@ -131,7 +131,7 @@ export function TriageDetailsModal({
           </div>
 
           <div>
-            <span className="mb-1.5 block text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
+            <span className="mb-1.5 block m-caption text-(--text-muted)">
               Chief complaint (as submitted)
             </span>
             <p className="flex items-start gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-3 leading-relaxed text-(--text-body)">
@@ -147,7 +147,7 @@ export function TriageDetailsModal({
           </div>
 
           <div>
-            <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
+            <span className="mb-1.5 flex items-center gap-1.5 m-caption text-(--text-muted)">
               <Thermometer className="size-3 shrink-0" />
               Vitals (as submitted)
             </span>
@@ -167,7 +167,7 @@ export function TriageDetailsModal({
           </div>
 
           <div>
-            <span className="mb-1.5 block text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
+            <span className="mb-1.5 block m-caption text-(--text-muted)">
               Allergies (as submitted)
             </span>
             <p className="rounded-xl border border-(--border-subtle) bg-(--surface-card) p-3 leading-relaxed text-(--text-body)">
@@ -182,8 +182,8 @@ export function TriageDetailsModal({
           </div>
 
           <div>
-            <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
-              <AlertTriangle className="size-3 shrink-0 text-amber-600" />
+            <span className="mb-1.5 flex items-center gap-1.5 m-caption text-(--text-muted)">
+              <AlertTriangle className="size-3.5 shrink-0 text-(--attention-fg)" />
               Red-flag screening
             </span>
             {item.intakeSubmitted ? (
@@ -203,7 +203,7 @@ export function TriageDetailsModal({
             )}
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-warm)/60 p-3 text-(--text-muted)">
+          <div className="flex items-start gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-sunken) p-3 text-(--text-muted)">
             <Info className="mt-0.5 size-3.5 shrink-0" />
             <p className="leading-relaxed">
               This is everything the pool discloses before a request is claimed. The rest
@@ -213,11 +213,11 @@ export function TriageDetailsModal({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-(--border-subtle) bg-(--surface-warm) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4">
-          <Button type="button" variant="outline" size="sm" className="h-12 px-4 text-sm sm:h-7 sm:px-2.5 sm:text-[0.8rem]" onClick={onClose}>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-(--border-subtle) bg-(--surface-card) px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-4">
+          <Button type="button" variant="outline" size="sm" className="h-12 rounded-full px-5 m-label-sm sm:h-(--d-control-sm) sm:px-3.5" onClick={onClose}>
             Back to queue
           </Button>
-          <Button type="button" variant="primary" size="sm" className="h-12 flex-1 text-sm font-semibold sm:h-7 sm:text-[0.8rem]" onClick={onProceedToAccept}>
+          <Button type="button" variant="primary" size="sm" className="h-12 flex-1 rounded-full m-label-md font-bold sm:h-(--d-control-sm) sm:m-label-sm" onClick={onProceedToAccept}>
             Proceed to accept →
           </Button>
         </div>
@@ -230,7 +230,7 @@ export function TriageDetailsModal({
 function VitalStat({ label, value }: { label: string; value?: string }) {
   return (
     <div className="rounded-xl border border-(--border-subtle) bg-(--surface-card) p-2.5">
-      <span className="block text-[10px] text-(--text-subtle)">{label}</span>
+      <span className="block m-caption text-(--text-muted)">{label}</span>
       <span className="text-sm font-semibold text-(--text-heading)">
         {value ?? <span className="text-xs font-normal text-(--text-muted) italic">Not recorded</span>}
       </span>

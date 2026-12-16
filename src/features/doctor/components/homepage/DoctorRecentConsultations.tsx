@@ -7,7 +7,6 @@ import { ClipboardCheck, Stethoscope } from "lucide-react";
 
 import { AsyncView } from "@/components/async-view";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SectionLabel } from "@/features/patient/components/redesign/primitives";
 import { bookingServices } from "@/types/booking.types";
 import { useIdToken } from "@/stores/useAuthStore";
 import type { AsyncState } from "@/lib/asyncView";
@@ -99,23 +98,23 @@ export function DoctorRecentConsultations() {
 
   return (
     <div
-      className="grid grid-cols-1 gap-6 border-t border-(--border-subtle) pt-4 lg:grid-cols-12"
+      className="grid grid-cols-1 gap-6 lg:grid-cols-12"
       data-slot="doctor-recent-consultations"
     >
       {/* --------------------------------------------- recent consultations -- */}
       <div className="flex flex-col gap-3 lg:col-span-7">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <SectionLabel>Recent consultations</SectionLabel>
+        <div className="flex min-h-(--d-control-sm) items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 m-label-md font-bold text-(--text-heading)">
+            Recent consultations
             {state.status === "data" ? (
-              <span className="rounded-full bg-(--surface-warm) px-2 py-0.5 text-[10px] font-bold text-(--text-muted)">
+              <span className="rounded-full bg-(--surface-sunken) px-2 py-0.5 m-caption font-bold text-(--text-muted) tabular-nums dark:bg-(--surface-raised)">
                 {state.value.length}
               </span>
             ) : null}
-          </div>
+          </h2>
           <Link
             href="/doctor/history"
-            className="shrink-0 text-[12.5px] font-bold text-(--status-available-fg) hover:underline"
+            className="shrink-0 m-label-sm text-(--text-link) hover:underline"
           >
             {state.status === "data" && state.value.length > 0
               ? `View all ${state.value.length} →`
@@ -139,11 +138,11 @@ export function DoctorRecentConsultations() {
         >
           {(entries) =>
             entries.length === 0 ? (
-              <p className="rounded-xl border border-(--border-subtle) bg-(--surface-warm)/60 p-4 text-center text-[12.5px] text-(--text-muted)">
+              <p className="rounded-(--m-radius-md) bg-(--surface-sunken) p-4 text-center m-body-sm text-(--text-muted) dark:bg-(--surface-raised)">
                 No consultations completed in the last 7 days.
               </p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col divide-y divide-(--border-subtle) overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle)">
                 {entries.slice(0, VISIBLE_CAP).map((entry) => (
                   <RecentConsultationRow key={entry.bookingId} entry={entry} />
                 ))}
@@ -154,8 +153,10 @@ export function DoctorRecentConsultations() {
       </div>
 
       {/* -------------------------------------------------- week at a glance -- */}
-      <div className="flex flex-col gap-3 lg:col-span-5 lg:border-l lg:border-(--border-subtle) lg:pl-6">
-        <SectionLabel>This week at a glance</SectionLabel>
+      <div className="flex flex-col gap-3 lg:col-span-5">
+        <h2 className="flex min-h-(--d-control-sm) items-center m-label-md font-bold text-(--text-heading)">
+          This week at a glance
+        </h2>
         {state.status === "data" ? (
           <WeekGlance entries={state.value} />
         ) : (
@@ -173,27 +174,27 @@ function RecentConsultationRow({ entry }: { entry: CompletedConsultation }) {
 
   const body = (
     <div className="flex min-w-0 flex-1 items-center gap-2">
-      <Stethoscope className="size-4 shrink-0 text-(--text-muted)" />
-      <span className="truncate text-[13px] font-semibold text-(--text-heading)">{label}</span>
-      <span className="shrink-0 text-[11px] text-(--text-subtle)">· {dateLabel}</span>
+      <Stethoscope className="size-4 shrink-0 text-(--text-muted)" aria-hidden />
+      <span className="truncate m-label-sm text-(--text-heading)">{label}</span>
+      <span className="shrink-0 m-caption font-normal text-(--text-muted)">· {dateLabel}</span>
     </div>
   );
 
   return (
     <li
-      className="flex items-center justify-between gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) p-3"
+      className="flex min-h-(--d-row) items-center justify-between gap-3 bg-(--surface-card) px-3 py-1.5"
       data-slot="recent-consultation-row"
     >
       {body}
       {href ? (
         <Link
           href={href}
-          className="shrink-0 rounded-xl border border-(--border-default) px-2.5 py-1 text-[11.5px] font-bold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface)"
+          className="inline-flex h-(--d-control-sm) shrink-0 items-center rounded-full border border-(--border-default) px-3 m-caption font-bold text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface)"
         >
           Chart →
         </Link>
       ) : (
-        <span className="shrink-0 text-[11px] text-(--text-subtle)">No record</span>
+        <span className="shrink-0 m-caption text-(--text-muted)">No record</span>
       )}
     </li>
   );
@@ -210,22 +211,22 @@ function WeekGlance({ entries }: { entries: CompletedConsultation[] }) {
   }, [entries]);
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-(--border-subtle) bg-(--surface-warm)/50 p-3.5">
-      <div className="flex items-center justify-between text-[12.5px]">
-        <span className="flex items-center gap-1.5 font-semibold text-(--text-heading)">
-          <ClipboardCheck className="size-3.5 text-(--status-available-fg)" />
+    <div className="flex flex-col gap-2 rounded-(--m-radius-md) bg-(--surface-sunken) p-3.5 dark:bg-(--surface-raised)">
+      <div className="flex items-center justify-between m-label-sm">
+        <span className="flex items-center gap-1.5 text-(--text-heading)">
+          <ClipboardCheck className="size-4 text-(--status-available-fg)" aria-hidden />
           Completed this week
         </span>
-        <span className="font-mono font-bold text-(--text-heading)">{entries.length}</span>
+        <span className="font-bold tabular-nums text-(--text-heading)">{entries.length}</span>
       </div>
       {byService.length === 0 ? (
-        <p className="text-[11.5px] text-(--text-muted)">Nothing completed yet this week.</p>
+        <p className="m-body-sm text-(--text-muted)">Nothing completed yet this week.</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {byService.map(([label, count]) => (
             <li
               key={label}
-              className="flex items-center justify-between border-t border-(--border-subtle) pt-1.5 text-[12px] text-(--text-muted) first:border-t-0 first:pt-0"
+              className="flex items-center justify-between border-t border-(--border-subtle) pt-1.5 m-body-sm text-(--text-muted) first:border-t-0 first:pt-0"
             >
               <span className="truncate">{label}</span>
               <span className="font-mono font-semibold text-(--text-heading)">{count}</span>

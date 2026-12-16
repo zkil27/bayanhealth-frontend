@@ -35,7 +35,9 @@ export function DoctorHome() {
           aria-label="Clinical Workstation"
           // Flat below `sm`: the queue rows are already bordered cards, so a
           // sheet around them read as a card inside a card and cost 32px of width.
-          className="flex min-w-0 flex-col gap-4 sm:rounded-(--radius-canvas) sm:border sm:border-(--border-subtle)/70 sm:bg-(--surface-card) sm:p-5 sm:shadow-(--shadow-float) lg:col-span-8 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+          // Base pass: a plain 16px card with a 1px border on the grey ground;
+          // the float shadow and 28px slab radius are gone (CHANGELOG_UI_V5).
+          className="flex min-w-0 flex-col gap-5 sm:rounded-(--m-radius-lg) sm:border sm:border-(--border-subtle) sm:bg-(--surface-card) sm:p-5 lg:col-span-8 lg:h-full lg:min-h-0 lg:overflow-y-auto"
         >
           <ActiveEncounterCommandCenter />
           <ScheduleCollisionBanner />

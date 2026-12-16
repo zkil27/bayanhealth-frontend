@@ -28,8 +28,10 @@ export function HowItWorksSection({ steps }: { steps: StepItem[] }) {
     <section
       id="how-it-works"
       aria-labelledby="journey-heading"
-      className="scroll-mt-16 bg-(--action-primary) py-16 lg:py-24"
+      className="relative isolate scroll-mt-16 bg-(--action-primary) py-16 lg:py-24"
     >
+      {/* The brand weave moved onto the green bands (2026-12-14). */}
+      <span aria-hidden data-slot="header-weave" className="weave-header absolute inset-0 -z-10" />
       <div id="paano-ito-gumagana" className="mx-auto max-w-7xl scroll-mt-16 px-4 lg:px-8">
         <div className="flex max-w-2xl flex-col gap-3">
           <h2

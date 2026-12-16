@@ -22,7 +22,8 @@ function lastName(fullName: string): string {
  * state change rather than a rounding error.
  */
 const iconButtonClass =
-  "flex size-[42px] items-center justify-center rounded-xl border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) [&_svg]:size-[19px]";
+  // Base pass: 48px on phones, the desktop control size from `lg`.
+  "flex size-12 items-center justify-center rounded-(--m-radius-md) border border-(--border-default) bg-(--surface-card) text-(--text-body) transition-colors hover:bg-(--action-secondary-hover-surface) lg:size-(--d-control) [&_svg]:size-5 lg:[&_svg]:size-4.5";
 
 export function DoctorHeader() {
   const pathname = usePathname();
@@ -55,13 +56,13 @@ export function DoctorHeader() {
   }
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--surface-page) px-4 py-5 md:px-7">
-      <div className="flex items-center gap-2">
-        <div className="flex flex-col">
-          <h1 className="font-display text-xl leading-tight font-bold text-(--text-heading) md:text-2xl">
+    <header className="flex items-center justify-between gap-2 border-b border-(--border-subtle) bg-(--surface-page) px-4 py-3 md:px-7 lg:py-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-col">
+          <h1 className="truncate font-display m-heading-sm text-(--text-heading)">
             Hello, Dr. {greetingName}
           </h1>
-          <p className="text-sm text-(--text-muted) capitalize">
+          <p className="m-body-sm text-(--text-muted) capitalize">
             {weekday} · {longDate}
           </p>
         </div>

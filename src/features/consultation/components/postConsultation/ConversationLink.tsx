@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,20 +22,51 @@ import { useFollowUpCountdown } from "./useFollowUpCountdown";
  *
  * `consultationId` is kept for call-site compatibility; the thread is keyed
  * by booking.
+ *
+ * Controlled mode (patient mobile layer / doctor Base pass, 2026-12-14): pass
+ * `open` + `onOpenChange` and `hideTrigger` to drive it from elsewhere (the
+ * phone Patient sheet). The follow-up window, countdown and popup stay here;
+ * `onStatusChange` reports the countdown so the caller can show it.
  */
+export interface ConversationStatus {
+  running: boolean;
+  ending: boolean;
+  /** "2:41" while a follow-up window is open, else null. */
+  remaining: string | null;
+}
+
 export function ConversationLink({
   bookingId,
   compact = false,
   className,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
+  returnFocusRef,
+  onStatusChange,
 }: {
   bookingId: string;
   consultationId?: string;
   /** Icon-first on a phone header, where width is tight. */
   compact?: boolean;
   className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Render only the popup (the caller provides its own trigger). */
+  hideTrigger?: boolean;
+  /** Where focus returns when the popup closes, when the trigger is hidden. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
+  onStatusChange?: (status: ConversationStatus) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean | ((v: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(open) : next;
+    if (onOpenChange) onOpenChange(value);
+    if (openProp === undefined) setOpenState(value);
+  };
+  const [mountedState, setMounted] = useState(false);
+  const mounted = mountedState || open;
   const [localWindow, setLocalWindow] = useState<string | null>(null);
   const [serverWindow, setServerWindow] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -44,6 +75,10 @@ export function ConversationLink({
   const writableUntil = serverWindow ?? localWindow;
   const { remainingMs, phase } = useFollowUpCountdown(writableUntil);
   const running = phase === "active" || phase === "ending";
+  const remainingLabel = running ? formatRemaining(remainingMs) : null;
+  useEffect(() => {
+    onStatusChange?.({ running, ending: phase === "ending", remaining: remainingLabel });
+  }, [onStatusChange, running, phase, remainingLabel]);
 
   const onStart = useCallback(
     async (opts: { chatStillOpen: boolean }) => {
@@ -65,6 +100,7 @@ export function ConversationLink({
 
   return (
     <>
+      {hideTrigger ? null : (
       <Button
         ref={triggerRef}
         type="button"
@@ -80,7 +116,7 @@ export function ConversationLink({
         }}
         className={cn(
           "gap-1.5 border-(--border-default) px-3",
-          compact ? "h-11" : "h-9",
+          compact ? "h-12" : "h-(--d-control)",
           running && phase === "ending" && "border-(--attention-border) text-(--attention-fg)",
           open && !compact && "bg-(--surface-warm)",
           className,
@@ -94,6 +130,7 @@ export function ConversationLink({
           </span>
         ) : null}
       </Button>
+      )}
       {mounted ? (
         <ConversationPopup
           open={open}
@@ -104,7 +141,7 @@ export function ConversationLink({
           starting={starting}
           onStart={(opts) => void onStart(opts)}
           onServerWindow={setServerWindow}
-          returnFocusRef={triggerRef}
+          returnFocusRef={(hideTrigger && returnFocusRef) || triggerRef}
         />
       ) : null}
     </>

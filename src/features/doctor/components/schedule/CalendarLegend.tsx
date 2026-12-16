@@ -91,7 +91,7 @@ export function CalendarLegend({
     // the card instead of the reverse, which is exactly backwards — the legend
     // is the thing that must always stay fully visible.
     <div data-slot="calendar-legend" className="flex shrink-0 flex-col gap-2 pt-1">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-(--text-muted)">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 m-caption text-(--text-muted)">
         {ENTRY_CATEGORIES.map((category) => (
           <span key={category} className="flex items-center gap-1.5">
             <span
@@ -108,7 +108,7 @@ export function CalendarLegend({
           onClick={() => setEditing((open) => !open)}
           aria-expanded={editing}
           data-slot="calendar-legend-toggle"
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-card) px-2.5 py-1 text-xs font-semibold text-(--text-muted) shadow-xs transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading)"
+          className="ml-auto flex h-12 items-center gap-1.5 rounded-full border border-(--border-default) bg-(--surface-card) px-4 m-caption font-semibold text-(--text-muted) transition-colors hover:bg-(--surface-warm-soft) hover:text-(--text-heading) lg:h-(--d-control-sm) lg:px-3"
         >
           <Palette className="size-3" aria-hidden="true" />
           {editing ? "Done" : "Colours"}
@@ -118,7 +118,7 @@ export function CalendarLegend({
       {editing ? (
         <div
           data-slot="calendar-colour-picker"
-          className="flex flex-col gap-3 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4"
+          className="flex flex-col gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4"
         >
           {ENTRY_CATEGORIES.map((category) => (
             <div key={category} className="flex flex-wrap items-center gap-3">
@@ -128,7 +128,7 @@ export function CalendarLegend({
                 style={swatchStyle(palette[category])}
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-bold text-(--text-heading)">
+                <span className="m-label-sm text-(--text-heading)">
                   {CATEGORY_LABEL[category]}
                 </span>
                 <span className="text-xs text-(--text-muted)">

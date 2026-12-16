@@ -84,7 +84,7 @@ export function DoctorNotification() {
         {unreadCount > 0 ? (
           <span
             data-slot="notification-badge"
-            className="absolute -top-1.5 -right-1.5 flex size-4.5 items-center justify-center rounded-full bg-(--highlight) text-[10px] font-bold text-(--navy-900) ring-2 ring-(--surface-card)"
+            className="absolute -top-1.5 -right-1.5 flex size-4.5 items-center justify-center rounded-full bg-(--highlight) m-caption leading-none font-bold text-(--navy-900) ring-2 ring-(--surface-card)"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -94,15 +94,15 @@ export function DoctorNotification() {
       <PopoverContent
         data-slot="notification-panel"
         align="end"
-        className="flex w-80 flex-col gap-0 p-0"
+        className="flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-0 overflow-hidden rounded-(--m-radius-lg) p-0 shadow-(--shadow-lg)"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-(--border-subtle) px-3.5 py-2.5">
-          <span className="text-sm font-bold text-(--text-heading)">Notifications</span>
+        <div className="flex min-h-12 items-center justify-between gap-2 border-b border-(--border-subtle) px-4 py-1.5">
+          <span className="m-label-md font-bold text-(--text-heading)">Notifications</span>
           <button
             type="button"
             onClick={markAllRead}
             disabled={unreadCount === 0}
-            className="text-xs font-medium text-(--text-link) underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-(--text-subtle) disabled:no-underline"
+            className="-mr-2 inline-flex min-h-11 items-center px-2 m-label-sm text-(--text-link) underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-(--text-subtle) disabled:no-underline lg:min-h-(--d-control-sm)"
           >
             Mark all as read
           </button>
@@ -112,7 +112,7 @@ export function DoctorNotification() {
           {events.length === 0 ? (
             <p
               data-slot="notification-empty"
-              className="px-3.5 py-8 text-center text-sm text-(--text-muted)"
+              className="px-4 py-8 text-center m-body-sm text-(--text-muted)"
             >
               No recent activity.
             </p>
@@ -127,17 +127,17 @@ export function DoctorNotification() {
                   data-slot="notification-item"
                   data-unread={unread}
                   onClick={() => openEvent(event)}
-                  className="flex items-start gap-2.5 border-b border-(--border-subtle) px-3.5 py-2.5 text-left transition-colors last:border-b-0 hover:bg-(--action-secondary-hover-surface)"
+                  className="flex min-h-(--m-row) items-start gap-3 border-b border-(--border-subtle) px-4 py-3 text-left m-press transition-colors last:border-b-0 hover:bg-(--action-secondary-hover-surface) lg:min-h-(--d-row-2line) lg:py-2.5"
                 >
                   <Icon
                     className={`mt-0.5 size-4 shrink-0 ${KIND_TONE[event.kind]}`}
                     aria-hidden="true"
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-xs leading-snug text-(--text-heading)">
+                    <span className="m-body-sm text-(--text-heading)">
                       {event.message}
                     </span>
-                    <span className="text-[0.6875rem] text-(--text-subtle)">
+                    <span className="m-caption font-normal text-(--text-muted)">
                       {getRelativeTimeStringFromTimestamp(event.detectedAtMs) ?? ""}
                     </span>
                   </span>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,22 +6,20 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
-  ClipboardList,
   History,
   RefreshCw,
   ShieldAlert,
   Trash2,
+  UserRound,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { CustomBottomModal } from "@/components/ui/custom-bottom-modal";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { PostConsultationSkeleton } from "./PostConsultationSkeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { StatusText } from "@/components/ui/status-text";
-import { StickyActionBar } from "@/components/ui/sticky-action-bar";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
 import { cn } from "@/lib/utils";
@@ -42,7 +40,9 @@ import { PatientRail } from "./PatientRail";
 import { RailResizeHandle, useResizableRail } from "./RailResizeHandle";
 import { PatientHistoryPanel } from "../patientHistory/PatientHistoryPanel";
 import { useHasHistoryDraft } from "../../hooks/usePatientHistory";
-import { ConversationLink } from "./ConversationLink";
+import { ConversationLink, type ConversationStatus } from "./ConversationLink";
+import { PatientContextSheet } from "./PatientContextSheet";
+import { deriveNextStep } from "./nextStep";
 import {
   ObjectiveIntake,
   ObjectiveSummary,
@@ -273,8 +273,11 @@ export function AssessmentFirstWorkspace({
    * scroll away from the prescription being written. It opens as a sheet from
    * the header instead (see `mobileIntakeOpen` usage below).
    */
-  const [mobileIntakeOpen, setMobileIntakeOpen] = useState(false);
-  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
+  // Phone: one Patient sheet (Intake | History | Chat) replaces three header pills.
+  const [patientSheetOpen, setPatientSheetOpen] = useState(false);
+  const [conversationOpen, setConversationOpen] = useState(false);
+  const [conversationStatus, setConversationStatus] = useState<ConversationStatus>({ running: false, ending: false, remaining: null });
+  const patientButtonRef = useRef<HTMLButtonElement>(null);
   const mobileHistoryHasDraft = useHasHistoryDraft(bookingId ?? undefined);
   const previewRequestRef = useRef(0);
   const candidateSearchRequestRef = useRef(0);
@@ -1503,33 +1506,32 @@ export function AssessmentFirstWorkspace({
         phoneActions={
           <>
             <Button
+              ref={patientButtonRef}
               type="button"
               variant="outline"
               shape="pill"
-              aria-label="Patient intake"
-              className="h-11 gap-1.5 border-(--border-default) px-3"
-              onClick={() => setMobileIntakeOpen(true)}
+              data-slot="patient-context-trigger"
+              aria-label={
+                mobileHistoryHasDraft
+                  ? "Patient: intake, history and chat. History draft not saved"
+                  : conversationStatus.running
+                    ? `Patient: intake, history and chat. Follow-up open, ${conversationStatus.remaining} left`
+                    : "Patient: intake, history and chat"
+              }
+              className="relative h-12 gap-1.5 border-(--border-default) px-3.5"
+              onClick={() => setPatientSheetOpen(true)}
             >
-              <ClipboardList className="size-4 shrink-0" aria-hidden />
-              <span className="max-[359px]:sr-only">Intake</span>
+              <UserRound className="size-5 shrink-0" aria-hidden />
+              <span className="max-[379px]:sr-only">Patient</span>
+              {conversationStatus.running ? (
+                <span aria-hidden className="m-caption tabular-nums text-(--status-available-fg)">
+                  {conversationStatus.remaining}
+                </span>
+              ) : null}
+              {mobileHistoryHasDraft ? (
+                <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-(--surface-page) bg-(--attention-fg)" aria-hidden />
+              ) : null}
             </Button>
-            {bookingId ? (
-              <Button
-                type="button"
-                variant="outline"
-                shape="pill"
-                aria-label={mobileHistoryHasDraft ? "Past medical history, draft not saved" : "Past medical history"}
-                className="relative h-11 gap-1.5 border-(--border-default) px-3"
-                onClick={() => setMobileHistoryOpen(true)}
-              >
-                <History className="size-4 shrink-0" aria-hidden />
-                <span className="max-[359px]:sr-only">History</span>
-                {mobileHistoryHasDraft ? (
-                  <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-(--surface-card) bg-(--attention-fg)" aria-hidden />
-                ) : null}
-              </Button>
-            ) : null}
-            {bookingId ? <ConversationLink bookingId={bookingId} consultationId={consultationId} compact /> : null}
             {bookingId ? <SendToErControl bookingId={bookingId} urgent={safetyLock} /> : null}
           </>
         }
@@ -1541,7 +1543,7 @@ export function AssessmentFirstWorkspace({
               shape="pill"
               aria-label="Refresh"
               title="Refresh"
-              className="size-9 p-0 text-(--text-muted) hover:text-(--text-heading)"
+              className="size-(--d-control) p-0 text-(--text-muted) hover:text-(--text-heading)"
               disabled={busy}
               onClick={refreshAll}
             >
@@ -1564,7 +1566,8 @@ export function AssessmentFirstWorkspace({
               "lg:grid-cols-[minmax(0,1fr)_auto_var(--rail-w)] lg:gap-x-0",
         )}
       >
-        <main className="order-1 flex min-w-0 flex-col gap-3">
+        {/* Very wide screens: the reading column is capped at 60rem for line length; it stays beside the panel. */}
+        <main className="order-1 flex w-full min-w-0 flex-col gap-3 2xl:mx-auto 2xl:max-w-[60rem]">
           {/* A safety finding leads the page (every phone screen but an open document). */}
           {safetyLock ? <div className={docOpen ? "max-lg:hidden" : ""}>{lockNotice}</div> : null}
 
@@ -1712,19 +1715,19 @@ export function AssessmentFirstWorkspace({
               data-slot="phone-assessment-summary"
               onClick={() => showView("assess")}
               className={cn(
-                "flex min-h-14 w-full items-center gap-3 rounded-2xl border border-(--border-subtle) bg-(--surface-card) px-4 py-2.5 text-left lg:hidden",
+                "flex min-h-(--m-row-2line) w-full items-center gap-4 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) px-4 py-3 text-left m-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) lg:hidden",
                 onPhone("deliver"),
               )}
             >
               <span
                 aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-(--surface-brand-soft) text-sm font-bold text-(--navy-700) dark:text-(--navy-300)"
+                className="flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--folk-teal-bg) text-(--folk-teal-fg)"
               >
-                A
+                <CheckCircle2 className="size-5" />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-semibold text-(--text-heading)">{assessmentSummary}</span>
-                <span className="text-xs text-(--text-muted)">Confirmed assessment · tap to revise</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate m-label-md text-(--text-heading)">{assessmentSummary}</span>
+                <span className="m-body-sm text-(--text-muted)">Confirmed assessment · tap to revise</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-(--text-muted)" aria-hidden />
             </button>
@@ -1745,13 +1748,7 @@ export function AssessmentFirstWorkspace({
               locked={!confirmed}
               summary={!confirmed ? "Opens after you confirm the Assessment" : undefined}
               bodyClassName="p-0 sm:p-0 max-lg:border-t-0"
-              meta={
-                confirmed && progress.started > 0 ? (
-                  <span className="text-xs font-semibold text-(--text-muted) tabular-nums">
-                    {progress.done} of {progress.started} done
-                  </span>
-                ) : null
-              }
+              // Progress lives in the document list header now (one place, with a bar).
             >
               <DeliverablesDeck
                 entries={deckEntries}
@@ -1826,6 +1823,7 @@ export function AssessmentFirstWorkspace({
             safetyLock={safetyLock}
             guidance={guidance}
             progress={progress}
+            activeDocument={phoneDoc ?? activeDeliverable}
             isPhone={isPhone}
             phoneView={phoneView}
             busy={busy}
@@ -1859,33 +1857,49 @@ export function AssessmentFirstWorkspace({
         ) : null}
       </div>
 
-      <CustomBottomModal
-        open={mobileIntakeOpen}
-        onOpenChange={setMobileIntakeOpen}
-        title="Patient intake"
-        description={intake?.patientName ?? undefined}
-      >
-        {mobileIntakeOpen ? <PatientDetails bookingId={bookingId} form={intake} /> : null}
-      </CustomBottomModal>
+      {isPhone ? (
+        <PatientContextSheet
+          open={patientSheetOpen}
+          onOpenChange={setPatientSheetOpen}
+          patientName={intake?.patientName ?? undefined}
+          hasIntake={Boolean(intake)}
+          hasHistoryDraft={mobileHistoryHasDraft}
+          intake={<PatientDetails bookingId={bookingId} form={intake} />}
+          history={
+            bookingId ? (
+              <PatientHistoryPanel
+                bookingId={bookingId}
+                intake={intake}
+                mode="edit"
+                saveEnabled
+                showTitle={false}
+                savedBy={doctorProfile?.fullName || doctorProfile?.signature?.signerName || undefined}
+              />
+            ) : undefined
+          }
+          conversation={conversationStatus}
+          onOpenConversation={
+            bookingId
+              ? () => {
+                  setPatientSheetOpen(false);
+                  setConversationOpen(true);
+                }
+              : undefined
+          }
+        />
+      ) : null}
 
-      {bookingId ? (
-        <CustomBottomModal
-          open={mobileHistoryOpen}
-          onOpenChange={setMobileHistoryOpen}
-          title="Past medical history"
-          description={intake?.patientName ?? undefined}
-        >
-          {mobileHistoryOpen ? (
-            <PatientHistoryPanel
-              bookingId={bookingId}
-              intake={intake}
-              mode="edit"
-              saveEnabled
-              showTitle={false}
-              savedBy={doctorProfile?.fullName || doctorProfile?.signature?.signerName || undefined}
-            />
-          ) : null}
-        </CustomBottomModal>
+      {/* Phone: the conversation popup, driven from the Patient sheet. Its 3-minute follow-up logic is unchanged. */}
+      {isPhone && bookingId ? (
+        <ConversationLink
+          bookingId={bookingId}
+          consultationId={consultationId}
+          hideTrigger
+          open={conversationOpen}
+          onOpenChange={setConversationOpen}
+          returnFocusRef={patientButtonRef}
+          onStatusChange={setConversationStatus}
+        />
       ) : null}
 
       {inspectingHistoricalArtifact ? (
@@ -1937,13 +1951,13 @@ const LockNotice = memo(function LockNotice({
       role="alert"
       data-slot="workspace-locks"
       className={cn(
-        "scroll-mt-28 rounded-2xl border p-4 sm:p-5",
+        "scroll-mt-28 rounded-(--m-radius-lg) border p-4 sm:p-5",
         safetyLock
           ? "border-(--danger-border)/60 bg-(--danger-bg)"
           : "border-(--attention-border)/40 bg-(--attention-bg)",
       )}
     >
-      <h2 className="flex items-center gap-2 text-base font-bold text-(--text-heading)">
+      <h2 className="flex items-center gap-2 m-label-lg text-(--text-heading) lg:m-label-md">
         <ShieldAlert
           className={cn("size-5 shrink-0", safetyLock ? "text-(--danger-fg)" : "text-(--attention-fg)")}
           aria-hidden
@@ -1957,9 +1971,9 @@ const LockNotice = memo(function LockNotice({
 
       <ul className="mt-3 flex flex-col gap-2">
         {assessment.lockReasons.map((reason) => {
-          const copy = lockReasonCopy(reason);
+          const copy = lockReasonCopy(reason, { assessmentConfirmed: Boolean(assessment.confirmed) });
           return (
-            <li key={reason} data-lock-reason={reason} className="rounded-xl bg-(--surface-card) p-3 text-sm">
+            <li key={reason} data-lock-reason={reason} className="rounded-(--m-radius-md) bg-(--surface-card) p-3 m-body-md lg:m-body-sm">
               <p className="font-semibold text-(--text-heading)">{copy.label}</p>
               <p className="mt-0.5 text-(--text-muted)">{copy.meaning}</p>
               <p className="mt-1.5 flex items-start gap-1.5 font-medium text-(--text-body)">
@@ -1971,7 +1985,7 @@ const LockNotice = memo(function LockNotice({
                   type="button"
                   variant="outline"
                   shape="pill"
-                  className="mt-2 h-11 border-(--border-default) lg:h-9"
+                  className="mt-2 h-12 border-(--border-default) lg:h-(--d-control)"
                   disabled={busy}
                   onClick={onAcknowledge}
                 >
@@ -2011,7 +2025,7 @@ const LockNotice = memo(function LockNotice({
                   data-slot="banner-recheck-safety"
                   variant="primary"
                   shape="pill"
-                  className="h-11 lg:h-9"
+                  className="h-12 lg:h-(--d-control)"
                   disabled={busy}
                   aria-describedby="workspace-recheck-hint"
                   onClick={onRecheck}
@@ -2024,7 +2038,7 @@ const LockNotice = memo(function LockNotice({
                 type="button"
                 variant="outline"
                 shape="pill"
-                className="h-11 border-(--border-default) bg-(--surface-card) lg:h-9"
+                className="h-12 border-(--border-default) bg-(--surface-card) lg:h-(--d-control)"
                 disabled={busy}
                 onClick={onRefresh}
               >
@@ -2032,7 +2046,7 @@ const LockNotice = memo(function LockNotice({
               </Button>
             </div>
             {canRecheck ? (
-              <p id="workspace-recheck-hint" className="text-sm text-(--text-muted)">
+              <p id="workspace-recheck-hint" className="m-body-sm text-(--text-muted)">
                 {RECHECK_SAFETY_HINT}
               </p>
             ) : null}
@@ -2062,6 +2076,7 @@ const NextStepBar = memo(function NextStepBar({
   safetyLock,
   guidance,
   progress,
+  activeDocument,
   isPhone,
   phoneView,
   busy,
@@ -2081,6 +2096,8 @@ const NextStepBar = memo(function NextStepBar({
   safetyLock: boolean;
   guidance: ReturnType<typeof stepGuidance> | null;
   progress: ReturnType<typeof checklistProgress>;
+  /** The document open in the pane; its own dock already offers its next step. */
+  activeDocument?: ChecklistKey | null;
   isPhone: boolean;
   phoneView: WorkspacePhase;
   busy: boolean;
@@ -2097,127 +2114,88 @@ const NextStepBar = memo(function NextStepBar({
   const confirmed = Boolean(assessment.confirmed);
   const held = assessment.lockReasons.length > 0;
   const allDone = confirmed && !held && progress.started > 0 && !progress.next;
-  const grow = "h-11 lg:h-9 max-sm:flex-1";
+  const step = deriveNextStep({
+    confirmed,
+    held,
+    safetyLock,
+    isPhone,
+    phoneView,
+    progress,
+    guidance,
+    outputLabels: OUTPUT_LABELS,
+  });
 
-  let status: React.ReactNode;
-  let action: React.ReactNode = null;
+  const runAction = () => {
+    const kind = step.action?.kind;
+    if (kind === "notice") onGoToNotice();
+    else if (kind === "view-assess") onShowView("assess");
+    else if (kind === "view-deliver") onShowView("deliver");
+    else if (kind === "confirm") onConfirm();
+    else if (kind === "go-assessment") onGoToAssessment();
+    else if (kind === "document" && step.action?.documentType) onGoToDocument(step.action.documentType as ChecklistKey);
+  };
+  const isConfirm = step.action?.kind === "confirm";
+  // Desktop: when the next document is already open, its pane dock owns the
+  // action, so the bar keeps the status line and Finish only (one primary).
+  // With nothing picked, the deck opens the first pending document (or the plan).
+  const shownDocument = activeDocument ?? progress.next?.outputType ?? "plan";
+  const actionHere =
+    step.action && !(step.action.kind === "document" && step.action.documentType === shownDocument && !isPhone);
 
-  if (safetyLock) {
-    status = (
-      <BarStatus tone="danger" label="Red flag">
-        {guidance?.instruction ?? "Review the safety finding before drafting."}
-      </BarStatus>
-    );
-    action = (
-      <Button type="button" variant="outline" shape="pill" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
-        Review finding
-      </Button>
-    );
-  } else if (!confirmed && isPhone && phoneView === "review") {
-    status = <BarStatus label="Step 1 of 3">Read the intake and add your notes. They save as you go.</BarStatus>;
-    action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onShowView("assess")}>
-        Write assessment <ArrowRight className="size-4" />
-      </Button>
-    );
-  } else if (!confirmed && isPhone) {
-    status = <BarStatus label="Step 2 of 3">Nothing is drafted until you confirm.</BarStatus>;
-    action = (
-      <Button
-        type="button"
-        variant="primary"
-        shape="pill"
-        className={grow}
-        disabled={busy || !canConfirm}
-        onClick={onConfirm}
-      >
-        {busy ? <Spinner className="size-4" /> : <CheckCircle2 className="size-4" />}
-        Confirm assessment
-      </Button>
-    );
-  } else if (!confirmed) {
-    status = <BarStatus label="Next">Confirm your diagnosis and its ICD-10 code in Assessment.</BarStatus>;
-    action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={onGoToAssessment}>
-        Go to Assessment <ArrowRight className="size-4" />
-      </Button>
-    );
-  } else if (held) {
-    status = (
-      <BarStatus tone="attention" label="On hold">
-        {guidance?.heading ?? "Drafting is on hold."} You can still write documents yourself.
-      </BarStatus>
-    );
-    action = (
-      <Button type="button" variant="outline" shape="pill" className={cn(grow, "border-(--border-default)")} onClick={onGoToNotice}>
-        See why
-      </Button>
-    );
-  } else if (isPhone && phoneView !== "deliver") {
-    status = <BarStatus tone="success" label="Confirmed">Your assessment is saved. Documents are next.</BarStatus>;
-    action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onShowView("deliver")}>
-        Go to documents <ArrowRight className="size-4" />
-      </Button>
-    );
-  } else if (progress.next) {
-    const label = OUTPUT_LABELS[progress.next.outputType];
-    status = (
-      <BarStatus label={`${progress.done} of ${progress.started} done`}>
-        Next: {progress.next.verb.toLowerCase()} the {label.toLowerCase()}.
-      </BarStatus>
-    );
-    action = (
-      <Button
-        type="button"
-        variant="primary"
-        shape="pill"
-        className={grow}
-        onClick={() => onGoToDocument(progress.next!.outputType)}
-      >
-        {progress.next.verb} {label.toLowerCase()} <ArrowRight className="size-4" />
-      </Button>
-    );
-  } else if (progress.started === 0) {
-    status = <BarStatus label="Next">Start the documents this patient needs.</BarStatus>;
-    action = (
-      <Button type="button" variant="primary" shape="pill" className={grow} onClick={() => onGoToDocument("plan")}>
-        Start with the plan <ArrowRight className="size-4" />
-      </Button>
-    );
-  } else {
-    status = (
-      <BarStatus tone="success" label={`${progress.done} of ${progress.started} done`}>
-        Every document you started is finished.
-      </BarStatus>
-    );
-  }
-
+  // Base button dock: one status line, one primary action (56px on a phone,
+  // 40px on desktop). Full-bleed and sticky on a phone; a sticky bar inside the
+  // column on desktop. Hidden while a field is focused, as before.
   return (
-    <StickyActionBar
+    <div
+      role="region"
       aria-label="Next step"
+      data-slot="sticky-action-bar"
+      data-next-step={step.state}
       className={cn(
-        "max-lg:-mx-3 sm:max-lg:-mx-4 lg:rounded-2xl lg:border lg:pb-3 group-data-[field-focused=true]/ws:hidden",
+        "sticky bottom-0 z-20 -mx-3 flex flex-col gap-2.5 bg-(--surface-card) px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-(--m-elev-above) sm:-mx-4 sm:px-4 dark:border-t dark:border-(--border-subtle)",
+        "lg:bottom-3 lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:rounded-(--m-radius-lg) lg:border lg:border-(--border-subtle) lg:py-2.5 lg:pb-2.5",
+        "group-data-[field-focused=true]/ws:hidden",
         isFieldFocused && "max-lg:hidden",
         className,
       )}
-      status={status}
     >
-      {action}
-      {/* Before confirmation a phone has nothing to finish; the slot goes to the next step. */}
-      {confirmed || !isPhone ? (
-        <FinishDocumentationControl
-          assessment={assessment}
-          artifacts={artifacts}
-          notNeededTypes={notNeededTypes}
-          emphasize={allDone}
-          recordNotes={recordNotes}
-        />
-      ) : null}
-    </StickyActionBar>
+      <BarStatus tone={step.tone} label={step.label}>
+        {step.line}
+      </BarStatus>
+      <div className="flex w-full items-center gap-2 lg:w-auto lg:shrink-0">
+        {step.action && actionHere ? (
+          <Button
+            type="button"
+            variant={step.action.variant}
+            shape="pill"
+            className={cn(
+              "h-(--m-target-lg) flex-1 px-5 text-base font-semibold lg:h-(--d-control) lg:flex-none lg:text-sm",
+              step.action.variant === "outline" && "border-(--border-default)",
+              // The woven trim marks the one primary decision in the bar.
+              step.action.variant === "primary" && "weave-cta",
+            )}
+            disabled={isConfirm && (busy || !canConfirm)}
+            onClick={runAction}
+          >
+            {isConfirm ? busy ? <Spinner className="size-4" /> : <CheckCircle2 className="size-4" /> : null}
+            {step.action.label}
+            {step.action.arrow ? <ArrowRight className="size-4" /> : null}
+          </Button>
+        ) : null}
+        {/* Before confirmation a phone has nothing to finish; the slot goes to the next step. */}
+        {confirmed || !isPhone ? (
+          <FinishDocumentationControl
+            assessment={assessment}
+            artifacts={artifacts}
+            notNeededTypes={notNeededTypes}
+            emphasize={allDone}
+            recordNotes={recordNotes}
+          />
+        ) : null}
+      </div>
+    </div>
   );
 });
-
 function BarStatus({
   label,
   tone = "neutral",
@@ -2228,11 +2206,11 @@ function BarStatus({
   children: React.ReactNode;
 }) {
   return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-(--text-body)">
-      <StatusText tone={tone} size="sm">
+    <p className="flex min-w-0 items-start gap-2 m-body-sm text-(--text-body) lg:items-center">
+      <StatusText tone={tone} size="sm" className="shrink-0">
         {label}
       </StatusText>
-      <span className="min-w-0">{children}</span>
+      <span className="line-clamp-2 min-w-0">{children}</span>
     </p>
   );
 }
@@ -2324,8 +2302,8 @@ const AssessmentEditor = memo(function AssessmentEditor({
   return (
     <div data-slot="assessment-card" className="flex min-w-0 flex-col gap-4">
       {confirmed ? (
-        <div data-slot="assessment-confirmed-summary" className="rounded-xl bg-(--surface-warm-soft) p-3.5 text-sm">
-          <p className="font-semibold text-(--text-heading)">
+        <div data-slot="assessment-confirmed-summary" className="rounded-(--m-radius-sm) bg-(--surface-sunken) p-3.5 m-body-sm dark:bg-(--surface-raised)">
+          <p className="m-label-md text-(--text-heading) lg:m-label-sm">
             {confirmed.diagnosis}
             {icd ? (
               <span data-slot="assessment-icd-code" className="font-normal text-(--text-muted)">
@@ -2362,7 +2340,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
       ) : null}
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="assessment-diagnosis" className="text-sm font-semibold text-(--text-heading)">
+        <label htmlFor="assessment-diagnosis" className="m-label-md text-(--text-heading) lg:m-label-sm">
           {confirmed ? "Diagnosis (changing it saves a new version)" : "Diagnosis"}
         </label>
         <Textarea
@@ -2370,12 +2348,12 @@ const AssessmentEditor = memo(function AssessmentEditor({
           value={draftDiagnosis}
           // PRD v3.2 §4.2 fixes this string verbatim as acceptance evidence.
           placeholder="Type or select diagnosis..."
-          className="min-h-16 rounded-xl text-base sm:text-sm"
+          className="min-h-14 rounded-(--m-radius-md) border-(--border-default) bg-(--surface-raised) px-3.5 py-3 text-base leading-6 lg:min-h-16 lg:text-sm lg:leading-5"
           onChange={(event) => onDraftDiagnosis(event.target.value)}
           disabled={busy}
         />
         {!confirmed && assessment.editableDiagnosis.trim() ? (
-          <p className="text-sm" data-slot="assessment-saved-unconfirmed">
+          <p className="m-body-sm" data-slot="assessment-saved-unconfirmed">
             <span className="text-(--text-muted)">Saved draft, not confirmed:</span>{" "}
             <span className="font-medium text-(--text-heading)">{assessment.editableDiagnosis}</span>
           </p>
@@ -2388,7 +2366,8 @@ const AssessmentEditor = memo(function AssessmentEditor({
         The suggestions exist to fill the field above them, so they live here.
         Unmounted once confirmed, where choosing a suggestion is not possible.
       */}
-      {!confirmed ? <div className="rounded-xl border border-(--border-subtle) p-3.5">{picker}</div> : null}
+      {/* Flat: a hairline above the suggestions, not a card inside the section card. */}
+      {!confirmed ? <div className="border-t border-(--border-subtle) pt-4">{picker}</div> : null}
 
       {reasoning}
 
@@ -2397,7 +2376,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
           data-slot="assessment-confirm-strip"
           className="flex flex-col gap-3 border-t border-(--border-subtle) pt-4 sm:flex-row sm:items-center sm:justify-between"
         >
-          <p className="min-w-0 text-sm text-(--text-muted)">
+          <p className="min-w-0 m-body-sm text-(--text-muted)">
             Nothing is drafted until you confirm. The clinical judgment is yours.
             <span className="lg:hidden"> Confirm is in the bar at the bottom.</span>
           </p>
@@ -2406,7 +2385,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
               type="button"
               variant="outline"
               shape="pill"
-              className="border-(--border-default) max-lg:h-11"
+              className="border-(--border-default) max-lg:h-12 lg:h-(--d-control)"
               disabled={busy || !draftDiagnosis.trim()}
               onClick={onSave}
             >
@@ -2417,7 +2396,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
               type="button"
               variant="primary"
               shape="pill"
-              className="px-4 max-lg:hidden"
+              className="px-5 max-lg:hidden lg:h-(--d-control)"
               disabled={busy || !draftDiagnosis.trim()}
               onClick={onConfirm}
             >
@@ -2433,7 +2412,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
             type="button"
             variant="ghost"
             shape="pill"
-            className="text-(--danger-fg) hover:bg-(--danger-bg) hover:text-(--danger-fg) max-lg:h-11 sm:mr-auto"
+            className="text-(--danger-fg) hover:bg-(--danger-bg) hover:text-(--danger-fg) max-lg:h-12 sm:mr-auto lg:h-(--d-control)"
             disabled={busy}
             onClick={() => setClearOpen(true)}
           >
@@ -2443,7 +2422,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
             type="button"
             variant="outline"
             shape="pill"
-            className="border-(--border-default) max-lg:h-11"
+            className="border-(--border-default) max-lg:h-12 lg:h-(--d-control)"
             aria-describedby="assessment-commit-help"
             disabled={busy || !confirmed.icd10}
             onClick={onReattest}
@@ -2454,7 +2433,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
             type="button"
             variant="primary"
             shape="pill"
-            className="max-lg:h-11"
+            className="max-lg:h-12 lg:h-(--d-control)"
             aria-describedby="assessment-commit-help"
             disabled={busy || !draftDiagnosis.trim() || !draftIcdValue || (!diagnosisChanged && !icdChanged)}
             onClick={onUpdate}
@@ -2465,7 +2444,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
         {/* Pilot feedback (2026-11): "Re-attest unchanged" and "Save as new
             version" needed explaining, and the explanation lived in a hover
             tooltip that never shows on a tablet. Both are said here instead. */}
-        <ul id="assessment-commit-help" className="flex flex-col gap-1 text-sm text-(--text-muted)">
+        <ul id="assessment-commit-help" className="flex flex-col gap-1 m-body-sm text-(--text-muted)">
           <li>
             <span className="font-semibold text-(--text-body)">Confirm again as is</span> puts the same diagnosis
             under your name, for example after the consultation was reassigned to you.
@@ -2489,7 +2468,7 @@ const AssessmentEditor = memo(function AssessmentEditor({
             <Button
               type="button"
               shape="pill"
-              className="bg-(--danger-fg) px-5 font-semibold text-white hover:bg-(--danger-fg)/90"
+              className="bg-(--danger-fg) px-5 font-semibold text-(--text-on-brand) hover:bg-(--danger-fg)/90"
               onClick={() => {
                 setClearOpen(false);
                 onClear();
@@ -2533,7 +2512,7 @@ function IcdCodeField({
   return (
     <div className="grid gap-x-3 gap-y-1.5 sm:grid-cols-[9rem_1fr]" data-slot="assessment-icd-field">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="assessment-icd-code" className="text-sm font-semibold text-(--text-heading)">
+        <label htmlFor="assessment-icd-code" className="m-label-md text-(--text-heading) lg:m-label-sm">
           ICD-10 code
         </label>
         <Input
@@ -2545,13 +2524,13 @@ function IcdCodeField({
           maxLength={16}
           aria-invalid={codeInvalid || undefined}
           aria-describedby="assessment-icd-note"
-          className="h-10 rounded-xl font-mono text-base uppercase placeholder:font-sans placeholder:normal-case sm:text-sm max-lg:h-11"
+          className="h-12 rounded-(--m-radius-md) border-(--border-default) bg-(--surface-raised) font-mono text-base uppercase placeholder:font-sans placeholder:normal-case lg:h-(--d-control) lg:text-sm"
           onChange={(event) => onChange({ code: event.target.value, description: draft.description })}
           disabled={busy}
         />
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <label htmlFor="assessment-icd-description" className="text-sm font-semibold text-(--text-heading)">
+        <label htmlFor="assessment-icd-description" className="m-label-md text-(--text-heading) lg:m-label-sm">
           Code description
         </label>
         <Input
@@ -2561,14 +2540,14 @@ function IcdCodeField({
           autoComplete="off"
           maxLength={500}
           aria-describedby="assessment-icd-note"
-          className="h-10 rounded-xl text-base sm:text-sm max-lg:h-11"
+          className="h-12 rounded-(--m-radius-md) border-(--border-default) bg-(--surface-raised) text-base lg:h-(--d-control) lg:text-sm"
           onChange={(event) => onChange({ code: draft.code, description: event.target.value })}
           disabled={busy}
         />
       </div>
       <p
         id="assessment-icd-note"
-        className={cn("text-xs sm:col-span-2", codeInvalid ? "text-(--danger-fg)" : "text-(--text-muted)")}
+        className={cn("m-caption font-normal sm:col-span-2", codeInvalid ? "text-(--danger-fg)" : "text-(--text-muted)")}
       >
         {codeInvalid
           ? "Use the WHO ICD-10 format: a letter, two characters, then an optional dot and up to four more (for example G43.9)."
@@ -2607,7 +2586,7 @@ function FinishDocumentationControl({
   const readiness = deriveFinishReadiness({ assessment, artifacts });
   const notNeededLabels = new Set([...notNeededTypes].map((type) => OUTPUT_LABELS[type]));
   const missing = readiness.missing.filter((label) => !notNeededLabels.has(label));
-  const size = "h-11 shrink-0 px-4 lg:h-9";
+  const size = "h-(--m-target-lg) shrink-0 px-5 text-base lg:h-(--d-control) lg:px-4 lg:text-sm";
 
   if (!readiness.canFinish) {
     // Not a dead, greyed-out button with a hover tooltip (invisible on a
@@ -2638,7 +2617,7 @@ function FinishDocumentationControl({
         variant={emphasize ? "primary" : "outline"}
         shape="pill"
         data-slot="finish-documentation"
-        className={cn(size, !emphasize && "border-(--border-default)", emphasize && "max-sm:flex-1")}
+        className={cn(size, !emphasize && "border-(--border-default)", emphasize && "max-lg:flex-1")}
         onClick={() => setOpen(true)}
       >
         <CheckCircle2 className="size-4 shrink-0" />
@@ -2673,7 +2652,7 @@ function FinishDocumentationControl({
         {historyDraftUnsaved ? (
           <p
             data-slot="finish-history-unsaved"
-            className="mb-3 flex gap-2 rounded-xl border border-(--attention-border)/40 bg-(--attention-bg) p-3 text-sm text-(--attention-fg)"
+            className="mb-3 flex gap-2 rounded-(--m-radius-md) bg-(--attention-bg) p-3 m-body-sm text-(--attention-fg)"
           >
             <History className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
@@ -2708,7 +2687,7 @@ function FinishDocumentationControl({
             ) : null}
           </ul>
         ) : (
-          <p className="rounded-xl bg-(--status-available-bg) p-3.5 text-sm font-medium text-(--status-available-fg)">
+          <p className="rounded-(--m-radius-md) bg-(--status-available-bg) p-3.5 m-label-sm text-(--status-available-fg)">
             Every document you started is signed, and patient documents are released.
           </p>
         )}
@@ -2740,12 +2719,12 @@ function FinalRecordReview({
     <section
       aria-labelledby="final-record-heading"
       data-slot="final-record-review"
-      className="mb-4 rounded-xl border border-(--border-default) bg-(--surface-raised)"
+      className="mb-4 overflow-hidden rounded-(--m-radius-md) border border-(--border-subtle) bg-(--surface-raised)"
     >
-      <h3 id="final-record-heading" className="border-b border-(--border-subtle) px-3.5 py-2.5 text-sm font-bold text-(--text-heading)">
+      <h3 id="final-record-heading" className="border-b border-(--border-subtle) px-4 py-3 m-label-md text-(--text-heading) lg:m-label-sm">
         Your record for this consultation
       </h3>
-      <dl className="divide-y divide-(--border-subtle) text-sm">
+      <dl className="divide-y divide-(--border-subtle) m-body-md lg:m-body-sm">
         <RecordRow term="Subjective">
           <RecordText value={notes.subjective} />
         </RecordRow>
@@ -2792,8 +2771,9 @@ function FinalRecordReview({
 
 function RecordRow({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1 px-3.5 py-2.5 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-3">
-      <dt className="text-xs font-semibold text-(--text-muted) sm:pt-0.5">{term}</dt>
+    // Base list row: a label column and the value, 56px minimum on a phone.
+    <div className="grid min-h-(--m-row) gap-1 px-4 py-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-3 lg:min-h-(--d-row) lg:py-2.5">
+      <dt className="m-caption text-(--text-muted) sm:pt-0.5">{term}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
@@ -2818,14 +2798,14 @@ function FinishGroup({
 }) {
   const config = DOCUMENT_STATUS[status];
   return (
-    <li className="flex flex-col gap-1.5 rounded-xl border border-(--border-subtle) p-3.5">
+    <li className="flex flex-col gap-1.5 border-b border-(--border-subtle) py-3 last:border-b-0">
       <div className="flex flex-wrap items-center gap-2">
         <StatusText tone={config.tone} icon={config.icon}>
           {label ?? config.label}
         </StatusText>
-        <span className="text-sm font-semibold text-(--text-heading)">{items.join(", ")}</span>
+        <span className="m-label-md text-(--text-heading) lg:m-label-sm">{items.join(", ")}</span>
       </div>
-      <p className="text-sm text-(--text-muted)">{detail}</p>
+      <p className="m-body-sm text-(--text-muted)">{detail}</p>
     </li>
   );
 }

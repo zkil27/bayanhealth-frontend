@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { memo, type ComponentType, type ReactNode } from "react";
 import {
@@ -81,7 +81,7 @@ const HIGHLIGHT_TONE: Record<HighlightTone, string> = {
 };
 
 function IntakeEmpty({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-(--text-muted)">{children}</p>;
+  return <p className="m-body-sm text-(--text-muted)">{children}</p>;
 }
 
 /** What the patient reported: chief complaint, flagged symptoms, their own words. */
@@ -97,9 +97,9 @@ export const SubjectiveIntake = memo(function SubjectiveIntake({ intake }: { int
   return (
     <div data-slot="subjective-intake" className="flex flex-col gap-2">
       {purpose?.chiefComplaint?.trim() ? (
-        <p className="text-[15px] leading-snug font-semibold text-(--text-heading)">
+        <blockquote className="m-0 m-label-md text-(--text-heading) lg:m-label-sm">
           {purpose.chiefComplaint}
-        </p>
+        </blockquote>
       ) : null}
       {highlights.length > 0 ? (
         <ul aria-label="Reported symptoms" className="flex flex-wrap gap-1.5">
@@ -109,7 +109,7 @@ export const SubjectiveIntake = memo(function SubjectiveIntake({ intake }: { int
               <li
                 key={`${item.label}-${index}`}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium",
+                  "inline-flex items-center gap-1 rounded-(--m-radius-sm) border px-2 py-1 m-caption",
                   HIGHLIGHT_TONE[item.tone],
                 )}
               >
@@ -121,7 +121,7 @@ export const SubjectiveIntake = memo(function SubjectiveIntake({ intake }: { int
         </ul>
       ) : null}
       {purpose?.patientVerbatim?.trim() ? (
-        <p className="text-sm text-(--text-muted) italic">&ldquo;{purpose.patientVerbatim}&rdquo;</p>
+        <p className="m-body-sm text-(--text-muted) italic">&ldquo;{purpose.patientVerbatim}&rdquo;</p>
       ) : null}
     </div>
   );
@@ -206,23 +206,23 @@ function VitalTile({
       data-vital={label}
       data-severity={severity}
       aria-label={`${label}: ${value}${flagText ? ` (${flagText})` : ""}`}
-      className={cn("flex min-w-0 flex-col gap-0.5 rounded-xl border px-3 py-2", VITAL_TONE[severity])}
+      className={cn("flex min-w-0 flex-col gap-0.5 rounded-(--m-radius-sm) border px-3 py-2", VITAL_TONE[severity])}
     >
-      <span className="flex items-center gap-1.5 text-xs font-medium text-(--text-muted)">
+      <span className="flex items-center gap-1.5 m-caption text-(--text-muted)">
         <Icon className="size-3.5 shrink-0" />
         {label}
       </span>
       <span className="flex flex-wrap items-baseline gap-x-1.5">
         <span
           className={cn(
-            "text-base font-bold tabular-nums",
+            "m-label-lg tabular-nums lg:m-label-md",
             severity === "critical" ? "text-(--danger-fg)" : "text-(--text-heading)",
           )}
         >
           {value}
         </span>
         {flagText ? (
-          <span className={cn("flex items-center gap-0.5 text-xs font-semibold", VITAL_FLAG_TEXT[severity])}>
+          <span className={cn("flex items-center gap-0.5 m-caption font-semibold", VITAL_FLAG_TEXT[severity])}>
             <TriangleAlert className="size-3 shrink-0" aria-hidden />
             {flagText}
           </span>
@@ -427,11 +427,11 @@ export const ObjectiveSummary = memo(function ObjectiveSummary({
           key={item.key}
           data-slot="summary-vital"
           className={cn(
-            "inline-flex shrink-0 items-baseline gap-1 rounded-md px-1.5 py-0.5",
+            "inline-flex shrink-0 items-baseline gap-1 rounded-(--m-radius-sm) px-1.5 py-0.5",
             SUMMARY_TONE[item.tone],
           )}
         >
-          <span className={cn("text-xs", item.tone === "normal" && "text-(--text-muted)")}>{item.label}</span>
+          <span className={cn("m-caption font-normal", item.tone === "normal" && "text-(--text-muted)")}>{item.label}</span>
           <span className={cn("font-semibold tabular-nums", item.tone === "normal" && "text-(--text-heading)")}>
             {item.value}
           </span>
@@ -463,7 +463,7 @@ export const SubjectiveSummary = memo(function SubjectiveSummary({
           <span
             key={`${item.label}-${index}`}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold",
+              "inline-flex shrink-0 items-center gap-1 rounded-(--m-radius-sm) px-1.5 py-0.5 m-caption font-semibold",
               SUMMARY_TONE[item.tone],
             )}
           >

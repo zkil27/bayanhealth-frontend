@@ -204,7 +204,7 @@
 --popover: oklch(0.23 0.02 254.89);
 --popover-foreground: oklch(0.93 0.01 255.51);
 --primary: oklch(0.53 0.09 175.87);
---primary-foreground: oklch(0.97 0.02 95.92);
+--primary-foreground: oklch(0.98 0.005 250);
 --secondary: oklch(0.27 0.02 254.89);
 --secondary-foreground: oklch(0.71 0.04 256.79);
 --muted: oklch(0.23 0.02 254.89);
@@ -315,31 +315,74 @@
      page and container scroll rather than staying stationary/pinned to the viewport.
 
    Tune the SVG's group `opacity` and `background-size` together. */
+/*
+  2026-12-14: the weave no longer covers the page. `.bg-satin` is now the plain
+  page ground (cream in light, near-black in dark); the brand weave lives on
+  the green headers instead (`.weave-header`, below), where it reads as a
+  deliberate brand band rather than texture behind every card.
+*/
 .bg-satin {
   background-color: var(--surface-page);
   position: relative;
   isolation: isolate;
 }
 
-.bg-satin::before {
+/*
+  The brand weave as a woven trim on the screen's main decision button
+  (2026-12-14). The weave shows only at the two ends of the pill: a linear
+  gradient is intersected with the pattern mask, so the middle, where the label
+  sits, stays plain teal and keeps its white-on-teal contrast (4.61:1). It
+  deepens slightly on hover and is hidden when the button is disabled.
+  Use on one button per screen, never on secondary or small buttons.
+*/
+.weave-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.weave-cta::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--weave-color);
-  opacity: var(--weave-opacity);
-  -webkit-mask-image: url('/background-pattern.svg');
-  mask-image: url('/background-pattern.svg');
-  -webkit-mask-size: 960px auto;
-  mask-size: 960px auto;
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
+  background-color: var(--cta-weave-color);
+  opacity: var(--cta-weave-opacity);
+  -webkit-mask-image: linear-gradient(90deg, black 0%, transparent 28%, transparent 72%, black 100%), url('/background-pattern.svg');
+  mask-image: linear-gradient(90deg, black 0%, transparent 28%, transparent 72%, black 100%), url('/background-pattern.svg');
+  -webkit-mask-size: 100% 100%, 360px auto;
+  mask-size: 100% 100%, 360px auto;
+  -webkit-mask-repeat: no-repeat, repeat;
+  mask-repeat: no-repeat, repeat;
+  -webkit-mask-position: center, center;
+  mask-position: center, center;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  transition: opacity var(--m-dur-quick) var(--m-ease-move);
+}
+.weave-cta:hover::before {
+  opacity: var(--cta-weave-opacity-hover);
+}
+.weave-cta:disabled::before,
+.weave-cta[aria-disabled="true"]::before {
+  display: none;
 }
 
-/* Viewport-fixed ground for the root body */
-body.bg-satin::before {
-  position: fixed;
+/*
+  The brand weave on a green (teal) header. Add as an `absolute inset-0`
+  layer inside a `relative` header; it paints the pattern in a light tint over
+  the header colour, in both themes.
+*/
+.weave-header {
+  pointer-events: none;
+  background-color: var(--header-weave-color);
+  opacity: var(--header-weave-opacity);
+  -webkit-mask-image: url('/background-pattern.svg');
+  mask-image: url('/background-pattern.svg');
+  -webkit-mask-size: 640px auto;
+  mask-size: 640px auto;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
 }
 
 @keyframes cursor-tap-ping {
@@ -474,6 +517,25 @@ body.bg-satin::before {
   }
 }
 
+/*
+  Doctor shell bottom clearance (below lg). Same rule as the patient shell:
+  computed from what is docked rather than a fixed 6rem / 10rem.
+  - the 64px tab bar + its 12px lift + 16px breathing room;
+  - plus the "Return to consult" bar (56px + 8px gap) when it is stacked above.
+  Desktop has a rail instead of the bar, so no clearance.
+*/
+[data-slot="doctor-shell"] > [data-slot="doctor-shell-main"] {
+  padding-bottom: calc(var(--m-nav) + 0.75rem + 1rem + var(--safe-bottom-max));
+}
+[data-slot="doctor-shell"]:has([data-slot="live-encounter-return"]) > [data-slot="doctor-shell-main"] {
+  padding-bottom: calc(var(--m-nav) + 0.75rem + 3.5rem + 0.5rem + 1rem + var(--safe-bottom-max));
+}
+@media (min-width: 1024px) {
+  [data-slot="doctor-shell"] > [data-slot="doctor-shell-main"],
+  [data-slot="doctor-shell"]:has([data-slot="live-encounter-return"]) > [data-slot="doctor-shell-main"] {
+    padding-bottom: 0;
+  }
+}
 /* Base press overlay for rows and tiles: a flat darkening, no movement. */
 @utility m-press {
   transition: box-shadow var(--m-dur-press) var(--m-ease-move);

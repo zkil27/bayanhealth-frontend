@@ -76,21 +76,21 @@ export function IssueIntakeLinkButton({ bookingId }: IssueIntakeLinkButtonProps)
 
   if (status.kind === "issued") {
     return (
-      <div className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-primary">
-          <Link2 className="size-4" />
+      <div className="flex flex-col gap-2 rounded-(--m-radius-md) border border-(--status-available-fg)/30 bg-(--status-available-bg) p-3.5">
+        <div className="flex items-center gap-1.5 m-label-sm text-(--status-available-fg)">
+          <Link2 className="size-4" aria-hidden />
           Intake link ready
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="m-body-sm text-(--text-muted)">
           Share this one-time link with the patient to complete their intake form.
         </p>
-        <div className="rounded-md bg-muted p-2 text-xs break-all">
+        <div className="rounded-(--m-radius-sm) bg-(--surface-card) p-2.5 m-caption font-normal break-all text-(--text-body)">
           <CopySpan text={status.url} />
         </div>
         <div className="flex items-center justify-end">
           <Link href={`/intake/${encodeURIComponent(status.link.token)}`}>
-            <AppButton type="button" variant="business" className="text-xs">
-              <ExternalLink className="size-3.5" />
+            <AppButton type="button" variant="outline" className="h-12 rounded-full px-4 m-label-sm lg:h-(--d-control-sm)">
+              <ExternalLink className="size-4" aria-hidden />
               Open intake form
             </AppButton>
           </Link>
@@ -103,10 +103,12 @@ export function IssueIntakeLinkButton({ bookingId }: IssueIntakeLinkButtonProps)
     <div className="flex flex-col gap-2">
       <AppButton
         type="button"
-        variant="business"
+        // Base pass: a secondary pill. The sheet footer owns the one primary
+        // ("Confirm & send intake"); this was a second filled teal bar above it.
+        variant="outline"
         onClick={handleIssue}
         disabled={status.kind === "loading"}
-        className="w-full"
+        className="h-12 w-full rounded-full m-label-sm lg:h-(--d-control)"
       >
         {status.kind === "loading" ? (
           <>

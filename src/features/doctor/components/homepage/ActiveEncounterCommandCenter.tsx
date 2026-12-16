@@ -57,17 +57,15 @@ export function ActiveEncounterCommandCenter() {
       // pushed the queue a full card lower. The active state always shows.
       <div
         data-slot="active-encounter-command-center"
-        className="hidden items-center justify-between rounded-2xl border border-(--border-subtle) bg-(--surface-warm)/40 px-4 py-3 text-xs transition-colors sm:flex"
+        className="hidden min-h-(--d-row-2line) items-center justify-between gap-3 rounded-(--m-radius-md) bg-(--surface-sunken) px-4 py-2.5 sm:flex dark:bg-(--surface-raised)"
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-8 items-center justify-center rounded-xl border border-(--border-subtle) bg-(--surface-card) text-(--text-muted) shadow-2xs">
+          <span className="flex size-9 items-center justify-center rounded-(--m-radius-sm) bg-(--surface-card) text-(--text-muted)">
             <Video className="size-4" aria-hidden />
           </span>
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold tracking-wider text-(--text-subtle) uppercase">
-              Active Encounter
-            </span>
-            <span className="font-semibold text-(--text-heading)">
+            <span className="m-caption text-(--text-muted)">Active encounter</span>
+            <span className="m-label-sm text-(--text-heading)">
               No consultation currently in room
             </span>
           </div>
@@ -76,10 +74,10 @@ export function ActiveEncounterCommandCenter() {
         <div className="flex items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 m-caption",
               isOnDuty
                 ? "bg-(--status-available-bg) text-(--status-available-fg)"
-                : "bg-(--surface-warm) text-(--text-subtle)",
+                : "bg-(--surface-card) text-(--text-muted)",
             )}
           >
             <span
@@ -99,20 +97,18 @@ export function ActiveEncounterCommandCenter() {
   return (
     <div
       data-slot="active-encounter-command-center"
-      className="flex flex-col justify-between gap-3 rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-brand) p-4 text-(--surface-card) shadow-(--shadow-float) sm:flex-row sm:items-center sm:p-5"
+      className="flex flex-col justify-between gap-4 rounded-(--m-radius-lg) bg-(--surface-brand) p-4 text-(--text-on-brand) sm:flex-row sm:items-center lg:px-5 dark:border dark:border-(--border-subtle)"
     >
-      <div className="flex items-start gap-3.5">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--surface-card)/10 text-(--teal-300) ring-1 ring-white/10">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--text-on-brand)/10 text-(--teal-300)">
           <Video className="size-5" aria-hidden />
         </span>
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-(--teal-300) uppercase">
-              Active Encounter
-            </span>
+            <span className="m-caption text-(--text-on-brand)/75">Active encounter</span>
             <span
               className={cn(
-                "inline-flex items-center gap-1 text-[11px] font-semibold",
+                "inline-flex items-center gap-1 m-caption font-semibold",
                 isLive ? "text-(--teal-300)" : "text-(--status-soon-fg)",
               )}
             >
@@ -127,22 +123,27 @@ export function ActiveEncounterCommandCenter() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-white">{active.name}</h3>
+            <h3 className="m-label-lg font-bold text-(--text-on-brand)">{active.name}</h3>
             <HistoryStatusChip bookingId={active.bookingId} />
           </div>
-          <p className="text-xs text-(--surface-card)/75">
+          <p className="m-body-sm text-(--text-on-brand)/75">
             {serviceLabel(active.serviceType) ??
               (isLive ? "Consultation in progress" : "Accepted — waiting to start")}
           </p>
         </div>
       </div>
 
-      <div className="flex w-full items-center gap-2 sm:w-auto sm:self-center">
+      {/*
+        Phones: the secondary controls share the first line and "Open room"
+        takes its own full-width line under the thumb (it wrapped to two lines
+        when three buttons shared 360px). Desktop: one inline row.
+      */}
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:self-center">
         {!isLive ? <NoShowControl item={active} /> : null}
         <ViewIntakeDrawer
           bookingId={active.bookingId}
           name={active.name}
-          triggerClassName="h-12 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white sm:h-9"
+          triggerClassName="h-12 rounded-(--m-radius-md) border-(--text-on-brand)/30 bg-transparent text-(--text-on-brand) hover:bg-(--text-on-brand)/10 hover:text-(--text-on-brand) sm:size-(--d-control)"
         />
         <Link
           href={
@@ -151,7 +152,7 @@ export function ActiveEncounterCommandCenter() {
               : `/consultation/room/${encodeURIComponent(active.bookingId)}`
           }
           data-slot="command-center-return-link"
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-(--teal-500) px-4 text-sm font-bold sm:h-auto sm:flex-none sm:py-2.5 sm:text-xs text-(--surface-brand) shadow-sm transition-colors hover:bg-(--teal-400) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+          className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-(--teal-500) px-5 m-label-md font-bold whitespace-nowrap text-(--surface-brand) shadow-(--shadow-btn-inset) transition-colors hover:bg-(--teal-400) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) sm:h-(--d-control) sm:w-auto sm:px-4 sm:m-label-sm"
         >
           <Video className="size-4" aria-hidden />
           {isLive ? "Return to room" : "Open room"}

@@ -81,6 +81,7 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
           src={FAQ_CONTENT.imageSrc}
           alt={FAQ_CONTENT.imageAlt}
           className="hidden aspect-[4/3] w-full sm:block lg:sticky lg:top-24 lg:aspect-auto lg:h-[28rem] lg:self-start"
+          imageClassName="object-[50%_30%]"
           sizes="(min-width: 1024px) 45vw, 100vw"
         />
       </div>

@@ -96,14 +96,17 @@ export function UpcomingTodayCard() {
 
   return (
     <div className={cn(RAIL_CARD_CLASS, "h-full")} data-slot="upcoming-today-card">
+      {/*
+        Base pass: a plain header (title + date) instead of a navy banner that
+        only named the month. The navy is kept for one thing on this card:
+        today's pill in the week strip.
+      */}
       <div className="flex flex-col gap-3 p-4 pb-0">
-        <div className="rounded-2xl bg-(--surface-brand) px-4 py-3 text-(--text-on-brand) shadow-2xs">
-          <span className="text-[10px] font-bold tracking-(--tracking-overline) text-(--text-on-brand)/70 uppercase">
+        <div className="flex items-baseline justify-between gap-3 px-1">
+          <h3 className="m-label-lg font-bold text-(--text-heading) lg:m-label-md lg:font-bold">
             Today&apos;s agenda
-          </span>
-          <h3 className="font-display text-lg leading-tight font-bold text-(--text-on-brand)">
-            {format(today, "MMMM")}
           </h3>
+          <span className="m-caption text-(--text-muted)">{format(today, "EEE, MMMM d")}</span>
         </div>
 
         {/*
@@ -118,14 +121,14 @@ export function UpcomingTodayCard() {
               <div
                 key={day.toISOString()}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold",
+                  "flex flex-col items-center gap-0.5 rounded-(--m-radius-md) py-1.5 m-caption",
                   isToday
                     ? "bg-(--surface-brand) text-(--text-on-brand)"
                     : "text-(--text-subtle)",
                 )}
               >
-                <span className="uppercase">{format(day, "EEE")}</span>
-                <span className={cn("text-[13px]", isToday ? "font-bold" : "text-(--text-muted)")}>
+                <span>{format(day, "EEE")}</span>
+                <span className={cn("m-label-sm", isToday ? "font-bold" : "font-medium text-(--text-muted)")}>
                   {format(day, "d")}
                 </span>
               </div>
@@ -142,10 +145,7 @@ export function UpcomingTodayCard() {
         below stays pinned to the card's true bottom rather than floating
         wherever the last row happens to end.
       */}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <span className="px-1 text-[11px] font-bold tracking-(--tracking-overline) text-(--text-subtle) uppercase">
-          {format(today, "MMMM d")}
-        </span>
+      <div className="flex flex-1 flex-col gap-1 p-4 pt-3">
 
         {isLoading ? (
           <UpcomingTodaySkeleton />
@@ -165,7 +165,7 @@ export function UpcomingTodayCard() {
           </Empty>
         ) : (
           <>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col">
               {visibleEntries.map((entry) => (
                 <UpcomingEntryRow key={entry.id} entry={entry} />
               ))}
@@ -201,11 +201,11 @@ export function UpcomingTodayCard() {
         opens, so this is a second door onto real availability editing, not a
         second copy of it.
       */}
-      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) px-4 py-1.5 text-[13px] sm:py-3 sm:text-[11px]">
-        <span className="text-(--text-subtle)">Walk-ins are handled via the live queue</span>
+      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) px-4 py-1 m-body-sm lg:py-2 lg:m-caption">
+        <span className="text-(--text-muted)">Walk-ins are handled via the live queue</span>
         <Link
           href="/doctor/schedule"
-          className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 font-bold whitespace-nowrap text-(--status-available-fg) hover:underline sm:mr-0 sm:min-h-0 sm:px-0"
+          className="-mr-2 inline-flex min-h-12 shrink-0 items-center px-2 font-bold whitespace-nowrap text-(--text-link) hover:underline lg:min-h-(--d-control-sm)"
         >
           Calendar →
         </Link>
@@ -241,15 +241,15 @@ function UpcomingEntryRow({ entry }: { entry: CalendarEntry }) {
 
   return (
     <li
-      className="flex items-center gap-3 border-b border-(--border-subtle) py-2.5 last:border-b-0"
+      className="flex min-h-12 items-center gap-3 border-b border-(--border-subtle) px-1 last:border-b-0 lg:min-h-(--d-row)"
       data-slot="upcoming-today-row"
       data-category={entry.category}
     >
       <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: dotColor }} />
-      <span className="w-16 shrink-0 text-[13px] font-semibold text-(--text-heading)">
+      <span className="w-16 shrink-0 m-label-sm tabular-nums text-(--text-heading)">
         {startTime}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-(--text-muted)">{label}</span>
+      <span className="min-w-0 flex-1 truncate m-body-sm text-(--text-muted)">{label}</span>
     </li>
   );
 }

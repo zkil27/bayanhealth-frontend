@@ -4,6 +4,7 @@ import { Illustration } from "@/components/primitives/Illustration";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import {
   BadgeCheck,
+  Check,
   CircleAlert,
   Clock,
   FileText,
@@ -32,6 +33,7 @@ import {
   type KycDocumentType,
   type KycVerificationStatus,
 } from "../../lib/api/kyc";
+import { kycSteps, type KycStep } from "./kycSteps";
 
 const ACCEPT_ATTR = ALLOWED_KYC_CONTENT_TYPES.join(",");
 
@@ -95,10 +97,10 @@ function formatFileSize(bytes: number): string {
 }
 
 export const cardClass =
-  "flex flex-col gap-3 rounded-[18px] border border-(--border-subtle) bg-(--surface-card) p-5 shadow-xs";
+  "flex flex-col gap-4 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 lg:p-5";
 
 export const pillButtonClass =
-  "rounded-full bg-(--action-primary) text-white shadow-[inset_0_-3.2px_0_0_rgba(0,0,0,0.2)] hover:bg-(--action-primary-hover)";
+  "rounded-full bg-(--action-primary) text-(--action-primary-text) shadow-(--shadow-btn-inset) hover:bg-(--action-primary-hover)";
 
 /**
  * Backend-wired doctor KYC submission view (D1/D2-consistent "Verification"
@@ -188,8 +190,8 @@ export function DoctorCredentialsSection({
     <div data-slot="doctor-kyc" className="flex w-full flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-2xl flex-col gap-1">
-          <h2 className="text-lg font-bold text-(--text-heading)">Credentials</h2>
-          <p className="text-[15px] text-(--text-muted)">
+          <h2 className="m-heading-sm text-(--text-heading)">Credentials</h2>
+          <p className="m-body-sm text-(--text-muted)">
             Upload your professional license and submit your profile for review.
             You can practice on-demand consultations once an admin approves your
             credentials.
@@ -198,7 +200,7 @@ export function DoctorCredentialsSection({
         <Badge
           data-slot="kyc-status"
           className={cn(
-            "gap-1.5 rounded-full border-0 px-3.5 py-1.5 text-sm font-bold",
+            "gap-1.5 rounded-full border-0 px-3.5 py-1.5 m-label-sm font-bold",
             pill.className,
           )}
         >
@@ -207,10 +209,12 @@ export function DoctorCredentialsSection({
         </Badge>
       </header>
 
+      <KycStepper steps={kycSteps(profile.verificationStatus, documents)} />
+
       {profile.verificationStatus === "pending" ? (
         <div
           data-slot="kyc-under-review"
-          className="flex justify-center rounded-[14px] bg-(--surface-warm-soft) py-4"
+          className="flex justify-center rounded-(--m-radius-md) bg-(--surface-sunken) py-4 dark:bg-(--surface-raised)"
         >
           <Illustration name="doctor/kyc-under-review" size="md" />
         </div>
@@ -220,7 +224,7 @@ export function DoctorCredentialsSection({
         <p
           role="alert"
           data-slot="kyc-rejection-reason"
-          className="flex items-start gap-2 rounded-[14px] border border-(--danger-border)/30 bg-(--danger-bg) p-3 text-sm text-(--danger-fg)"
+          className="flex items-start gap-2 rounded-(--m-radius-md) border border-(--danger-border)/30 bg-(--danger-bg) p-3 m-body-sm text-(--danger-fg)"
         >
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
           <span>
@@ -256,10 +260,10 @@ export function DoctorCredentialsSection({
 
         <div className="flex flex-col gap-3 border-t border-(--border-subtle) pt-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-[15px] font-bold text-(--text-heading)">
+            <h2 className="m-label-md font-bold text-(--text-heading)">
               Submit for review
             </h2>
-            <p className="text-[15px] text-(--text-muted)">
+            <p className="m-body-sm text-(--text-muted)">
               {profile.verificationStatus === "pending"
                 ? "Your profile is awaiting admin review."
                 : profile.verificationStatus === "approved"
@@ -273,7 +277,7 @@ export function DoctorCredentialsSection({
             type="button"
             onClick={onSubmitForReview}
             disabled={!submitEnabled}
-            className={cn(pillButtonClass, "shrink-0 self-start md:self-center")}
+            className={cn(pillButtonClass, "h-14 w-full shrink-0 m-label-md font-bold md:h-(--d-control) md:w-auto md:self-center md:px-5 md:m-label-sm")}
           >
             {submitting ? (
               <>
@@ -293,6 +297,70 @@ export function DoctorCredentialsSection({
         ) : null}
       </section>
     </div>
+  );
+}
+
+/**
+ * Where the doctor is in the credentials flow. Each step says its state in
+ * words (screen-reader text) and with an icon, never by colour alone.
+ */
+function KycStepper({ steps }: { steps: KycStep[] }) {
+  return (
+    <ol
+      data-slot="kyc-steps"
+      aria-label="Credential steps"
+      className="grid grid-cols-3 gap-2 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-2"
+    >
+      {steps.map((step, index) => (
+        <li
+          key={step.id}
+          data-state={step.state}
+          aria-current={step.state === "current" ? "step" : undefined}
+          className={cn(
+            "flex min-h-14 min-w-0 flex-col items-start justify-center gap-1 rounded-(--m-radius-md) px-2.5 py-2 sm:flex-row sm:items-center sm:gap-2",
+            step.state === "current" && "bg-(--surface-accent-soft)",
+            step.state === "blocked" && "bg-(--danger-bg)",
+          )}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "flex size-6 shrink-0 items-center justify-center rounded-full m-caption font-bold",
+              step.state === "done" && "bg-(--action-primary) text-(--action-primary-text)",
+              step.state === "current" && "border-2 border-(--status-available-fg) text-(--status-available-fg)",
+              step.state === "upcoming" && "border border-(--border-strong) text-(--text-subtle)",
+              step.state === "blocked" && "bg-(--danger-fg) text-(--action-primary-text)",
+            )}
+          >
+            {step.state === "done" ? (
+              <Check className="size-3.5" />
+            ) : step.state === "blocked" ? (
+              <CircleAlert className="size-3.5" />
+            ) : (
+              index + 1
+            )}
+          </span>
+          <span
+            className={cn(
+              "min-w-0 m-caption leading-tight sm:m-label-sm",
+              step.state === "upcoming" ? "text-(--text-muted)" : "text-(--text-heading)",
+              step.state === "blocked" && "text-(--danger-fg)",
+            )}
+          >
+            {step.label}
+            <span className="sr-only">
+              {step.state === "done"
+                ? " (done)"
+                : step.state === "current"
+                  ? " (current step)"
+                  : step.state === "blocked"
+                    ? " (needs your attention)"
+                    : " (not started)"}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -372,12 +440,12 @@ function KycDocumentUpload({
     >
       <div className="flex items-center gap-2">
         <FileText className="size-5 text-(--text-heading)" />
-        <span className="text-[15px] font-bold text-(--text-heading)">{title}</span>
+        <span className="m-label-md font-bold text-(--text-heading)">{title}</span>
         {optional ? (
           <span className="text-sm font-medium text-(--text-subtle)">(optional)</span>
         ) : null}
       </div>
-      <p className="text-[15px] text-(--text-muted)">{description}</p>
+      <p className="m-body-sm text-(--text-muted)">{description}</p>
 
       <label
         className={cn(
@@ -394,7 +462,7 @@ function KycDocumentUpload({
               <FileText className="size-5.5 text-(--status-available-fg)" />
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-[15px] font-bold text-(--text-heading)">
+              <span className="truncate m-label-md font-bold text-(--text-heading)">
                 {selected.name}
               </span>
               <span className="text-sm text-(--text-muted)">
@@ -405,7 +473,7 @@ function KycDocumentUpload({
         ) : (
           <>
             <UploadCloud className="size-6 text-(--text-muted)" />
-            <span className="text-[15px] text-(--text-muted)">
+            <span className="m-body-sm text-(--text-muted)">
               JPEG, PNG, WebP, or PDF · click to choose
             </span>
           </>
@@ -431,7 +499,7 @@ function KycDocumentUpload({
           type="button"
           onClick={onUpload}
           disabled={disabled || uploading}
-          className={cn(pillButtonClass, "self-start")}
+          className={cn(pillButtonClass, "h-12 w-full m-label-sm sm:w-auto sm:self-start sm:px-5 lg:h-(--d-control)")}
         >
           {uploading ? (
             <>
@@ -457,7 +525,7 @@ function KycDocumentUpload({
 function UploadedDocumentsList({ documents }: { documents: DoctorKycDocument[] }) {
   return (
     <div data-slot="kyc-documents" className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-bold text-(--text-heading)">Uploaded documents</h2>
+      <h2 className="m-label-md font-bold text-(--text-heading)">Uploaded documents</h2>
       {documents.length === 0 ? (
         <div
           data-slot="kyc-documents-empty"

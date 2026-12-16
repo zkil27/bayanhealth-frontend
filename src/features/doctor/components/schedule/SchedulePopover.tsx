@@ -220,7 +220,7 @@ export function SchedulePopover({
   return createPortal(
     <>
       {asSheet ? (
-        <div aria-hidden className="fixed inset-0 z-50 bg-black/30" data-slot={`${testId}-scrim`} />
+        <div aria-hidden className="fixed inset-0 z-50 bg-(--m-scrim)" data-slot={`${testId}-scrim`} />
       ) : null}
       <div
         ref={cardRef}
@@ -242,13 +242,19 @@ export function SchedulePopover({
               }
         }
         className={cn(
-          "z-50 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-[14px] border border-(--border-subtle) bg-(--surface-card) p-4 text-sm shadow-[0_12px_32px_rgba(120,110,80,0.22),0_2px_6px_rgba(120,110,80,0.10)] outline-none",
+          // Base pass (CHANGELOG_UI_V5, doctor part 3): 16px card, the shared
+          // `--shadow-lg` token instead of a hard-coded cream rgba shadow.
+          "z-50 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-4 m-body-sm text-(--text-body) shadow-(--shadow-lg) outline-none",
           className,
           asSheet &&
-            // Buttons inside are sized for a mouse; as a phone sheet they get 44px targets.
-            "max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-b-none rounded-t-[20px] border-b-0 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] [&_[data-slot=button]]:min-h-11 [&_[data-slot=button]]:px-4 [&_[data-slot=button]]:text-sm",
+            // Phone sheet: Base sheet radius and elevation, a grabber, and 48px targets
+            // for the mouse-sized buttons inside.
+            "max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-b-none rounded-t-(--m-radius-sheet) border-b-0 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-(--m-elev-sheet) [&_[data-slot=button]]:min-h-12 [&_[data-slot=button]]:px-4 [&_[data-slot=button]]:m-label-sm",
         )}
       >
+        {asSheet ? (
+          <span aria-hidden className="mx-auto mb-1 h-1 w-9 shrink-0 rounded-full bg-(--border-strong)" />
+        ) : null}
         {children}
       </div>
     </>,

@@ -22,10 +22,10 @@ interface IllustrationProps {
  * Decorative brand illustration for empty, success and waiting states.
  *
  * Always `alt=""` and `aria-hidden`: the surrounding heading carries the
- * meaning. Refreshed Figma folk-geometric SVGs (`onDark: true`) render with
- * transparent backgrounds directly on both light and dark surfaces. Legacy
- * navy line-art `.webp` assets sit on a soft framed plate in dark mode so
- * strokes stay legible without glaring white edges.
+ * meaning. Every registered asset is a transparent SVG that reads on both
+ * themes (folk-geometric set and the 2026-12 Base set), so it renders directly
+ * on light and dark surfaces. The cream dark-mode plate that legacy WebP art
+ * needed is gone; `registry.test.ts` fails if a light-only asset returns.
  */
 export function Illustration({
   name,
@@ -54,8 +54,6 @@ export function Illustration({
       className={cn(
         "pointer-events-none mx-auto select-none",
         isSvg && "dark:drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]",
-        !asset.onDark &&
-          "dark:rounded-2xl dark:border dark:border-(--border-subtle) dark:bg-(--cream-100)/90 dark:p-2.5",
         !framed && className,
       )}
     />

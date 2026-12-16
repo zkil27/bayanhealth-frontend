@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Quote } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -59,31 +59,24 @@ export const WorkspaceSection = memo(function WorkspaceSection({
 
   const headerContent = (
     <>
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold",
-          locked
-            ? "bg-(--gray-bg) text-(--text-subtle)"
-            : "bg-(--surface-brand-soft) text-(--navy-700) dark:text-(--navy-300)",
-        )}
-      >
-        {letter}
-      </span>
+      {/* SOAP letter as a quiet caption before the title ("S · Subjective"), not a tile. */}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
         <span
           id={headingId}
           className={cn(
-            "shrink-0 text-[15px] font-bold",
+            "flex shrink-0 items-baseline gap-1.5 m-label-lg lg:m-label-md",
             locked ? "text-(--text-muted)" : "text-(--text-heading)",
           )}
         >
+          <span aria-hidden className="m-caption font-bold text-(--text-subtle) tabular-nums">
+            {letter} ·
+          </span>
           {title}
         </span>
         {summary && (!open || locked) ? (
           // One line that never wraps: chips and text sit side by side, and
           // whatever does not fit is clipped at the end, not pushed to a second line.
-          <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-sm text-(--text-muted)">
+          <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap m-body-sm text-(--text-muted)">
             {typeof summary === "string" ? <span className="min-w-0 truncate">{summary}</span> : summary}
           </span>
         ) : null}
@@ -93,7 +86,7 @@ export const WorkspaceSection = memo(function WorkspaceSection({
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-4 shrink-0 text-(--text-muted) transition-transform duration-200",
+            "size-5 shrink-0 text-(--text-subtle) transition-transform duration-(--m-dur-quick) ease-(--m-ease-move) motion-reduce:transition-none lg:size-4",
             open && "rotate-180",
           )}
         />
@@ -109,7 +102,7 @@ export const WorkspaceSection = memo(function WorkspaceSection({
       data-open={open && !locked}
       aria-labelledby={headingId}
       className={cn(
-        "min-w-0 scroll-mt-28 rounded-2xl border bg-(--surface-card)",
+        "min-w-0 scroll-mt-28 rounded-(--m-radius-lg) border bg-(--surface-card)",
         locked ? "border-dashed border-(--border-default)" : "border-(--border-subtle)",
         className,
       )}
@@ -121,14 +114,14 @@ export const WorkspaceSection = memo(function WorkspaceSection({
           aria-controls={bodyId}
           onClick={() => onOpenChange?.(!open)}
           className={cn(
-            "flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-(--surface-warm-soft)/60 focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none sm:px-5",
+            "flex min-h-14 w-full items-center gap-3 rounded-(--m-radius-lg) px-4 py-3 text-left m-press hover:bg-(--surface-warm-soft)/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) sm:px-5 lg:min-h-12 lg:py-2",
             headerClassName,
           )}
         >
           {headerContent}
         </button>
       ) : (
-        <div className={cn("flex min-h-14 items-center gap-3 px-4 py-3 sm:px-5", headerClassName)}>{headerContent}</div>
+        <div className={cn("flex min-h-14 items-center gap-3 px-4 py-3 sm:px-5 lg:min-h-12 lg:py-2", headerClassName)}>{headerContent}</div>
       )}
 
       {open && !locked ? (
@@ -143,6 +136,10 @@ export const WorkspaceSection = memo(function WorkspaceSection({
 /**
  * A read-only "from the patient's intake" block inside a section, visibly
  * separate from what the physician writes beneath it.
+ *
+ * Base pass (2026-12-14): a quote, not a card. No border, an 8px corner, a
+ * cream `--surface-quote` tint and a quote mark, so it reads as "what the patient said" and the
+ * doctor's note field below reads as "what I write". `data-slot` kept.
  */
 export const IntakeBlock = memo(function IntakeBlock({
   label = "From the patient's intake",
@@ -154,12 +151,15 @@ export const IntakeBlock = memo(function IntakeBlock({
   className?: string;
 }) {
   return (
-    <div
+    <figure
       data-slot="intake-block"
-      className={cn("rounded-xl bg-(--surface-warm-soft) p-3.5", className)}
+      className={cn("m-0 rounded-(--m-radius-sm) bg-(--surface-quote) px-3.5 py-3", className)}
     >
-      <p className="mb-2 text-xs font-semibold text-(--text-muted)">{label}</p>
+      <figcaption className="mb-2 flex items-center gap-1.5 m-caption text-(--text-muted)">
+        <Quote className="size-3.5 shrink-0" aria-hidden />
+        {label}
+      </figcaption>
       {children}
-    </div>
+    </figure>
   );
 });

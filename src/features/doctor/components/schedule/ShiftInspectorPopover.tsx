@@ -30,7 +30,7 @@ const STATUS_LABEL: Record<SlotStatus, string> = {
 
 const STATUS_STYLE: Record<SlotStatus, string> = {
   available: "bg-(--status-available-bg) text-(--status-available-fg)",
-  booked: "bg-(--action-primary) text-white",
+  booked: "bg-(--action-primary) text-(--action-primary-text)",
   blocked: "bg-(--surface-warm-soft) text-(--text-muted)",
 };
 

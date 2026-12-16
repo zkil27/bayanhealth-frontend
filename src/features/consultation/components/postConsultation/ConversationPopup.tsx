@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -260,17 +260,17 @@ function DockedPanel({
           onClose();
         }
       }}
-      className="fixed right-5 bottom-5 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[380px] flex-col overflow-hidden rounded-2xl border border-(--border-default) bg-(--surface-card) shadow-[0_16px_40px_-12px_rgb(7_73_114/0.28)] outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
+      className="fixed right-5 bottom-5 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[380px] flex-col overflow-hidden rounded-2xl border border-(--border-default) bg-(--surface-card) shadow-(--m-elev-sheet) outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-200"
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-(--border-subtle) px-4 pt-3.5 pb-3">
         <MessageSquare className="size-5 shrink-0 text-(--navy-700) dark:text-(--navy-300)" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 id="conversation-popup-title" className="truncate text-[15px] font-bold text-(--text-heading)">
+            <h2 id="conversation-popup-title" className="truncate m-label-md text-(--text-heading)">
               {title}
             </h2>
             {refLabel ? (
-              <span className="shrink-0 rounded-md bg-(--surface-warm) px-1.5 py-0.5 font-mono text-[10.5px] text-(--text-subtle)">
+              <span className="shrink-0 rounded-(--m-radius-sm) bg-(--surface-warm) px-1.5 py-0.5 font-mono m-caption font-normal text-(--text-subtle)">
                 {refLabel}
               </span>
             ) : null}
@@ -389,7 +389,7 @@ function Footer({
         shape="pill"
         disabled={starting}
         onClick={onStart}
-        className="h-12 w-full gap-2 bg-(--action-primary) text-[15px] font-semibold text-white hover:bg-(--action-primary-hover)"
+        className="h-12 w-full gap-2 bg-(--action-primary) text-base font-semibold text-(--action-primary-text) hover:bg-(--action-primary-hover)"
       >
         {starting ? <Spinner className="size-4" /> : <Clock className="size-4" aria-hidden />}
         Start 3-minute follow-up

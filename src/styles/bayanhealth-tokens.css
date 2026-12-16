@@ -146,10 +146,21 @@
   --surface-brand: var(--navy-700);
   --surface-brand-soft: var(--navy-100);
   --surface-accent-soft: var(--teal-100);
+  /* What the patient said (intake quotes in the doctor workspace). The doctor
+     surface block below sets it to a cool grey, so a quote inside a white
+     card never matches the cream page behind the card. */
+  --surface-quote: var(--cream-100);
 
   /* Woven herringbone background texture tokens (Zero hardcoded colors) */
   --weave-color: var(--navy-700);
   --weave-opacity: 0.08;
+  /* The weave on green (teal) headers (2026-12-14): a light tint over teal. */
+  --header-weave-color: var(--white);
+  --header-weave-opacity: 0.14;
+  /* The woven trim on main decision buttons (.weave-cta, globals.css). */
+  --cta-weave-color: var(--white);
+  --cta-weave-opacity: 0.3;
+  --cta-weave-opacity-hover: 0.42;
 
   /* Text */
   --text-heading: var(--navy-700);
@@ -336,25 +347,30 @@
   --surface-card: #161d26;
   --surface-raised: #1c2530;
   --surface-sunken: #0e151c;
-  --surface-warm: #171d18;
-  --surface-warm-soft: #131a17;
+  /* Was #171d18 / #131a17, olive-tinted: they read as yellow-green on the navy dark theme. Cool slate now. */
+  --surface-warm: #1a222c;
+  --surface-warm-soft: #141b23;
   --surface-brand: #0e3753;
   --surface-brand-soft: #122c3d;
   --surface-accent-soft: #102a24;
+  --surface-quote: var(--surface-raised);
 
   /* Woven herringbone background texture tokens (Zero hardcoded colors) */
   --weave-color: var(--teal-500);
   --weave-opacity: 0.05;
+  /* Dark headers sit on the deep nav teal, so the weave is a soft mint. */
+  --header-weave-color: var(--teal-300);
+  --header-weave-opacity: 0.22;
 
   /* Inverted brand & neutral ramps for high-contrast dark mode readability */
-  --navy-900: #f8f4e3;
+  --navy-900: #eef3f8;
   --navy-800: #e8ecf2;
   --navy-700: #97c0d8;
   --navy-600: #b9d6e8;
   --navy-500: #c7deea;
   --navy-400: #dbeaf2;
 
-  --ink-900: #f8f4e3;
+  --ink-900: #eef3f8;
   --ink-800: #e1e7ef;
   --ink-700: #c5d0db;
   --ink-600: #9aabb8;
@@ -369,8 +385,9 @@
   --teal-900: #a7f3d0;
   --teal-800: #3eb49e;
 
-  /* Text */
-  --text-heading: #f8f4e3;
+  /* Text. Heading was #f8f4e3 (cream), which read as yellow on the dark navy;
+     a cool near-white stays brighter than body text without a tint. */
+  --text-heading: #eef3f8;
   --text-body: #e1e7ef;
   /* Was #9aabb8. Lifted for night-mode legibility (pilot feedback 2026-11-03):
      secondary text in the consult room read as faint at arm's length. */
@@ -746,4 +763,48 @@
   --m-scrim: rgba(0, 0, 0, 0.6);
   --m-skeleton-bone: rgba(255, 255, 255, 0.07);
   --m-skeleton-sheen: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================
+   BayanHealth — Doctor density layer (Base-structured)
+   The doctor desktop keeps clinical density on the same system: same skin,
+   same `m-*` ramp, smaller controls and rows from `lg` up. Phones use the
+   patient sizes (`--m-target`, `--m-row`). New names only, like `--m-*`.
+   Radii reuse `--m-radius-*`; elevation reuses `--m-elev-*`.
+   ============================================================ */
+:root {
+  --d-control: 40px;       /* buttons, inputs on desktop */
+  --d-control-sm: 36px;    /* icon buttons, compact toggles */
+  --d-row: 44px;           /* one-line list rows */
+  --d-row-2line: 60px;     /* list rows with a description */
+  --d-gutter: 24px;        /* desktop page gutter */
+}
+
+/* ============================================================
+   BayanHealth - Doctor surfaces (light theme only)
+   The page keeps the brand cream and its woven pattern. What changes is
+   everything *inside* a card: wells, hovers, chips and quotes used cream
+   tints that matched the page, so a panel inside a card looked like a hole
+   through to the background. Inside cards they are now cool, navy-tinted
+   greys, and cards are pure white, so the order reads
+   cream page > white card > grey well.
+   Switched on by [data-surface="doctor"] on the doctor shells and
+   [data-surface="patient"] on PatientShell (2026-12-14: the patient side had
+   the same problem, e.g. an expanded visit card in Health > Records showed a
+   cream well that matched the page). It is set on :root via :has() so
+   sheets, dialogs and popovers portaled to <body> follow it. Dark theme is
+   untouched.
+   ============================================================ */
+:root:has([data-surface="doctor"], [data-surface="patient"]):not(.dark):not([data-theme="dark"]) {
+  --surface-card: var(--white);
+  --surface-sunken: var(--ink-050);
+  --surface-warm-soft: var(--ink-100);
+  --surface-warm: var(--ink-150);
+  --surface-quote: var(--ink-100);
+  --m-skeleton-bone: var(--ink-150);
+  /* shadcn aliases that were warm off-white / beige */
+  --card: var(--white);
+  --popover: var(--white);
+  --muted: var(--ink-100);
+  --accent: var(--ink-100);
 }

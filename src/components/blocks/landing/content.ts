@@ -532,7 +532,7 @@ export interface FaqItem {
 export const FAQ_CONTENT = {
   heading: "Common questions",
   subheading: "Quick answers before you start.",
-  imageSrc: "/landing/consult-3.jpg",
+  imageSrc: "/landing/consult-bedside.webp",
   imageAlt: "A patient on a BayanHealth telehealth consultation.",
 } as const;
 

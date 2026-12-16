@@ -23,4 +23,6 @@ export const QUEUE_CARD_CLASS =
  * on top of one another with three different corner curvatures.
  */
 export const RAIL_CARD_CLASS =
-  "flex w-full flex-col overflow-hidden rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-card)";
+  // Base pass (CHANGELOG_UI_V5, doctor part 2): 16px, the card radius used
+  // across the doctor side, on the grey ground with a 1px border.
+  "flex w-full flex-col overflow-hidden rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card)";

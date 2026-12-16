@@ -302,7 +302,7 @@ function AppointmentCard({
             href={`/doctor/post-consultation/id?consultationId=${encodeURIComponent(
               booking.consultationId,
             )}`}
-            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-(--action-primary-hover)"
+            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 m-caption font-bold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover)"
           >
             Open consultation
           </a>
@@ -314,7 +314,7 @@ function AppointmentCard({
           <a
             data-slot="appointment-open-room"
             href={`/consultation/room/${encodeURIComponent(booking.bookingId)}`}
-            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-(--action-primary-hover)"
+            className="inline-flex items-center rounded-full bg-(--action-primary) px-3 py-1.5 m-caption font-bold text-(--action-primary-text) transition-colors hover:bg-(--action-primary-hover)"
           >
             {booking.status === "in_progress" ? "Join consultation" : "Open consultation room"}
           </a>

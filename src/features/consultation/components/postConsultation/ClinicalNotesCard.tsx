@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { PenLine } from "lucide-react";
 
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api";
@@ -257,7 +258,7 @@ export function NotesSaveState({ state, prefilled }: { state: ClinicalNotesSaveS
     <span
       aria-live="polite"
       className={cn(
-        "text-xs font-medium",
+        "m-caption",
         state === "saved" ? "text-(--status-available-fg)" : "text-(--text-muted)",
       )}
     >
@@ -334,19 +335,21 @@ export const ClinicalNoteField = memo(function ClinicalNoteField({
   }, []);
 
   return (
-    <div data-slot="clinical-note-field" className="flex flex-col gap-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <label htmlFor={id} className="text-sm font-semibold text-(--text-heading)">
+    <div data-slot="clinical-note-field" className="flex flex-col gap-2">
+      {/* The doctor's own words: a pen mark and a white field, never confused with the patient quote above. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <label htmlFor={id} className="flex items-center gap-1.5 m-label-md text-(--text-heading) lg:m-label-sm">
+          <PenLine className="size-4 shrink-0 text-(--action-primary)" aria-hidden />
           {label}
         </label>
-        {hint ? <span className="text-xs text-(--text-muted)">{hint}</span> : null}
+        {hint ? <span className="m-caption font-normal text-(--text-muted)">{hint}</span> : null}
       </div>
       <Textarea
         id={id}
         value={localValue}
         maxLength={CLINICAL_NOTE_MAX}
         placeholder={placeholder}
-        className="min-h-20 rounded-xl text-base sm:text-sm"
+        className="min-h-24 rounded-(--m-radius-md) border-(--border-default) bg-(--surface-raised) px-3.5 py-3 text-base leading-6 lg:min-h-20 lg:text-sm lg:leading-5"
         disabled={!notes.loaded}
         onChange={handleChange}
         onBlur={handleBlur}

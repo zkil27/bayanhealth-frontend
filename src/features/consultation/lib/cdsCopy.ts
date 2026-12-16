@@ -126,10 +126,29 @@ const LOCK_REASON_COPY: Record<GateLockReason, LockReasonCopy> = {
   },
 };
 
+/**
+ * Locks whose next step is the "Check safety again" control. That control only
+ * exists once an Assessment is confirmed; before then, confirming runs the same
+ * check itself, so the copy must point at Confirm instead of a hidden button.
+ */
+const RECHECK_LOCK_REASONS: ReadonlySet<GateLockReason> = new Set([
+  "clinical_input_changed",
+  "evaluation_failed",
+]);
+const RECHECK_ON_CONFIRM_NEXT_ACTION =
+  'Select "Confirm assessment" above. The safety check runs again against the latest intake when you confirm.';
+
 /** Physician copy for one gate lock reason. */
-export function lockReasonCopy(reason: GateLockReason): LockReasonCopy {
+export function lockReasonCopy(
+  reason: GateLockReason,
+  options?: { assessmentConfirmed?: boolean },
+): LockReasonCopy {
+  const copy = LOCK_REASON_COPY[reason];
+  if (copy && options?.assessmentConfirmed === false && RECHECK_LOCK_REASONS.has(reason)) {
+    return { ...copy, nextAction: RECHECK_ON_CONFIRM_NEXT_ACTION };
+  }
   return (
-    LOCK_REASON_COPY[reason] ?? {
+    copy ?? {
       // An unrecognised reason means the contract grew a value this build does
       // not know. Say so plainly rather than printing the bare enum.
       label: "Protected actions are locked",

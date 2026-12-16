@@ -1,4 +1,4 @@
-import { AlertTriangle, Stethoscope } from "lucide-react";
+﻿import { AlertTriangle, Stethoscope } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -65,18 +65,18 @@ export function PatientSafetyStrip({
         <span
           aria-hidden
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) text-sm font-bold text-(--text-on-brand)",
+            "flex size-10 shrink-0 items-center justify-center rounded-full bg-(--surface-brand) m-label-sm text-(--text-on-brand)",
             hideAvatarBelowLg && "max-lg:hidden",
           )}
         >
           {trimmed ? initials(trimmed) : <Stethoscope className="size-4.5" />}
         </span>
         <div className="flex min-w-0 flex-col">
-          <h1 className="truncate font-display text-base font-bold text-(--text-heading) sm:text-lg">
+          <h1 className="truncate m-label-lg text-(--text-heading)">
             {heading}
           </h1>
           {meta.length > 0 ? (
-            <p className="truncate text-xs font-medium text-(--text-muted)">{meta.join(" · ")}</p>
+            <p className="truncate m-body-sm text-(--text-muted) lg:m-caption lg:font-normal">{meta.join(" · ")}</p>
           ) : null}
         </div>
       </div>
@@ -85,7 +85,7 @@ export function PatientSafetyStrip({
         <p
           data-slot="patient-allergy"
           className={cn(
-            "flex min-w-0 items-center gap-1.5 rounded-full border border-(--danger-border)/50 bg-(--danger-bg) px-2.5 py-1 text-xs font-bold text-(--danger-fg) max-md:basis-full max-md:rounded-lg",
+            "flex min-w-0 items-center gap-1.5 rounded-(--m-radius-sm) bg-(--danger-bg) px-2.5 py-1 m-label-sm text-(--danger-fg) max-md:basis-full",
             allergiesClassName,
           )}
         >

@@ -147,6 +147,11 @@ export function MobileBaseSpecimen() {
               <ListItem icon={Phone} iconTone="danger" label="Emergency 911" href="tel:911" />
               <ListItem icon={LogOut} iconTone="danger" tone="danger" label="Sign out" onClick={() => {}} chevron={false} />
             </ListGroup>
+            <p className="m-caption text-(--text-subtle)">density=&quot;compact&quot; (doctor desktop: 44/60px rows from lg)</p>
+            <ListGroup density="compact" aria-label="Compact list">
+              <ListItem icon={FileText} iconTone="teal" label="Prescription" trailing={<span>Needs review</span>} onClick={() => {}} selected />
+              <ListItem icon={HeartPulse} label="Medical certificate" description="Signed · not released" onClick={() => {}} />
+            </ListGroup>
             <ListGroup variant="flush" aria-label="Flush list" className="-mx-4 border-y border-(--border-subtle) bg-(--surface-card)">
               <ListItem label="Flush row without artwork" href="#" />
               <ListItem label="Second flush row" description="With a description line" href="#" />
@@ -164,18 +169,39 @@ export function MobileBaseSpecimen() {
 
           <section className="flex flex-col gap-3" aria-labelledby="art">
             <SectionHeader id="art" title="Illustrations" />
-            <div className="grid grid-cols-3 gap-3">
-              {(Object.keys(ILLUSTRATIONS) as IllustrationName[])
-                .filter((n) => !n.startsWith("doctor/"))
-                .map((name) => (
-                  <figure
-                    key={name}
-                    className="flex flex-col items-center gap-1 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) p-2"
-                  >
-                    <Illustration name={name} size="xs" />
-                    <figcaption className="m-caption break-all text-center text-(--text-subtle)">{name}</figcaption>
-                  </figure>
-                ))}
+            {/*
+              Every registered illustration, patient and doctor, on the four
+              grounds it must read on: cream page, white card, dark page, dark
+              card. The dark swatches are `.dark` scopes, so they use the real
+              dark tokens and the `dark:` variants (including any cream plate)
+              whatever theme this page is in.
+            */}
+            <div className="grid grid-cols-4 gap-1 px-1 m-caption text-(--text-muted)" aria-hidden>
+              <span>Cream page</span>
+              <span>White card</span>
+              <span>Dark page</span>
+              <span>Dark card</span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {(Object.keys(ILLUSTRATIONS) as IllustrationName[]).map((name) => (
+                <figure key={name} data-slot="illustration-swatches" className="m-0 flex flex-col gap-1">
+                  <figcaption className="m-caption break-all text-(--text-muted)">{name}</figcaption>
+                  <div className="grid grid-cols-4 gap-1">
+                    <div className="flex items-center justify-center rounded-(--m-radius-md) bg-(--cream-100) p-2">
+                      <Illustration name={name} size="xs" />
+                    </div>
+                    <div className="flex items-center justify-center rounded-(--m-radius-md) border border-(--border-subtle) bg-(--white) p-2">
+                      <Illustration name={name} size="xs" />
+                    </div>
+                    <div className="dark flex items-center justify-center rounded-(--m-radius-md) bg-(--surface-page) p-2">
+                      <Illustration name={name} size="xs" />
+                    </div>
+                    <div className="dark flex items-center justify-center rounded-(--m-radius-md) bg-(--surface-card) p-2">
+                      <Illustration name={name} size="xs" />
+                    </div>
+                  </div>
+                </figure>
+              ))}
             </div>
           </section>
 

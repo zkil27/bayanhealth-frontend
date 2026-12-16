@@ -61,6 +61,10 @@ export function documentStatusOf(artifact: CdsProtectedArtifact): DocumentStatus
  */
 export function provenanceLabel(artifact: CdsProtectedArtifact): string {
   if (artifact.source === "physician") return "Written by you";
+  // Once signed (or released), "double-check before signing" was an
+  // instruction for a step already done (doctor Base pass, 2026-12-14).
+  const signed = artifact.lifecycleStatus === "finalized" || artifact.lifecycleStatus === "released";
+  if (signed) return artifact.physicianEdited ? "AI draft, edited and signed by you" : "AI draft, signed by you";
   // Doctors asked for the instruction itself on anything the AI wrote, so an
   // unedited draft says what to do, not only who wrote it.
   return artifact.physicianEdited ? "AI draft, edited by you" : "AI draft, double-check before signing";

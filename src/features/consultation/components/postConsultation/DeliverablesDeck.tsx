@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { memo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   ArrowLeft,
   BookOpen,
   CalendarClock,
+  ChevronRight,
   CircleMinus,
   ClipboardList,
   FileBadge,
@@ -440,6 +441,8 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
   };
 
   const followUpState = followUpStatus(followUp);
+  const deckProgress = checklistProgress(entries, selected);
+  const progressRatio = deckProgress.started > 0 ? deckProgress.done / deckProgress.started : 0;
 
   return (
     <div
@@ -455,12 +458,35 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
           mobileDetail && "max-lg:hidden",
         )}
       >
+        {/* Base progress: how many started documents are done, filled by scale (compositor-only). */}
+        <div data-slot="document-progress" className="flex flex-col gap-2 px-2 pt-1 pb-2">
+          <p className="flex items-baseline justify-between gap-2 m-label-sm text-(--text-heading)">
+            <span>Documents</span>
+            <span className="m-caption font-semibold text-(--text-muted) tabular-nums">
+              {deckProgress.started > 0 ? `${deckProgress.done} of ${deckProgress.started} done` : "None started"}
+            </span>
+          </p>
+          <span
+            role="progressbar"
+            aria-label="Documents done"
+            aria-valuemin={0}
+            aria-valuemax={deckProgress.started}
+            aria-valuenow={deckProgress.done}
+            className="relative h-1.5 w-full overflow-hidden rounded-full bg-(--border-subtle)"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-0 origin-left rounded-full bg-(--action-primary) transition-[scale] duration-(--m-dur-enter) ease-(--m-ease-enter) motion-reduce:transition-none"
+              style={{ scale: `${progressRatio} 1` }}
+            />
+          </span>
+        </div>
         {specimen && unsignedEntries.length > 1 ? (
           <Button
             type="button"
             variant="outline"
             shape="pill"
-            className="mx-1 justify-center border-(--border-default) max-lg:h-11"
+            className="mx-1 justify-center border-(--border-default) max-lg:h-12 lg:h-(--d-control-sm)"
             disabled={busy}
             onClick={openBatchSigning}
           >
@@ -491,7 +517,7 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
               </li>
             );
           })}
-          <li aria-hidden className="mx-3 my-1.5 border-t border-(--border-subtle)" />
+          <li aria-hidden className="mx-3 my-2 border-t border-(--border-subtle)" />
           <li>
             <ChecklistRow
               rowKey="follow_up"
@@ -515,14 +541,14 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
               label="Earlier versions"
               status={
                 history.length > 0 ? (
-                  <span className="text-xs font-semibold text-(--text-muted) tabular-nums">{history.length}</span>
+                  <span className="m-caption font-semibold text-(--text-muted) tabular-nums">{history.length}</span>
                 ) : null
               }
             />
           </li>
         </ul>
 
-        <p className="mx-3 mt-1 hidden flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-(--text-muted) lg:flex">
+        <p className="mx-3 mt-1 hidden flex-wrap items-center gap-x-1.5 gap-y-1 m-caption font-normal text-(--text-muted) lg:flex">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> move · <Kbd>E</Kbd> edit · <Kbd>S</Kbd> sign
         </p>
@@ -531,7 +557,7 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
             type="button"
             variant="ghost"
             shape="pill"
-            className="mx-1 h-11 justify-center gap-1.5 text-(--text-muted) lg:hidden"
+            className="mx-1 h-12 justify-center gap-1.5 text-(--text-muted) lg:hidden"
             disabled={busy}
             onClick={onRefresh}
           >
@@ -685,7 +711,7 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
               const opened = openedTypes.has(entry.outputType);
               return (
                 <li key={entry.outputType}>
-                  <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-card) px-3 py-2 text-sm font-medium text-(--text-body)">
+                  <label className="flex min-h-(--m-row) cursor-pointer items-center gap-3 border-b border-(--border-subtle) px-1 py-2 m-label-md font-medium text-(--text-heading) lg:min-h-(--d-row) lg:m-label-sm">
                     <Checkbox
                       aria-label={`Sign ${OUTPUT_LABELS[entry.outputType]}`}
                       checked={batchSelection.has(entry.outputType)}
@@ -709,7 +735,7 @@ export const DeliverablesDeck = memo(function DeliverablesDeck({
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex min-w-5 items-center justify-center rounded-md border border-(--border-default) bg-(--surface-card) px-1 font-sans text-xs font-semibold text-(--text-body)">
+    <kbd className="inline-flex min-w-5 items-center justify-center rounded-(--m-radius-sm) border border-(--border-default) bg-(--surface-card) px-1 font-sans m-caption font-semibold text-(--text-body)">
       {children}
     </kbd>
   );
@@ -743,9 +769,10 @@ function ChecklistRow({
       tabIndex={selected ? 0 : -1}
       onClick={() => onSelect(rowKey)}
       className={cn(
-        "flex min-h-12 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none lg:min-h-11",
+        // Base list row: 56px on a phone, 44px on desktop; the whole row is the target.
+        "flex min-h-(--m-row) w-full items-center gap-3 rounded-(--m-radius-md) px-3 py-2 text-left m-label-md m-press transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring) lg:min-h-(--d-row) lg:gap-2.5 lg:m-label-sm",
         selected
-          ? "bg-(--surface-accent-soft) font-semibold text-(--text-heading) ring-1 ring-(--action-primary)/25 ring-inset"
+          ? "bg-(--surface-accent-soft) font-semibold text-(--text-heading) dark:bg-(--folk-teal-bg)"
           : muted
             ? "font-medium text-(--text-muted) hover:bg-(--surface-warm-soft)"
             : "font-medium text-(--text-body) hover:bg-(--surface-warm-soft)",
@@ -754,17 +781,18 @@ function ChecklistRow({
       <span
         aria-hidden
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-lg",
+          "flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md) lg:size-8 lg:rounded-(--m-radius-sm)",
           selected ? "bg-(--surface-card) text-(--action-primary-active)" : "bg-(--surface-warm-soft) text-(--text-muted)",
         )}
       >
-        {spinning ? <Spinner className="size-3.5" /> : Icon ? <Icon className="size-4" /> : null}
+        {spinning ? <Spinner className="size-4" /> : Icon ? <Icon className="size-5 lg:size-4" /> : null}
       </span>
       {/* Wraps the status under the name instead of truncating the name in a narrow list. */}
       <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="min-w-0 leading-snug">{label}</span>
+        <span className="min-w-0">{label}</span>
         {status}
       </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-(--text-subtle) lg:hidden" />
     </button>
   );
 }
@@ -801,25 +829,26 @@ function PaneHeader({
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-(--border-subtle) px-4 py-3 sm:px-5 max-lg:pt-1.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-(--border-subtle) px-4 py-3 sm:px-5 max-lg:sticky max-lg:top-[calc(var(--m-topbar)+env(safe-area-inset-top,0px))] max-lg:z-20 max-lg:bg-(--surface-card) max-lg:pt-1">
+      {/* Phone: a top bar back to the document list. */}
       <Button
         type="button"
         variant="ghost"
         shape="pill"
-        className="-ml-2 h-11 gap-1.5 px-2 text-(--text-link) lg:hidden"
+        className="-ml-3 h-12 gap-1.5 px-3 m-label-md text-(--text-heading) lg:hidden"
         onClick={onBack}
       >
-        <ArrowLeft className="size-4" /> Documents
+        <ArrowLeft className="size-5" /> Documents
       </Button>
       <div className="flex w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h3 className="text-base font-bold text-(--text-heading)">{title}</h3>
+        <h3 className="m-heading-sm text-(--text-heading) lg:m-label-lg">{title}</h3>
         {status ? (
           <StatusText tone={status.tone} icon={status.icon}>
             {status.label}
           </StatusText>
         ) : null}
         {meta.length > 0 ? (
-          <p className="w-full text-xs text-(--text-muted) sm:ml-auto sm:w-auto">{meta.join(" · ")}</p>
+          <p className="w-full m-caption font-normal text-(--text-muted) sm:ml-auto sm:w-auto">{meta.join(" · ")}</p>
         ) : null}
       </div>
     </div>
@@ -860,19 +889,19 @@ function StartDocument({
         <div
           role="status"
           data-slot="no-ai-draft-notice"
-          className="flex items-start gap-3 rounded-xl border border-(--attention-border)/50 bg-(--attention-bg) p-3.5"
+          className="flex items-start gap-3 rounded-(--m-radius-md) bg-(--attention-bg) p-3.5"
         >
           <Info className="mt-0.5 size-4.5 shrink-0 text-(--attention-fg)" aria-hidden />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-sm font-bold text-(--text-heading)">{aiUnavailableTitle}</p>
-            <p className="text-sm leading-snug text-(--text-body)">
+            <p className="m-label-sm text-(--text-heading)">{aiUnavailableTitle}</p>
+            <p className="m-body-sm text-(--text-body)">
               {aiUnavailableReason} Use <strong className="font-semibold">Write it myself</strong> below.
             </p>
           </div>
         </div>
       ) : null}
-      <p className="text-sm text-(--text-body)">{OUTPUT_DESCRIPTIONS[outputType]}</p>
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <p className="m-body-md text-(--text-body) lg:m-body-sm">{OUTPUT_DESCRIPTIONS[outputType]}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
         <StartOption
           icon={FileText}
           title={aiAvailable ? "Draft with AI" : "AI draft unavailable"}
@@ -901,13 +930,13 @@ function StartDocument({
             type="button"
             variant="ghost"
             shape="pill"
-            className="-ml-2 h-11 gap-1.5 px-3 text-(--text-muted) hover:text-(--text-heading) lg:h-9"
+            className="-ml-2 h-12 gap-1.5 px-3 text-(--text-muted) hover:text-(--text-heading) lg:h-(--d-control-sm)"
             disabled={busy}
             onClick={onNotNeeded}
           >
             <CircleMinus className="size-4" /> Not needed for this patient
           </Button>
-          <span className="text-xs text-(--text-muted)">You can add it back any time.</span>
+          <span className="m-caption font-normal text-(--text-muted)">You can add it back any time.</span>
         </div>
       ) : null}
     </div>
@@ -932,7 +961,7 @@ function NotNeededPane({
   const label = OUTPUT_LABELS[outputType].toLowerCase();
   return (
     <div data-slot="not-needed" className="flex flex-col items-start gap-3 p-4 sm:p-5">
-      <p className="text-sm text-(--text-body)">
+      <p className="m-body-md text-(--text-body) lg:m-body-sm">
         {hasDraft
           ? `You removed this ${label} draft. The patient never saw it. Adding it back restores the draft as it was.`
           : `You marked the ${label} as not needed for this consultation. It won't be listed as missing when you finish.`}
@@ -941,7 +970,7 @@ function NotNeededPane({
         type="button"
         variant="outline"
         shape="pill"
-        className="h-11 border-(--border-default) lg:h-9"
+        className="h-12 border-(--border-default) lg:h-(--d-control-sm)"
         onClick={onRestore}
       >
         <Undo2 className="size-4" /> Add it back
@@ -978,7 +1007,8 @@ function StartOption({
       aria-disabled={disabled || undefined}
       onClick={onClick}
       className={cn(
-        "group flex min-h-24 items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:outline-none disabled:cursor-not-allowed",
+        // Base tile: a large, whole-surface target.
+        "group flex min-h-28 items-start gap-3 rounded-(--m-radius-lg) border p-4 text-left m-press transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed lg:min-h-24 lg:p-3.5",
         unavailable
           ? "border-(--border-subtle) bg-(--gray-bg) opacity-70"
           : disabled
@@ -993,7 +1023,7 @@ function StartOption({
       <span
         aria-hidden
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg",
+          "flex size-10 shrink-0 items-center justify-center rounded-(--m-radius-md)",
           unavailable
             ? "bg-(--surface-card) text-(--text-subtle)"
             : disabled
@@ -1006,10 +1036,10 @@ function StartOption({
         <Icon className="size-4.5" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn("text-sm font-semibold", disabled ? "text-(--text-muted)" : "text-(--text-heading)")}>
+        <span className={cn("m-label-md lg:m-label-sm", disabled ? "text-(--text-muted)" : "text-(--text-heading)")}>
           {title}
         </span>
-        <span className="text-sm leading-snug text-(--text-muted)">{description}</span>
+        <span className="m-body-sm text-(--text-muted)">{description}</span>
       </span>
     </button>
   );
@@ -1035,7 +1065,7 @@ function GeneratingPlaceholder({
       className="flex flex-col gap-3 p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-sm font-semibold text-(--ai-fg)">
+        <p className="flex items-center gap-2 m-label-sm text-(--ai-fg)">
           <Spinner className="size-4" />
           Drafting the {OUTPUT_LABELS[outputType].toLowerCase()}…
         </p>
@@ -1045,14 +1075,14 @@ function GeneratingPlaceholder({
           </Button>
         ) : null}
       </div>
-      <p className="text-sm text-(--text-muted)">
+      <p className="m-body-sm text-(--text-muted)">
         You can open another document while this finishes. Nothing is lost by moving on.
       </p>
-      <div className="flex flex-col gap-2 rounded-xl bg-(--surface-warm-soft) p-3.5">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-        <Skeleton className="h-4 w-2/3" />
+      <div className="flex flex-col gap-2 py-1">
+        <Skeleton variant="shimmer" className="h-4 w-3/4" />
+        <Skeleton variant="shimmer" className="h-4 w-full" />
+        <Skeleton variant="shimmer" className="h-4 w-5/6" />
+        <Skeleton variant="shimmer" className="h-4 w-2/3" />
       </div>
     </div>
   );

@@ -36,7 +36,8 @@ export default function DoctorLayout({
         Below `lg` the rail is replaced by the fixed `DoctorMobileNav`, so
         `<main>` reserves its height (plus the safe-area inset) at the bottom,
         and the taller reservation when the "Return to consult" bar is stacked
-        above it — keyed on that bar's `data-slot` via `group-has`.
+        above it. Computed in globals.css ("Doctor shell bottom clearance")
+        from the `data-slot`s, the same way the patient shell does it.
       */}
       {/*
         `dvh`, not `vh`/`screen`: on iOS Safari and Android Chrome `100vh` is the
@@ -45,11 +46,16 @@ export default function DoctorLayout({
         `--safe-bottom-max` (globals.css) so Chrome's edge-to-edge chin does not
         re-lay-out the page as it slides away.
       */}
-      <div className="group/doctor-shell bg-satin relative flex min-h-dvh gap-6 overflow-hidden px-3 pt-3 pb-4 text-(--text-body) sm:p-4 lg:h-dvh lg:py-3">
-        <aside className="relative z-50 hidden h-full w-60 shrink-0 flex-col justify-between rounded-(--radius-canvas) border border-(--border-subtle) bg-(--surface-raised) p-5 text-(--text-body) shadow-lg lg:flex">
+      <div data-surface="doctor" data-slot="doctor-shell" className="bg-satin relative flex min-h-dvh gap-6 overflow-hidden px-3 pt-3 pb-4 text-(--text-body) sm:p-4 lg:h-dvh lg:py-3">
+        {/* Base pass: the rail is a 16px card with a 1px border, like the
+            dashboard cards beside it (was a 28px slab with `shadow-lg`). */}
+        <aside className="relative z-50 hidden h-full w-60 shrink-0 flex-col justify-between rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-raised) p-5 text-(--text-body) lg:flex">
           <SidebarContent />
         </aside>
-        <main className="bg-satin relative flex min-w-0 flex-1 flex-col overflow-x-hidden pb-[calc(6rem+var(--safe-bottom-max))] group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-[calc(10rem+var(--safe-bottom-max))] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pb-0 lg:group-has-[[data-slot=live-encounter-return]]/doctor-shell:pb-0">
+        {/* No `bg-satin` on `<main>`: from `lg` it scrolls, and a scroller's
+            pattern layer is one screen tall, so the weave stopped after the
+            first screen. The shell's `bg-satin` shows through instead. */}
+        <main data-slot="doctor-shell-main" className="relative flex min-w-0 flex-1 flex-col overflow-x-hidden lg:h-full lg:min-h-0 lg:overflow-y-auto">
           <DoctorHeader />
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </main>

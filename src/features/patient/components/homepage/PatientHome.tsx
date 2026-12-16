@@ -278,6 +278,8 @@ export function PatientHome() {
         data-slot="patient-home-topbar"
         className="relative z-50 m-0 w-full border-0 bg-(--teal-750) p-0 pt-[env(safe-area-inset-top,0px)] shadow-none dark:bg-(--surface-nav)"
       >
+        {/* The brand weave moved here from the page background (2026-12-14). */}
+        <span aria-hidden data-slot="header-weave" className="weave-header absolute inset-0" />
         <FolkMosaicBand variant="header" />
         <div className="relative z-10 w-full px-4 py-3 sm:px-6 md:px-8 lg:pr-8 lg:pl-[18rem]">
           <div

@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 
 import { topBarState } from "./mobile-top-bar-state";
 
-import { listItemElement, listItemMinHeight } from "./list-item-helpers";
+import { listItemElement, listItemHeightClass, listItemMinHeight } from "./list-item-helpers";
 
 describe("topBarState", () => {
   it("keeps the bar quiet while the large title is visible", () => {
@@ -53,5 +53,17 @@ describe("listItemMinHeight", () => {
   it("is 56px for one line and 72px with a description", () => {
     expect(listItemMinHeight(false)).toBe("var(--m-row)");
     expect(listItemMinHeight(true)).toBe("var(--m-row-2line)");
+  });
+});
+
+describe("listItemHeightClass", () => {
+  it("keeps the phone heights for default rows", () => {
+    expect(listItemHeightClass(false)).toBe("min-h-(--m-row)");
+    expect(listItemHeightClass(true)).toBe("min-h-(--m-row-2line)");
+  });
+
+  it("drops to the doctor desktop heights from lg for compact rows", () => {
+    expect(listItemHeightClass(false, "compact")).toBe("min-h-(--m-row) lg:min-h-(--d-row)");
+    expect(listItemHeightClass(true, "compact")).toBe("min-h-(--m-row-2line) lg:min-h-(--d-row-2line)");
   });
 });

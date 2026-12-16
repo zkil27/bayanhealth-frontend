@@ -41,14 +41,14 @@ const MODE_VARIANT: Record<
 
 export default function Page() {
   return (
-    <section className="flex h-full w-full flex-col gap-6 p-4">
+    <section className="flex h-full w-full flex-col gap-5 px-1 pt-1 pb-6 sm:px-6 md:px-8">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
-          <Moon className="h-5 w-5" />
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-(--m-radius-md) bg-(--surface-brand-soft) text-(--text-heading)">
+          <Moon className="size-5" aria-hidden />
         </span>
         <div className="flex flex-col leading-tight">
-          <h1 className="text-2xl font-semibold">Moonlight Mode</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="font-display m-heading-sm text-(--text-heading) lg:m-heading-md">Moonlight mode</h1>
+          <p className="m-body-sm text-(--text-muted)">
             After-hours on-demand consultations waiting for a doctor.
           </p>
         </div>
@@ -57,10 +57,10 @@ export default function Page() {
       <AsyncView fetcher={fetchMoonlightQueue}>
         {(shifts) =>
           shifts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 p-12 text-center text-muted-foreground">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-(--m-radius-lg) border border-(--border-subtle) bg-(--surface-card) px-6 py-10 text-center text-(--text-muted)">
               <Illustration name="doctor/moonlight" size="md" />
-              <p className="text-sm font-medium">No patients in the queue</p>
-              <p className="text-xs">
+              <p className="m-label-md font-bold text-(--text-heading)">No patients in the queue</p>
+              <p className="max-w-sm m-body-sm">
                 After-hours requests will appear here when Moonlight mode is
                 active.
               </p>
@@ -68,7 +68,7 @@ export default function Page() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shifts.map((shift) => (
-                <Card key={shift.id} className="border-l-3 border-secondary">
+                <Card key={shift.id} className="rounded-(--m-radius-lg) border border-(--border-subtle)">
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle className="text-base">
@@ -83,7 +83,7 @@ export default function Page() {
                       {shift.reason}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <CardContent className="flex items-center gap-1.5 m-caption font-normal text-(--text-muted)">
                     <Clock className="h-3.5 w-3.5" />
                     Waiting since {shift.waitingSince}
                   </CardContent>

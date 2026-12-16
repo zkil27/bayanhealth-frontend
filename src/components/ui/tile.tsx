@@ -66,7 +66,7 @@ export function Tile({
   style?: CSSProperties;
 }) {
   const art = isRegisteredIllustration(illustration) ? (
-    <Illustration name={illustration} size="xs" className={size === "lg" ? "w-16" : "w-11"} />
+    <Illustration name={illustration} size="xs" className={size === "lg" ? "w-16" : "w-12"} />
   ) : (
     <span
       aria-hidden
